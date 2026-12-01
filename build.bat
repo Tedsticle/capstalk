@@ -19,7 +19,13 @@ rem Licences of everything inside the build, taken from what is installed right 
 %PY% tools\make_notices.py
 if errorlevel 1 exit /b 1
 
+rem Name, version and publisher shown in each exe's Properties (blank details look anonymous,
+rem to people and to antivirus programs alike).
+%PY% tools\make_version_info.py
+if errorlevel 1 exit /b 1
+
 %PY% -m PyInstaller --noconfirm --windowed --name %APP_ID% --icon icon.ico ^
+  --version-file build\version_app.txt --noupx ^
   --collect-all faster_whisper --collect-all ctranslate2 --collect-all onnxruntime ^
   --collect-data opencc --collect-all sentencepiece --add-data "dtx\locales;dtx\locales" ^
   --add-data "THIRD_PARTY_NOTICES.txt;." ^
@@ -36,6 +42,7 @@ copy /y THIRD_PARTY_NOTICES.txt "dist\%APP_ID%\THIRD_PARTY_NOTICES.txt" >nul
 if errorlevel 1 exit /b 1
 
 %PY% -m PyInstaller --noconfirm --onefile --windowed --name %APP_ID%Setup --icon icon.ico ^
+  --version-file build\version_setup.txt --noupx ^
   --add-data "dist\%APP_ID%.zip;." --distpath dist --workpath build\installer --paths . ^
   installer\setup_main.py
 if errorlevel 1 exit /b 1

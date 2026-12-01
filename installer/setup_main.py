@@ -146,7 +146,9 @@ POWERSHELL = os.path.join(SYSTEM32, "WindowsPowerShell", "v1.0", "powershell.exe
 
 
 def powershell(script):
-    subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script],
+    # A plain command, no script file, so no execution-policy switch is needed (and asking to
+    # bypass that policy is exactly what antivirus programs look for in an installer).
+    subprocess.run([POWERSHELL, "-NoProfile", "-NonInteractive", "-Command", script],
                    creationflags=NO_WINDOW, check=False)
 
 
