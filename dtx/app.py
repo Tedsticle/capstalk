@@ -258,6 +258,12 @@ def main():
     sys.excepthook = lambda kind, value, tb: _log("ERROR " + "".join(traceback.format_exception(kind, value, tb)))
     threading.excepthook = lambda a: _log("ERROR " + "".join(traceback.format_exception(a.exc_type, a.exc_value, a.exc_traceback)))
     _log("--- started")
+    # Give the app its own taskbar identity, so Windows shows our icon instead of Python's
+    # when running from source.
+    try:
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Tedsticle.DiscordTranslator")
+    except Exception:  # noqa: BLE001
+        pass
     qt_app = QApplication(sys.argv)
     qt_app.setQuitOnLastWindowClosed(False)
     qt_app.setWindowIcon(_make_icon())
