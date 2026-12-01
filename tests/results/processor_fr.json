@@ -9,12 +9,13 @@
   "lang_id_acc": 100.0,
   "chrf_translated": 50.2,
   "chrf_all": 54.5,
-  "work_s_per_audio_min": 18.3,
-  "avg_s_per_sentence": 3.12,
-  "worst_s_per_sentence": 15.63,
-  "cpu_s_per_audio_min": 77.5,
+  "work_s_per_audio_min": 17.4,
+  "avg_s_per_sentence": 2.98,
+  "worst_s_per_sentence": 15.4,
+  "cpu_s_per_audio_min": 74.5,
   "vram_mb": 0,
-  "redone": 5
+  "tidied": 2,
+  "unsure": 0
  },
  "settings": {
   "x": null,
@@ -52,6 +53,8 @@
   "window_s": 10,
   "window_pad_s": 3,
   "window_on_gpu": false,
+  "repeat_guard": 0,
+  "language_sure": 0.0,
   "mt_model": "jncraton/m2m100_418M-ct2-int8",
   "mt_device": "cpu",
   "hints": "",
@@ -519,9 +522,9 @@
    "lang": "es",
    "id": "1615",
    "detected": "es",
-   "hyp": "Il y a mille ans, un homme appelé Aristarco a commenté que le système solaire tournait autour du Soleil.",
+   "hyp": "Il y a des millénaires, un homme appelé Aristarco a commenté que le système solaire tournait autour du Soleil.",
    "ref": "Il y a quelques milliers d’années, un homme appelé Aristarque a affirmé que le système solaire se déplaçait autour du Soleil.",
-   "chrf": 57.9,
+   "chrf": 60.9,
    "segments": 1
   },
   {

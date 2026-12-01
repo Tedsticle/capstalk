@@ -271,6 +271,15 @@ check("the window can be switched back to the full 30 s", window(420) == 3000)
 check("a sentence said twice by the model is noticed",
       engine.says_it_twice("It celebrates the birth of Jesus. It celebrates the birth of Jesus."))
 check("a person repeating a few words is left alone", not engine.says_it_twice("On me, on me, on me! He is at the tower."))
+check("a stuck phrase is cut to three",
+      engine.tidy_repeats("Behind us. I know, I know, I know, I know, I know, I know, I know.") == "Behind us. I know, I know, I know.")
+check("a whole sentence said twice is kept once",
+      engine.tidy_repeats("It celebrates the birth of Jesus. It celebrates the birth of Jesus.") == "It celebrates the birth of Jesus.")
+check("real short repeats stay as they are",
+      engine.tidy_repeats("Well played, well played. Go go go! He is the only one left.") == "Well played, well played. Go go go! He is the only one left.")
+check("ordinary sentences are untouched",
+      engine.tidy_repeats("the cat sat on the mat and the dog sat on the log") == "the cat sat on the mat and the dog sat on the log")
+check("stuck Chinese text is cut too", engine.tidy_repeats("知道知道知道知道知道知道，别慌") == "知道知道知道，别慌")
 check("a strong processor gets the more accurate processor mode", tiers.processor_tier(16) == "processor")
 check("a small processor gets the lightest mode", tiers.processor_tier(8) == "light")
 

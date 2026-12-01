@@ -106,8 +106,8 @@ hotkeys, model choice). Closing the window keeps the app running next to the clo
 |---|---|---|---|---|
 | Quality | NVIDIA card with 10 GB+ | large-v3 | about 3 s of GPU time | about 2.2 GB (3.8 GB if your language is not English) |
 | Balanced | NVIDIA card with 6 GB+ | large-v3-turbo | about 2.5 s of GPU time | about 1.8 GB |
-| Processor | no usable NVIDIA card, a processor with 12+ threads | medium | about 47 s of CPU time (78 s if your language is not English) | none |
-| Light | any PC | small | about 20 s of CPU time (38 s if your language is not English) | none |
+| Processor | no usable NVIDIA card, a processor with 12+ threads | medium | about 45 s of CPU time (75 s if your language is not English) | none |
+| Light | any PC | small | about 18 s of CPU time (36 s if your language is not English) | none |
 
 Silence costs nothing: the models only run when someone is actually talking. The two processor
 modes work on 4 low-priority threads, so a game gets the processor first. Their figures were
@@ -126,8 +126,8 @@ good machine translation on this data, and a perfect paraphrase still scores wel
 |---|---|---|---|
 | Quality | 100% | 4.2% | 56.0 |
 | Balanced | 100% | 7.8% | 54.1 |
-| Processor | 99% | 12.6% | 54.0 |
-| Light | 99% | 12.8% | 49.5 |
+| Processor | 100% | 12.6% | 54.5 |
+| Light | 99% | 12.8% | 49.7 |
 
 The word-error column rests on only 12 English clips, so one bad clip moves it by four points;
 the translation column rests on 120 clips and is the steadier guide.
@@ -146,14 +146,19 @@ Into **French**, the same test (124 clips, 11 languages) gave:
 |---|---|---|---|---|---|
 | Quality | 99% | 73.3 | 53.1 | about 6 s of GPU time | about 3.8 GB |
 | Balanced | 99% | 67.2 | 50.5 | about 2.5 s of GPU time | about 1.8 GB |
-| Processor | 100% | 68.8 | 50.2 | about 78 s of CPU time (3.1 s per sentence) | none |
-| Light | 100% | 69.5 | 48.8 | about 38 s of CPU time (1.4 s per sentence) | none |
+| Processor | 100% | 68.8 | 50.2 | about 75 s of CPU time (3.0 s per sentence) | none |
+| Light | 100% | 69.5 | 48.7 | about 36 s of CPU time (1.3 s per sentence) | none |
 
 English into French is the strongest pair measured so far; Chinese, Korean and Hindi into French
 are the weakest (40–45). The same kind of detail slips appear ("Javanese" became "Japanese" here too).
 
 Real voice chat is harder than these clips: compressed audio, cheap microphones, people talking
 over each other, slang and game callouts. Expect real-world results to be below these numbers.
+A first check on real gameplay audio (public Hunt: Showdown videos in nine languages, game sound
+mixed in, no reference text to score against) showed what the clean clips hide: speech of more
+than a couple of seconds was taken for the right language 152 times out of 153, but about a
+third of sounds shorter than that were read as English filler (“Yeah.”, “Thank you.”) and now and
+then a gunshot or a snatch of music came out as words.
 Treat the subtitles as a strong hint, not a certified translation.
 
 ## Limits

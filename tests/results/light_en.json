@@ -7,14 +7,14 @@
   "clips": 132,
   "audio_s": 1507.5,
   "lang_id_acc": 99.2,
-  "chrf_translated": 49.5,
-  "chrf_all": 53.5,
-  "work_s_per_audio_min": 5.1,
-  "avg_s_per_sentence": 0.88,
-  "worst_s_per_sentence": 12.08,
-  "cpu_s_per_audio_min": 20.4,
+  "chrf_translated": 49.7,
+  "chrf_all": 53.6,
+  "work_s_per_audio_min": 4.6,
+  "avg_s_per_sentence": 0.79,
+  "worst_s_per_sentence": 6.41,
+  "cpu_s_per_audio_min": 18.1,
   "vram_mb": 0,
-  "redone": 6
+  "tidied": 1
  },
  "settings": {
   "x": null,
@@ -52,6 +52,7 @@
   "window_s": 10,
   "window_pad_s": 3,
   "window_on_gpu": false,
+  "repeat_guard": 0,
   "mt_model": "jncraton/m2m100_418M-ct2-int8",
   "mt_device": "cpu",
   "hints": "",
@@ -102,9 +103,9 @@
    "lang": "ko",
    "id": "1527",
    "detected": "ko",
-   "hyp": "The 13th game in the Super Contest, which was won by Schi, Maki Kresel, and guide Anna Oga-Zinska. Park Jong-seok of Korea was the 24th in the Superdome of the male left-wing ski, Superdome.",
+   "hyp": "The 13th game in the Super Tournament, which was the 13th game in the Super Tournament, was played by Schi, Markie Kresel, and guide Anna Ogazinska. Park Jong-seok of Korea, won 24th place in the male left-wing ski super duper competition.",
    "ref": "Poland's men's visually impaired skier Maciej Krezel and guide Anna Ogarzynska finished thirteenth in the Super-G. South Korea's Jong Seork Park finished twenty-fourth in the men's sitting Super-G.",
-   "chrf": 36.3,
+   "chrf": 37.9,
    "segments": 2
   },
   {
@@ -165,9 +166,9 @@
    "lang": "ko",
    "id": "1525",
    "detected": "ko",
-   "hyp": "This city has more European atmosphere than the traditional Turkish look, but as it is wide, the front is decorated with glass. Modern shopping centers have a lot of traditional red flags, houses and 18-year-old markets and old mosques.",
+   "hyp": "This city has more European atmosphere than the traditional Turkish look, but as it is wide, the front is decorated with glass. The modern shopping centers have a lot of traditional red flags between the modern shopping centers and the old mosque and church.",
    "ref": "The broad boulevards, glass-fronted buildings and modern shopping centers are dotted with traditional red-tiled roofs, the 18th century market, and old mosques and churches, although the city has an atmosphere more of Mediterranean Europe than traditional Turkey.",
-   "chrf": 49.8,
+   "chrf": 50.8,
    "segments": 1
   },
   {
@@ -628,9 +629,9 @@
    "lang": "ar",
    "id": "1658",
    "detected": "ar",
-   "hyp": "The number of countries in the Middle East has decreased by 818,000.",
+   "hyp": "The number of countries in the Middle East's mess is much lower than the ones in the Middle East's mess. The total difference is only 818 medals every day.",
    "ref": "With only eighteen medals available a day, a number of countries have failed to make the medal podium.",
-   "chrf": 28.2,
+   "chrf": 35.0,
    "segments": 1
   },
   {
@@ -646,18 +647,18 @@
    "lang": "pt",
    "id": "1653",
    "detected": "pt",
-   "hyp": "In a partnership with NPDWS and the Sporting Shooters Association of Australia, NSW, INC, qualified volunteers were recruited according to the Sporting Shooters Association's hunting program.",
+   "hyp": "In a partnership with NPWS and the Sporting Shooters Association of Australia, NSW, INC, qualified volunteers were recruited according to the Sporting Shooters Association hunting program.",
    "ref": "In a partnership of NPWS and the Sporting Shooters Association of Australia (NSW) Inc, qualified volunteers were recruited, under the Sporting Shooters Association's hunting program.",
-   "chrf": 90.4,
+   "chrf": 89.2,
    "segments": 1
   },
   {
    "lang": "ar",
    "id": "1533",
    "detected": "ar",
-   "hyp": "Let's compare the number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total",
+   "hyp": "It is equal or equal to the number of the total number",
    "ref": "Many common formats (APS family of formats, for example) are equal to or closely approximate this aspect ratio.",
-   "chrf": 5.7,
+   "chrf": 14.0,
    "segments": 1
   },
   {
@@ -858,9 +859,9 @@
    "lang": "ja",
    "id": "1596",
    "detected": "ja",
-   "hyp": "Naturalists and scholars were paying attention to the holy books written in 5th grade and especially in Latin.",
+   "hyp": "Naturalists and scholars were paying special attention to the holy books written in Latin.",
    "ref": "Naturalists and philosophers focused on classical texts and, in particular, on the Bible in Latin.",
-   "chrf": 33.4,
+   "chrf": 33.3,
    "segments": 1
   },
   {
@@ -1156,9 +1157,9 @@
    "lang": "ko",
    "id": "1631",
    "detected": "ko",
-   "hyp": "The ancient newly-born Egyptians saw the memorial building of the statue and went on a tour. This was the first building that was well-designed by the time.",
+   "hyp": "The ancient Christians of the New Kingdom saw the original building and explored it. This was the first building that was over 1000 years old.",
    "ref": "New Kingdom ancient Egyptians marvelled at their predecessors monuments, which were then well over a thousand year old.",
-   "chrf": 29.3,
+   "chrf": 31.9,
    "segments": 1
   },
   {

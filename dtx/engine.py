@@ -106,6 +106,48 @@ def says_it_twice(text):
     return any(text.find(text[i:i + span], i + span) >= 0 for i in range(0, len(text) - 2 * span + 1, 3))
 
 
+def _cut_repeats(items, key, long_unit, max_unit):
+    """items with any unit of 1..max_unit items that comes back again and again cut short."""
+    out, i, n = [], 0, len(items)
+    while i < n:
+        for size in range(1, min(max_unit, (n - i) // 2) + 1):  # shortest first: the true repeat
+            unit = key[i:i + size]
+            if not any(unit):
+                continue
+            count = 1
+            while key[i + count * size:i + (count + 1) * size] == unit:
+                count += 1
+            # A whole phrase twice in a row is the model stuttering: keep one. A word or two may
+            # really have been shouted several times ("behind, behind, behind"): keep three.
+            keep = 1 if size >= long_unit else 3
+            if count > keep:
+                out += items[i:i + size * keep]
+                out[-1] = items[i + size * count - 1]  # the last copy carries the closing punctuation
+                i += size * count
+                break
+        else:
+            out.append(items[i])
+            i += 1
+    return out
+
+
+def tidy_repeats(text):
+    """The text with runaway repetition cut short.
+
+    Speech models get stuck: "I know, I know, I know" becomes forty of them, or a whole sentence
+    comes out twice. Gamers also really do repeat themselves, so short repeats are kept up to
+    three times; only the excess goes.
+    """
+    words = text.split()
+    if len(words) >= 4:
+        key = [w.strip(".,!?…;:\"'“”‘’()[]-—。，！？、").lower() for w in words]
+        return " ".join(_cut_repeats(words, key, 4, 40))
+    if len(text) >= 8 and not text.isascii():  # Chinese, Japanese: no spaces between words
+        chars = list(text)
+        return "".join(_cut_repeats(chars, [c if c.isalnum() else "" for c in chars], 6, 40))
+    return text
+
+
 def allowed_languages(cfg):
     """Languages detection may choose from. Empty list = any language.
 
@@ -130,7 +172,8 @@ class Transcriber:
         self.on_cpu = False
         self.retryable = False  # the last failure was a download problem worth trying again
         self.gpu_failed = False  # the graphics card was asked for and could not be used
-        self.redone = 0  # sentences decoded a second time because the first try repeated itself
+        self.tidied = 0  # sentences in which runaway repetition was cut short
+        self.unsure = 0  # sounds dropped because the model could not tell what language they were
         self._key = None
         self._translator = None
         self._opencc = {}
@@ -198,6 +241,24 @@ class Transcriber:
             lang = max(allowed, key=lambda code: probs.get(code, 0.0))
         return lang
 
+    def _unsure(self, allowed, all_probs):
+        """True when the model cannot tell what language this is: most likely not speech at all.
+
+        Real speech, even two words of it, is nearly always recognised as its language with
+        confidence. A gunshot, music or a grunt gets a spread of guesses over unrelated languages,
+        and whatever "translation" follows is made up. With expected languages set, their share of
+        the guess is what counts; without, the single best guess.
+        """
+        threshold = float(self.cfg["language_sure"])
+        probs = dict(all_probs or [])
+        if threshold <= 0 or not probs:
+            return False
+        sure = sum(probs.get(code, 0.0) for code in allowed) if allowed else max(probs.values())
+        if sure < threshold:
+            self.unsure += 1
+            return True
+        return False
+
     def _text_translator(self):
         if self._translator is None:
             from .translate import TextTranslator
@@ -237,7 +298,7 @@ class Transcriber:
                     and len(allowed) != 1):
                 text, info = self._decode(audio, None, "translate", final)
                 lang = self._pick(allowed, info.language, info.all_language_probs)
-                if not text:
+                if not text or self._unsure(allowed, info.all_language_probs):
                     return None
                 return self._result(text, "", lang, lang != "en")
 
@@ -245,6 +306,8 @@ class Transcriber:
                 lang = allowed[0]
             else:
                 lang, _prob, all_probs = self.model.detect_language(audio)
+                if self._unsure(allowed, all_probs):
+                    return None
                 lang = self._pick(allowed, lang, all_probs)
             foreign = lang != mine
             if not foreign and not cfg["show_same_language"]:
@@ -293,16 +356,10 @@ class Transcriber:
 
     def _decode(self, audio, lang, task, final):
         text, info = self._decode_once(audio, lang, task, final)
-        if final and _window["min_frames"] and says_it_twice(text):
-            # Rarely, a fitted window makes the model repeat itself. Its own 30 seconds settle it.
-            fitted = _window["min_frames"]
-            _window["min_frames"] = 0
-            try:
-                text, info = self._decode_once(audio, lang, task, final)
-            finally:
-                _window["min_frames"] = fitted
-            self.redone += 1
-        return text, info
+        tidy = tidy_repeats(text)
+        if tidy != text:
+            self.tidied += 1
+        return tidy, info
 
     def _decode_once(self, audio, lang, task, final):
         # Hints are English vocabulary; they only help when the output is English.
@@ -312,6 +369,8 @@ class Transcriber:
             beam_size=5 if final else 1,
             temperature=(0.0, 0.4) if final else 0.0,
             condition_on_previous_text=False,
+            # 0 unless the experimental repeat guard is switched on (see config.py).
+            no_repeat_ngram_size=int(self.cfg["repeat_guard"]),
             without_timestamps=True,
             vad_filter=final,
             vad_parameters={"min_silence_duration_ms": 400} if final else None,

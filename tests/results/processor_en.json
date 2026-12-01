@@ -6,15 +6,15 @@
   "expected": "ar, de, en, es, fr, hi, ja, ko, pt, ru, zh",
   "clips": 132,
   "audio_s": 1507.5,
-  "lang_id_acc": 99.2,
-  "chrf_translated": 54.0,
-  "chrf_all": 57.5,
-  "work_s_per_audio_min": 11.9,
-  "avg_s_per_sentence": 2.04,
-  "worst_s_per_sentence": 8.0,
-  "cpu_s_per_audio_min": 46.9,
+  "lang_id_acc": 100.0,
+  "chrf_translated": 54.5,
+  "chrf_all": 57.9,
+  "work_s_per_audio_min": 11.4,
+  "avg_s_per_sentence": 1.97,
+  "worst_s_per_sentence": 5.05,
+  "cpu_s_per_audio_min": 44.6,
   "vram_mb": 0,
-  "redone": 4
+  "tidied": 2
  },
  "settings": {
   "x": null,
@@ -52,6 +52,7 @@
   "window_s": 10,
   "window_pad_s": 3,
   "window_on_gpu": false,
+  "repeat_guard": 0,
   "mt_model": "jncraton/m2m100_418M-ct2-int8",
   "mt_device": "cpu",
   "hints": "",
@@ -646,9 +647,9 @@
    "lang": "pt",
    "id": "1653",
    "detected": "pt",
-   "hyp": "In a partnership between NPWS and Sporting Shooters Association of Australia, NSW Inc., qualified volunteers were recruited according to the Sporting Shooters Association hunting program.",
+   "hyp": "In a partnership between NPWS and the Sporting Shooters Association of Australia, NSW Inc., qualified volunteers were recruited according to the Sporting Shooters Association hunting program.",
    "ref": "In a partnership of NPWS and the Sporting Shooters Association of Australia (NSW) Inc, qualified volunteers were recruited, under the Sporting Shooters Association's hunting program.",
-   "chrf": 85.9,
+   "chrf": 89.0,
    "segments": 1
   },
   {
@@ -737,9 +738,9 @@
    "lang": "fr",
    "id": "1553",
    "detected": "fr",
-   "hyp": "Christmas is one of the most important feasts of Christianity. It celebrates the birth of Jesus.",
+   "hyp": "Christmas is one of the most important holidays of Christianity. It celebrates the birth of Jesus.",
    "ref": "Christmas is one of the most important holidays of Christianity, and is celebrated as the birthday of Jesus.",
-   "chrf": 71.6,
+   "chrf": 81.3,
    "segments": 1
   },
   {
@@ -773,11 +774,11 @@
   {
    "lang": "ar",
    "id": "1595",
-   "detected": "",
-   "hyp": "",
+   "detected": "ar",
+   "hyp": "We can expect the tabati Buddhism on the teaching of Buddhism, but it has extended through a path that is endowed with love and other techniques of Hindu Yoga.",
    "ref": "The Tibetan Buddhism is based on the teachings of Buddha, but were extended by the mahayana path of love and by a lot of techniques from Indian Yoga.",
-   "chrf": 0.0,
-   "segments": 0
+   "chrf": 46.5,
+   "segments": 1
   },
   {
    "lang": "en",
@@ -921,9 +922,9 @@
    "lang": "ar",
    "id": "1555",
    "detected": "ar",
-   "hyp": "In the church's courtyard, there is a wonderful digital representation of the dog on some of the graves.",
+   "hyp": "In the church's courtyard, there are beautiful digital depictions of the dogs on some of the graves.",
    "ref": "In the churchyard, there are interesting marble sculptures of doves over some tombs.",
-   "chrf": 36.7,
+   "chrf": 39.0,
    "segments": 1
   },
   {
@@ -1066,9 +1067,9 @@
    "lang": "ko",
    "id": "1537",
    "detected": "ko",
-   "hyp": "You can see the pyramid in the dark, and you can see the pyramid in silence before the show starts.",
+   "hyp": "You can see the pyramids in the darkness. Before the show starts, you can see the pyramids in silence.",
    "ref": "You can see the pyramids in the dark and you can see them in silence before the show begins.",
-   "chrf": 81.4,
+   "chrf": 75.1,
    "segments": 1
   },
   {

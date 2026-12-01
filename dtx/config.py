@@ -50,6 +50,13 @@ DEFAULTS = {
     # window_s at least, instead of its usual 30 seconds: a third of the work for the same text.
     # window_s 0 = always the full 30. On a graphics card it keeps the 30 unless window_on_gpu.
     "window_s": 10, "window_pad_s": 3, "window_on_gpu": False,
+    # Experimental, off: forbid the speech model from saying the same run of this many word pieces
+    # twice. At 8 it stopped runaway repetition and recovered what was said after it, but it also
+    # turned one real sentence of 1,500 into dots, for a reason not yet understood (see CLAUDE.md).
+    "repeat_guard": 0,
+    # A sound is shown only if the model is at least this sure (0-1) that it is speech in a
+    # language the user expects. 0 = show everything.
+    "language_sure": 0.0,
     "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cpu",
     # game vocabulary: empty unless the user picks a game (see vocab.py)
     "hints": "",
