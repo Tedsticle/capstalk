@@ -6,6 +6,7 @@ Models already in the standard Hugging Face cache (older installs) are reused.
 """
 import errno
 import fnmatch
+import hashlib
 import http.client
 import json
 import os
@@ -17,6 +18,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from . import pins
 from .appinfo import APP_ID
 from .config import DATA_DIR
 from .i18n import tr
@@ -95,6 +97,43 @@ def _matches(path, patterns):
     return any(fnmatch.fnmatch(path, p) for p in patterns)
 
 
+def _inside(folder, relative):
+    """Where a listed file goes. A name that would land outside the folder is refused."""
+    parts = relative.split("/")
+    root = os.path.abspath(folder)
+    dest = os.path.abspath(os.path.join(root, *parts))
+    if ("\\" in relative or ":" in relative or any(p in ("", ".", "..") for p in parts)
+            or not dest.startswith(root + os.sep)):
+        raise ValueError(f"unexpected file name in download list: {relative!r}")
+    return dest
+
+
+def fingerprint(path, kind="sha256"):
+    """SHA-256 of a file, or (kind="git") the id git gives the same content."""
+    if kind == "git":
+        digest = hashlib.sha1(b"blob %d\0" % os.path.getsize(path))  # noqa: S324 - git's own id, not a secret
+    else:
+        digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def verify(path, expected):
+    """Keep a downloaded file only if its fingerprint is the published one.
+
+    `expected` is a SHA-256 (64 characters) or, for small text files, a git id (40 characters).
+    """
+    if fingerprint(path, "git" if len(expected) == 40 else "sha256") != expected.lower():
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+        raise DownloadProblem(tr("A downloaded file did not match the published one and was thrown "
+                                 "away. The app keeps trying by itself."), "server")
+
+
 def _cached_elsewhere(repo, patterns, required):
     """A complete copy in the Hugging Face cache, if the user already has one."""
     try:
@@ -154,12 +193,17 @@ def model_dir(repo, patterns, required, label="", on_progress=None):
         return cached
 
     os.makedirs(target, exist_ok=True)
-    tree = json.load(_open(f"https://huggingface.co/api/models/{repo}/tree/main?recursive=true"))
+    # The models the app offers are fetched at one exact published version and checked against
+    # fingerprints kept in pins.py. A model name typed in by hand has no pin: it is taken as
+    # published today and checked against the fingerprints the site itself lists.
+    revision, pinned = pins.MODELS.get(repo, ("main", None))
+    quoted = urllib.parse.quote(repo)
+    tree = json.load(_open(f"https://huggingface.co/api/models/{quoted}/tree/{revision}?recursive=true"))
     files = [f for f in tree if f.get("type") == "file" and _matches(f["path"], patterns)]
     total = sum(f.get("size", 0) for f in files)
     missing = 0
     for f in files:
-        dest = os.path.join(target, *f["path"].split("/"))
+        dest = _inside(target, f["path"])
         if not (os.path.exists(dest) and os.path.getsize(dest) == f.get("size", 0)):
             part = dest + ".part"
             missing += max(0, f.get("size", 0) - (os.path.getsize(part) if os.path.exists(part) else 0))
@@ -175,14 +219,21 @@ def model_dir(repo, patterns, required, label="", on_progress=None):
 
     try:
         for f in files:
-            dest = os.path.join(target, *f["path"].split("/"))
+            dest = _inside(target, f["path"])
             size = f.get("size", 0)
             if not (os.path.exists(dest) and os.path.getsize(dest) == size):
                 os.makedirs(os.path.dirname(dest), exist_ok=True)
-                url = f"https://huggingface.co/{repo}/resolve/main/{urllib.parse.quote(f['path'])}"
+                url = f"https://huggingface.co/{quoted}/resolve/{revision}/{urllib.parse.quote(f['path'])}"
                 _download(url, dest, size, lambda have, base=finished: report(base + have))
             finished += size
             report(finished, force=True)
+        for f in files:
+            listed = (f.get("lfs") or {}).get("oid") or f.get("oid")
+            if pinned is not None and f["path"] not in pinned:
+                raise ValueError(f"file not in the pinned list: {f['path']!r}")
+            expected = pinned[f["path"]] if pinned is not None else listed
+            if expected:
+                verify(_inside(target, f["path"]), expected)
         with open(done_marker, "w") as marker:
             marker.write("ok")
     finally:

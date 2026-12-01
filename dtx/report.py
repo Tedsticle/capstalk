@@ -16,7 +16,7 @@ import urllib.error
 import urllib.request
 
 from .appinfo import APP_ID, APP_NAME, REPO, VERSION
-from .config import DATA_DIR
+from .config import APP_DIR, DATA_DIR
 from .languages import base
 from .tiers import current_tier
 from .winsys import app_label, graphics_cards
@@ -25,16 +25,31 @@ LOG_LINES = 40
 _MASK = b"subtitles-not-secrets"
 
 
+def _short_path(path):
+    """The old-style short form Windows may also use for a folder (JEANDU~1), or '' if there is none."""
+    try:
+        import ctypes
+        buf = ctypes.create_unicode_buffer(520)
+        return buf.value if ctypes.windll.kernel32.GetShortPathNameW(path, buf, 520) else ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def scrub(text):
-    """Remove the Windows user name and profile folder, which often are the person's real name."""
+    """Remove what identifies the person: the Windows user name, the profile folder, the folder the
+    app runs from (a portable copy can sit in a folder named after someone) and the PC's name."""
     home = os.path.expanduser("~")
-    user = os.environ.get("USERNAME", "")
-    for variant in {home, home.replace("\\", "/"), home.replace("\\", "\\\\")}:
-        if len(variant) > 3:
-            text = re.sub(re.escape(variant), "%USERPROFILE%", text, flags=re.IGNORECASE)
-    if len(user) >= 3:
-        text = re.sub(r"(?<![A-Za-z0-9])" + re.escape(user) + r"(?![A-Za-z0-9])", "<user>", text,
-                      flags=re.IGNORECASE)
+    app = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else APP_DIR
+    folders = [(home, "%USERPROFILE%"), (_short_path(home), "%USERPROFILE%"),
+               (app, "<app folder>"), (_short_path(app), "<app folder>")]
+    for folder, label in sorted(folders, key=lambda item: -len(item[0])):
+        for variant in {folder, folder.replace("\\", "/"), folder.replace("\\", "\\\\")}:
+            if len(variant) > 3:
+                text = re.sub(re.escape(variant), lambda _m: label, text, flags=re.IGNORECASE)
+    for name, label in ((os.environ.get("USERNAME", ""), "<user>"), (os.environ.get("COMPUTERNAME", ""), "<pc>")):
+        if len(name) >= 3:
+            text = re.sub(r"(?<![A-Za-z0-9])" + re.escape(name) + r"(?![A-Za-z0-9])", label, text,
+                          flags=re.IGNORECASE)
     return text
 
 
@@ -88,9 +103,15 @@ def pack_key(token):
     return base64.b64encode(bytes(b ^ _MASK[i % len(_MASK)] for i, b in enumerate(data))).decode()
 
 
+def _test_override(name):
+    """Settings used by tests/check_logic.py. An installed copy never honours them, so nothing on
+    the PC can redirect a report (and the key that goes with it) somewhere else."""
+    return "" if getattr(sys, "frozen", False) else os.environ.get(name, "")
+
+
 def _key():
-    if os.environ.get("DTX_REPORT_KEY"):
-        return os.environ["DTX_REPORT_KEY"]
+    if _test_override("DTX_REPORT_KEY"):
+        return _test_override("DTX_REPORT_KEY")
     try:
         from ._report_key import KEY  # written by build.bat from report_key.txt; never in the repo
         data = base64.b64decode(KEY)
@@ -105,7 +126,7 @@ def can_send():
 
 def send(title, body):
     """Create the issue. Returns its number; raises OSError (or a subclass) when it could not be sent."""
-    url = os.environ.get("DTX_REPORT_URL") or f"https://api.github.com/repos/{REPO}/issues"
+    url = _test_override("DTX_REPORT_URL") or f"https://api.github.com/repos/{REPO}/issues"
     headers = {"User-Agent": APP_ID, "Accept": "application/vnd.github+json",
                "Authorization": "Bearer " + _key(), "Content-Type": "application/json",
                "X-GitHub-Api-Version": "2022-11-28"}

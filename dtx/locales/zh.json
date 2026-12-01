@@ -1,6 +1,7 @@
 {
  "strings": {
   "0 = never disappears (only pushed out by newer messages).": "0 = 不会消失（只会被新消息顶掉）。",
+  "A downloaded file did not match the published one and was thrown away. The app keeps trying by itself.": "下载的文件与发布的文件不一致，已被丢弃。程序会自动重试。",
   "A game was running in exclusive fullscreen at {}. Subtitles cannot appear over a game in that mode: set the game to Borderless or Windowed in its video settings.": "在 {} 检测到游戏以独占全屏运行。这种模式下字幕无法显示在游戏上方：请在游戏的画面设置中改为无边框或窗口模式。",
   "A report was sent a moment ago. Please wait a minute before sending another.": "刚刚已发送过一份报告，请等一分钟再发送。",
   "A voice was heard from the app you listen to": "已从监听的程序中听到语音",
@@ -44,6 +45,7 @@
   "First subtitle shown": "已显示第一条字幕",
   "Font": "字体",
   "Font size": "字号",
+  "Free software under the GNU General Public License, version 3. It comes with no warranty.": "自由软件，采用 GNU 通用公共许可证第 3 版，不提供任何担保。",
   "GPU": "显卡",
   "GPU libraries": "显卡运行库",
   "Game vocabulary": "游戏词汇",
@@ -56,6 +58,7 @@
   "Input level": "输入音量",
   "Last subtitle ({}): {}": "最新字幕（{}）：{}",
   "Leave everything unticked to allow any language.": "全部不勾选表示允许任何语言。",
+  "Licences and credits": "许可证与致谢",
   "Light (no GPU)": "轻量（无显卡）",
   "Listen to": "监听来源",
   "Listen to ALL system audio instead (includes game sound)": "改为监听所有系统声音（包括游戏声音）",
@@ -239,6 +242,7 @@
   "這臺": "這台",
   "返回了錯誤": "回傳了錯誤",
   "列表": "清單",
+  "許可證": "授權條款",
   "“": "「",
   "”": "」"
  }

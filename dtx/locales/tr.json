@@ -1,6 +1,7 @@
 {
  "strings": {
   "0 = never disappears (only pushed out by newer messages).": "0 = hiç kaybolmaz (yalnızca yeni mesajlar gelince yerini onlara bırakır).",
+  "A downloaded file did not match the published one and was thrown away. The app keeps trying by itself.": "İndirilen bir dosya yayımlananla eşleşmedi ve silindi. Uygulama kendiliğinden yeniden deniyor.",
   "A game was running in exclusive fullscreen at {}. Subtitles cannot appear over a game in that mode: set the game to Borderless or Windowed in its video settings.": "Bir oyun özel tam ekran modunda çalışıyordu ({}). Bu modda altyazılar oyunun üzerinde görünemez: oyunun görüntü ayarlarından Çerçevesiz veya Pencereli modu seç.",
   "A report was sent a moment ago. Please wait a minute before sending another.": "Az önce bir rapor gönderildi. Yenisini göndermeden önce lütfen bir dakika bekle.",
   "A voice was heard from the app you listen to": "Dinlenen uygulamadan bir konuşma duyuldu",
@@ -44,6 +45,7 @@
   "First subtitle shown": "İlk altyazı gösterildi",
   "Font": "Yazı tipi",
   "Font size": "Yazı tipi boyutu",
+  "Free software under the GNU General Public License, version 3. It comes with no warranty.": "GNU Genel Kamu Lisansı sürüm 3 kapsamında özgür yazılım. Hiçbir garanti verilmez.",
   "GPU": "GPU",
   "GPU libraries": "GPU kitaplıkları",
   "Game vocabulary": "Oyun sözlüğü",
@@ -56,6 +58,7 @@
   "Input level": "Giriş seviyesi",
   "Last subtitle ({}): {}": "Son altyazı ({}): {}",
   "Leave everything unticked to allow any language.": "Her dile izin vermek için hiçbirini işaretleme.",
+  "Licences and credits": "Lisanslar ve emeği geçenler",
   "Light (no GPU)": "Hafif (GPU kullanmaz)",
   "Listen to": "Dinlenecek kaynak",
   "Listen to ALL system audio instead (includes game sound)": "Bunun yerine TÜM sistem sesini dinle (oyun sesi de dahil)",

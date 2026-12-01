@@ -1,6 +1,7 @@
 {
  "strings": {
   "0 = never disappears (only pushed out by newer messages).": "0 = 사라지지 않습니다(새 메시지에 밀려날 때만 없어집니다).",
+  "A downloaded file did not match the published one and was thrown away. The app keeps trying by itself.": "내려받은 파일이 게시된 파일과 일치하지 않아 삭제했습니다. 앱이 자동으로 다시 시도합니다.",
   "A game was running in exclusive fullscreen at {}. Subtitles cannot appear over a game in that mode: set the game to Borderless or Windowed in its video settings.": "{}에 게임이 독점 전체 화면 모드로 실행 중이었습니다. 이 모드에서는 게임 위에 자막을 표시할 수 없습니다. 게임의 비디오 설정에서 테두리 없는 창 모드 또는 창 모드로 바꾸세요.",
   "A report was sent a moment ago. Please wait a minute before sending another.": "방금 보고서를 보냈습니다. 1분 정도 기다린 뒤 다시 보내 주세요.",
   "A voice was heard from the app you listen to": "소리를 듣는 앱에서 음성이 들림",
@@ -44,6 +45,7 @@
   "First subtitle shown": "첫 자막 표시됨",
   "Font": "글꼴",
   "Font size": "글꼴 크기",
+  "Free software under the GNU General Public License, version 3. It comes with no warranty.": "GNU 일반 공중 사용 허가서(GPL) 버전 3에 따른 자유 소프트웨어입니다. 어떠한 보증도 없습니다.",
   "GPU": "GPU",
   "GPU libraries": "GPU 라이브러리",
   "Game vocabulary": "게임 용어",
@@ -56,6 +58,7 @@
   "Input level": "입력 음량",
   "Last subtitle ({}): {}": "마지막 자막({}): {}",
   "Leave everything unticked to allow any language.": "아무것도 체크하지 않으면 모든 언어를 허용합니다.",
+  "Licences and credits": "라이선스 및 크레딧",
   "Light (no GPU)": "경량(GPU 없음)",
   "Listen to": "듣기 대상",
   "Listen to ALL system audio instead (includes game sound)": "대신 모든 시스템 오디오 듣기(게임 소리 포함)",

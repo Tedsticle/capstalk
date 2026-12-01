@@ -54,6 +54,21 @@ def is_running(pid):
     return pid in processes()
 
 
+_k32.GetCurrentProcess.restype = wintypes.HANDLE
+_k32.SetPriorityClass.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+_k32.GetPriorityClass.argtypes = [wintypes.HANDLE]
+BELOW_NORMAL, NORMAL = 0x4000, 0x20
+
+
+def set_own_priority(below_normal):
+    """Run this app (and only this app) below normal priority, so a game gets the processor first."""
+    _k32.SetPriorityClass(_k32.GetCurrentProcess(), BELOW_NORMAL if below_normal else NORMAL)
+
+
+def own_priority_is_below_normal():
+    return _k32.GetPriorityClass(_k32.GetCurrentProcess()) == BELOW_NORMAL
+
+
 def app_label(exe_name):
     """'Discord.exe' -> 'Discord': the name as people know it."""
     name = os.path.basename(str(exe_name or "").strip())

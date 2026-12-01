@@ -1,6 +1,7 @@
 {
  "strings": {
   "0 = never disappears (only pushed out by newer messages).": "0 = nunca some (só sai quando chegam mensagens novas).",
+  "A downloaded file did not match the published one and was thrown away. The app keeps trying by itself.": "Um arquivo baixado não correspondia ao publicado e foi descartado. O aplicativo continua tentando sozinho.",
   "A game was running in exclusive fullscreen at {}. Subtitles cannot appear over a game in that mode: set the game to Borderless or Windowed in its video settings.": "Um jogo estava em tela cheia exclusiva às {}. As legendas não aparecem por cima de um jogo nesse modo: coloque o jogo em Janela sem bordas ou Janela nas configurações de vídeo dele.",
   "A report was sent a moment ago. Please wait a minute before sending another.": "Um relatório acabou de ser enviado. Aguarde um minuto antes de enviar outro.",
   "A voice was heard from the app you listen to": "Uma voz foi ouvida no aplicativo que você está ouvindo",
@@ -44,6 +45,7 @@
   "First subtitle shown": "Primeira legenda exibida",
   "Font": "Fonte",
   "Font size": "Tamanho da fonte",
+  "Free software under the GNU General Public License, version 3. It comes with no warranty.": "Software livre sob a Licença Pública Geral GNU, versão 3. Fornecido sem nenhuma garantia.",
   "GPU": "GPU",
   "GPU libraries": "bibliotecas da GPU",
   "Game vocabulary": "Vocabulário de jogo",
@@ -56,6 +58,7 @@
   "Input level": "Nível de entrada",
   "Last subtitle ({}): {}": "Última legenda ({}): {}",
   "Leave everything unticked to allow any language.": "Deixe tudo desmarcado para aceitar qualquer idioma.",
+  "Licences and credits": "Licenças e créditos",
   "Light (no GPU)": "Leve (sem GPU)",
   "Listen to": "Ouvir",
   "Listen to ALL system audio instead (includes game sound)": "Em vez disso, ouvir TODO o áudio do sistema (inclui o som do jogo)",

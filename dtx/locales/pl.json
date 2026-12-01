@@ -1,6 +1,7 @@
 {
  "strings": {
   "0 = never disappears (only pushed out by newer messages).": "0 = nie znika (wypierają ją tylko nowsze wiadomości).",
+  "A downloaded file did not match the published one and was thrown away. The app keeps trying by itself.": "Pobrany plik nie zgadzał się z opublikowanym i został odrzucony. Aplikacja sama ponawia próbę.",
   "A game was running in exclusive fullscreen at {}. Subtitles cannot appear over a game in that mode: set the game to Borderless or Windowed in its video settings.": "O {} gra działała w wyłącznym trybie pełnoekranowym. W tym trybie napisy nie mogą pojawić się nad grą: w ustawieniach obrazu gry wybierz tryb okna bez ramek lub tryb okna.",
   "A report was sent a moment ago. Please wait a minute before sending another.": "Przed chwilą wysłano zgłoszenie. Odczekaj minutę przed wysłaniem kolejnego.",
   "A voice was heard from the app you listen to": "Usłyszano głos z nasłuchiwanej aplikacji",
@@ -44,6 +45,7 @@
   "First subtitle shown": "Wyświetlono pierwszy napis",
   "Font": "Czcionka",
   "Font size": "Rozmiar czcionki",
+  "Free software under the GNU General Public License, version 3. It comes with no warranty.": "Wolne oprogramowanie na licencji GNU General Public License, wersja 3. Bez żadnej gwarancji.",
   "GPU": "GPU",
   "GPU libraries": "Biblioteki GPU",
   "Game vocabulary": "Słownictwo z gry",
@@ -56,6 +58,7 @@
   "Input level": "Poziom wejściowy",
   "Last subtitle ({}): {}": "Ostatni napis ({}): {}",
   "Leave everything unticked to allow any language.": "Nie zaznaczaj niczego, aby dopuścić dowolny język.",
+  "Licences and credits": "Licencje i podziękowania",
   "Light (no GPU)": "Lekki (bez GPU)",
   "Listen to": "Nasłuchuj",
   "Listen to ALL system audio instead (includes game sound)": "Zamiast tego nasłuchuj CAŁEGO dźwięku systemu (także dźwięku gry)",

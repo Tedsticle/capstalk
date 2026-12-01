@@ -14,7 +14,8 @@ import urllib.error
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from dtx import downloads, report, updates, vocab, winsys  # noqa: E402
+from dtx import downloads, pins, report, updates, vocab, winsys  # noqa: E402
+from dtx.appinfo import RELEASES_URL, REPO  # noqa: E402
 from dtx.config import DEFAULTS  # noqa: E402
 
 failures = []
@@ -27,16 +28,21 @@ def check(name, condition, detail=""):
 
 
 # ---- update notice -------------------------------------------------------------
-def releases(*tags, drafts=()):
+PAGES = f"https://github.com/{REPO}/releases/tag/"
+
+
+def releases(*tags, drafts=(), pages=PAGES):
     return lambda: [{"tag_name": t, "prerelease": "-" in t, "draft": t in drafts,
-                     "html_url": "https://example.invalid/" + t} for t in tags]
+                     "html_url": pages + t} for t in tags]
 
 
 order = ["0.3.1", "0.4.0-beta.1", "0.4.0-beta.2", "0.4.0-beta.10", "0.4.0-rc.1", "0.4.0", "0.4.1", "1.0.0"]
 check("versions sort in release order", sorted(order, key=updates.parse) == order)
 check("beta sees a newer beta",
       updates.newer_release("0.4.0-beta.1", releases("v0.3.1", "v0.4.0-beta.2")) ==
-      ("0.4.0-beta.2", "https://example.invalid/v0.4.0-beta.2"))
+      ("0.4.0-beta.2", PAGES + "v0.4.0-beta.2"))
+check("the Download button never leaves the project's own pages",
+      updates.newer_release("0.4.0", releases("v0.5.0", pages="https://evil.example/"))[1] == RELEASES_URL)
 check("beta sees the full release", updates.newer_release("0.4.0-beta.2", releases("v0.4.0"))[0] == "0.4.0")
 check("full release ignores betas", updates.newer_release("1.0.0", releases("v1.1.0-beta.1", "v0.9.0")) is None)
 check("full release sees a full release", updates.newer_release("1.0.0", releases("v1.0.1", "v1.1.0-beta.1"))[0] == "1.0.1")
@@ -67,6 +73,47 @@ except downloads.DownloadProblem as e:
     check("too little disk space is caught before downloading", e.kind == "space" and "GB" in str(e))
 downloads.check_space(ROOT, 1)
 
+# ---- downloads are checked before they are trusted ---------------------------------
+import hashlib  # noqa: E402
+import tempfile  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    for bad in ("..\\..\\Startup\\x.bat", "a/../../x.txt", "vocabulary.x\\..\\..\\x.bat", "C:/x.txt", "a//b.txt", "../x"):
+        try:
+            downloads._inside(tmp, bad)
+            check(f"a file name that escapes the folder is refused ({bad})", False)
+        except ValueError:
+            check(f"a file name that escapes the folder is refused ({bad})", True)
+    check("an ordinary file name is accepted",
+          downloads._inside(tmp, "sub/model.bin") == os.path.join(os.path.abspath(tmp), "sub", "model.bin"))
+    sample = os.path.join(tmp, "sample.bin")
+    open(sample, "wb").write(b"hello models")
+    good = hashlib.sha256(b"hello models").hexdigest()
+    downloads.verify(sample, good)
+    check("a file with the right fingerprint is kept", os.path.exists(sample))
+    git_id = hashlib.sha1(b"blob 12\0hello models").hexdigest()
+    downloads.verify(sample, git_id)
+    check("small files are checked by their git id", os.path.exists(sample))
+    try:
+        downloads.verify(sample, "0" * 64)
+        check("a file with the wrong fingerprint is refused", False)
+    except downloads.DownloadProblem as e:
+        check("a file with the wrong fingerprint is refused and deleted",
+              not os.path.exists(sample) and downloads.kind_of(e) == "server")
+check("every model the app offers is pinned",
+      all(len(rev) == 40 and files and all(len(h) in (40, 64) for h in files.values())
+          for rev, files in pins.MODELS.values()) and len(pins.MODELS) >= 7)
+check("both NVIDIA packages are pinned", all(len(w[2]) == 64 for w in pins.WHEELS.values()) and len(pins.WHEELS) == 2)
+
+# An installed copy ignores the test-only overrides, so nothing can redirect reports or updates.
+sys.frozen = True
+os.environ["DTX_REPORT_URL"], os.environ["DTX_REPORT_KEY"] = "http://127.0.0.1:9/steal", "x"
+try:
+    check("an installed copy ignores report overrides",
+          report._test_override("DTX_REPORT_URL") == "" and report._test_override("DTX_REPORT_KEY") == "")
+finally:
+    del sys.frozen, os.environ["DTX_REPORT_URL"], os.environ["DTX_REPORT_KEY"]
+
 # The engine, asked for a model it does not have while "offline": plain words, and marked for retry.
 from dtx.engine import Transcriber  # noqa: E402
 
@@ -94,6 +141,16 @@ check("report names the version", "0." in title and "Glitch report" in title)
 check("report has no Windows user name", len(user) < 3 or user.lower() not in (title + body).lower(),
       "user name found")
 check("report has no profile folder", home.lower() not in body.lower())
+pc = os.environ.get("COMPUTERNAME", "")
+check("the PC's name is removed", len(pc) < 3 or pc.lower() not in report.scrub(f"host {pc} failed").lower())
+check("the app's own folder is removed", ROOT.lower() not in report.scrub(f'File "{ROOT}\\dtx\\engine.py"').lower())
+from dtx.engine import describe_error  # noqa: E402
+check("an error about text keeps only its type", describe_error(ValueError("secret words said aloud")) == "ValueError")
+check("a hardware error keeps its message", "out of memory" in describe_error(RuntimeError("CUDA out of memory")))
+winsys.set_own_priority(True)
+lowered = winsys.own_priority_is_below_normal()
+winsys.set_own_priority(False)
+check("the app can lower and restore its own priority", lowered and not winsys.own_priority_is_below_normal())
 check("report does not include the vocabulary words", "Mithridatist" not in body)
 check("report lists the graphics card", "Graphics:" in body)
 check("report says what it listens to", "Listening to: Discord" in body)

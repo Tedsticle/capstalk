@@ -2,8 +2,9 @@ faster-whisper==1.2.1
 ctranslate2==4.8.5
 PySide6-Essentials==6.12.0
 comtypes==1.5.0
+numpy==2.5.4
+# only the test scripts use this one; the app itself does not
 psutil==7.2.2
-numpy
 sentencepiece==0.2.3
 opencc-python-reimplemented==0.1.7
 # NVIDIA runtime libraries for GPU mode (harmless on a PC without an NVIDIA card)

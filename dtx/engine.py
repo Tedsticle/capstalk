@@ -12,10 +12,9 @@ import time
 from collections import deque
 
 import numpy as np
-import psutil
 from PySide6.QtCore import QObject, Signal
 
-from . import downloads
+from . import downloads, winsys
 from .audio_capture import SAMPLE_RATE, AudioCapture
 from .i18n import tr
 from .languages import base
@@ -42,6 +41,18 @@ RETRY_S = 20  # how often a failed download is tried again
 def _add_cuda_dll_dirs():
     from . import gpu_runtime
     gpu_runtime.add_dll_dirs()
+
+
+def describe_error(error):
+    """An error as it may appear in the status line and the log.
+
+    Failures from the system or the speech libraries (no memory, a missing file, a GPU fault)
+    keep their message. Anything else is reduced to its type, so that text being worked on
+    can never travel into the log inside an error message.
+    """
+    if isinstance(error, (OSError, RuntimeError, MemoryError)):
+        return f"{type(error).__name__}: {str(error)[:300]}"
+    return type(error).__name__
 
 
 def _cuda_available():
@@ -112,8 +123,7 @@ class Transcriber:
                 self.model, self._key = model, key
                 self.on_cpu = device == "cpu"
                 # On CPU, run below normal priority so the game always gets the cores first.
-                psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS if self.on_cpu
-                                      else psutil.NORMAL_PRIORITY_CLASS)
+                winsys.set_own_priority(below_normal=self.on_cpu)
                 self.on_status(tr("Speech model ready on CPU (slower)") if self.on_cpu
                                else tr("Speech model ready on GPU"))
                 return True
@@ -203,7 +213,7 @@ class Transcriber:
                 return self._result(original, "", lang, False)
             return self._result(text, original if cfg["show_original"] else "", lang, True)
         except Exception as e:  # noqa: BLE001
-            self.on_status(tr("Transcription error: {}").format(e))
+            self.on_status(tr("Transcription error: {}").format(describe_error(e)))
             return None
 
     def _result(self, text, original, lang, translated):
@@ -427,7 +437,7 @@ class Engine(QObject):
                 self.speakers = SpeakerTracker(on_progress=self._on_progress)
             return self.speakers.identify(audio)
         except Exception as e:  # noqa: BLE001
-            self.status.emit(tr("Transcription error: {}").format(e))
+            self.status.emit(tr("Transcription error: {}").format(describe_error(e)))
             return 0
 
     def restart(self):

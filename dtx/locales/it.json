@@ -1,6 +1,7 @@
 {
  "strings": {
   "0 = never disappears (only pushed out by newer messages).": "0 = non scompare mai (viene solo spinto fuori dai messaggi più recenti).",
+  "A downloaded file did not match the published one and was thrown away. The app keeps trying by itself.": "Un file scaricato non corrispondeva a quello pubblicato ed è stato scartato. L'app continua a riprovare da sola.",
   "A game was running in exclusive fullscreen at {}. Subtitles cannot appear over a game in that mode: set the game to Borderless or Windowed in its video settings.": "Alle {} un gioco era in esecuzione a schermo intero esclusivo. In quella modalità i sottotitoli non possono apparire sopra il gioco: impostalo su Senza bordi o In finestra nelle sue impostazioni video.",
   "A report was sent a moment ago. Please wait a minute before sending another.": "Una segnalazione è stata inviata poco fa. Aspetta un minuto prima di inviarne un'altra.",
   "A voice was heard from the app you listen to": "È stata rilevata una voce dall'app che ascolti",
@@ -44,6 +45,7 @@
   "First subtitle shown": "Primo sottotitolo mostrato",
   "Font": "Carattere",
   "Font size": "Dimensione carattere",
+  "Free software under the GNU General Public License, version 3. It comes with no warranty.": "Software libero sotto la GNU General Public License, versione 3. Fornito senza alcuna garanzia.",
   "GPU": "GPU",
   "GPU libraries": "librerie GPU",
   "Game vocabulary": "Vocabolario di gioco",
@@ -56,6 +58,7 @@
   "Input level": "Livello di ingresso",
   "Last subtitle ({}): {}": "Ultimo sottotitolo ({}): {}",
   "Leave everything unticked to allow any language.": "Lascia tutto deselezionato per accettare qualsiasi lingua.",
+  "Licences and credits": "Licenze e riconoscimenti",
   "Light (no GPU)": "Leggera (senza GPU)",
   "Listen to": "Ascolta",
   "Listen to ALL system audio instead (includes game sound)": "Ascolta invece TUTTO l'audio di sistema (compreso l'audio del gioco)",

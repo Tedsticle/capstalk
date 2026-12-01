@@ -6,7 +6,7 @@ rem   dist\<AppId>Setup.exe   installer
 cd /d "%~dp0"
 rem No quotes here: the path is relative (no spaces), and quotes break the "for /f" line below.
 set PY=.venv\Scripts\python.exe
-%PY% -m pip install -q pyinstaller
+%PY% -m pip install -q pyinstaller==6.22.3
 for /f %%i in ('%PY% -c "from dtx.appinfo import APP_ID; print(APP_ID)"') do set APP_ID=%%i
 if "%APP_ID%"=="" exit /b 1
 
@@ -15,13 +15,22 @@ rem put it in report_key.txt (see README). Without that file the button offers "
 %PY% tools\pack_report_key.py
 if errorlevel 1 exit /b 1
 
+rem Licences of everything inside the build, taken from what is installed right now.
+%PY% tools\make_notices.py
+if errorlevel 1 exit /b 1
+
 %PY% -m PyInstaller --noconfirm --windowed --name %APP_ID% --icon icon.ico ^
   --collect-all faster_whisper --collect-all ctranslate2 --collect-all onnxruntime ^
   --collect-data opencc --collect-all sentencepiece --add-data "dtx\locales;dtx\locales" ^
+  --add-data "THIRD_PARTY_NOTICES.txt;." ^
   --hidden-import dtx._report_key ^
   --exclude-module nvidia --exclude-module hf_xet --exclude-module tkinter --exclude-module pytest ^
+  --exclude-module psutil ^
   main.py
 if errorlevel 1 exit /b 1
+rem The licence and the notices also sit next to the program, where people can find them.
+copy /y LICENSE "dist\%APP_ID%\LICENSE.txt" >nul
+copy /y THIRD_PARTY_NOTICES.txt "dist\%APP_ID%\THIRD_PARTY_NOTICES.txt" >nul
 
 %PY% -c "import shutil; shutil.make_archive(r'dist\%APP_ID%', 'zip', 'dist', '%APP_ID%')"
 if errorlevel 1 exit /b 1

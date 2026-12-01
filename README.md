@@ -1,5 +1,7 @@
 # CapsTalk
 
+**[Français : installation et premiers pas](README.fr.md)**
+
 Live translated subtitles for anything you hear on your PC, shown in a click-through overlay on
 top of your game. It listens to Discord by default, and can listen to any other program (a game,
 a browser, a video player) or to everything at once.
@@ -8,34 +10,82 @@ Someone speaks Mandarin, French, Spanish, Japanese… and you read it in your la
 Pick any of 30+ languages as your own. Everything runs on your PC: no account, no subscription,
 and nothing anyone says is sent to a server.
 
+> **Early test version.** CapsTalk is a side project made in spare time. It is free, it comes with
+> no warranty and no promise of support, and things will go wrong. If something does, the
+> **Report a glitch** button in the app is the best way to say so.
+
 CapsTalk is an independent project. It is not made by, affiliated with or endorsed by Discord.
 (Versions up to 0.3.1 were called "Discord Translator".)
 
-## Download and install (Windows 10/11)
+## What you need
 
-1. Download **`CapsTalkSetup.exe`** from the [Releases](../../releases) page and run it.
-   Windows shows "Windows protected your PC" because the app is not code-signed:
-   click **More info**, then **Run anyway**.
-2. Click OK to install. It takes a few seconds, needs no administrator rights, and adds a Start menu
-   entry and a desktop shortcut.
-3. Answer the three setup questions: your language, the languages you hear, and a performance mode
-   (it recommends one for your hardware).
-4. Wait for the one-time downloads, shown with a progress bar: the speech model (1–3 GB) and, with
-   an NVIDIA card, the GPU libraries (about 1.2 GB).
-5. Drag the dashed box to where you want subtitles and click **Lock subtitles in place**.
-6. Join a voice channel (or pick another program under **Listen to**). The light in the main
-   window turns green when it is listening.
+- **Windows 10 (version 2004 or newer) or Windows 11**, 64-bit.
+- **An internet connection for the first start**, to download the speech models once.
+- **Free disk space:** about 2 GB without an NVIDIA graphics card, up to 6 GB with one.
+- **Graphics card:**
+  - **NVIDIA:** the fast, most accurate modes (tested on recent RTX cards only so far).
+  - **AMD or Intel graphics, or none:** it works in **Light** mode on the processor. Subtitles
+    arrive about 2 seconds after each sentence and are less accurate. Using AMD cards for the
+    fast modes is planned but not there yet.
 
-Put the game in **Borderless** or **Windowed** mode. Exclusive fullscreen hides every desktop
-window, including this one.
+## Install (about 5 minutes, most of it downloading)
 
-Prefer not to install? `CapsTalk.zip` on the same page is a portable copy: unzip it
-completely first, then run `CapsTalk.exe` inside. To remove the installed version, use
-Windows Settings → Apps → Installed apps → CapsTalk → Uninstall (this also deletes the
-downloaded models).
+1. Go to the **[Releases](../../releases)** page and download **`CapsTalkSetup.exe`**.
+2. Run it. Windows shows a blue **"Windows protected your PC"** box, because a hobby project like
+   this one is not signed with a paid certificate. Click **More info**, then **Run anyway**.
+3. Click **OK** to install. It takes a few seconds, needs no administrator rights, and adds
+   CapsTalk to the Start menu and the desktop.
+4. Answer the setup questions: **your language**, the **languages you expect to hear**, and a
+   **performance mode** (it recommends one for your PC). Click **Start**.
+5. Wait for the one-time downloads, shown with a progress bar: the speech model (1–3 GB) and, with
+   an NVIDIA card, the GPU files (about 1.2 GB). If the connection drops, it carries on by itself
+   when it is back.
+6. A dashed box appears: that is where subtitles will show. Drag it where you want it, then click
+   **Lock subtitles in place**.
+7. Join a voice channel and let someone talk. The light in the main window is green when it is
+   listening, and the **Getting started** list ticks itself off as each step works.
 
-Upgrading from "Discord Translator"? Just run the new installer: it replaces the old program and
-keeps your settings and downloaded models.
+**In your game, set the display mode to Borderless or Windowed.** In exclusive fullscreen Windows
+cannot draw anything over the game, subtitles included; the app warns you if it notices this.
+
+Not using Discord? Pick another program, or **All sound on this PC**, under **Listen to**.
+
+### Is the download safe?
+
+The Releases page lists a **SHA-256 checksum** for each file. To check that your download is the
+file that was published, open PowerShell in your Downloads folder and run:
+
+```powershell
+Get-FileHash .\CapsTalkSetup.exe -Algorithm SHA256
+```
+
+The long code it prints should match the one on the Releases page. The source code is all here
+to read, and the section [Privacy](#privacy) lists every time the app uses the internet.
+
+### Other ways to run it, updating, removing
+
+- **Without installing:** download `CapsTalk.zip` from the same page, unzip it completely, and run
+  `CapsTalk.exe` inside.
+- **Updating:** the app tells you when a newer version is out. Download the new
+  `CapsTalkSetup.exe` and run it over the old one; your settings and downloaded models stay.
+- **Upgrading from "Discord Translator":** the same. The new installer replaces the old program
+  and keeps your settings and models.
+- **Removing:** Windows Settings → Apps → Installed apps → CapsTalk → Uninstall. This also deletes
+  the downloaded models.
+
+### If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| No subtitles over the game | Set the game to Borderless or Windowed mode. |
+| "Waiting for Discord to start…" | Start Discord, or pick another program under **Listen to**. |
+| "No internet connection…" on first start | Check the connection. The app retries by itself; **Try again** retries now. |
+| "Not enough free disk space…" | Free up the amount it names. It continues by itself. |
+| Subtitles lag or the game stutters | Choose a lighter mode under **Performance**. |
+| Words from your game are misspelt | Pick the game under **Game vocabulary** (Hunt: Showdown is included). |
+| Anything else | Click **Report a glitch…**. It shows exactly what will be sent, and never includes what anyone said. |
+
+## Everyday use
 
 | Hotkey | Action |
 |---|---|
@@ -120,6 +170,29 @@ Treat the subtitles as a strong hint, not a certified translation.
 - Saving transcripts to a file is **off** by default. They record what other people said, so only
   turn it on if the people you talk to are fine with it.
 
+## Security
+
+What the app does to keep an install safe, and where the limits are:
+
+- **Downloads are fingerprint-checked.** Every model, and the NVIDIA files for GPU mode, is fetched
+  at one exact published version and compared with a SHA-256 fingerprint built into the app
+  (`dtx/pins.py`). A file that was changed, swapped or damaged on the way is deleted, not loaded.
+- **Nothing downloaded is run as a program**, except those NVIDIA libraries, which is why they get
+  the strictest check. The models are plain data files.
+- **No administrator rights, no background service, no start with Windows.** It installs into your
+  own user folder and only runs when you start it.
+- **The new-version notice only shows a message.** It never downloads or installs anything, and
+  its button can only open this project's pages on GitHub.
+- **The libraries it is built on** are checked against the public vulnerability database
+  ([pip-audit](https://pypi.org/project/pip-audit/)); none had a known vulnerability at the time
+  of the last release.
+- **Limits.** The installer is not code-signed, so Windows cannot vouch for who made it: compare
+  the checksum as described above, and only download it from this page. The app was reviewed by
+  its author with AI assistance, not by a professional security firm.
+
+Found a security problem? Please report it privately through the repository's **Security** tab
+rather than in a public issue.
+
 ## Anti-cheat
 
 The app never opens, reads, hooks or injects into any game process. Audio comes from Windows'
@@ -156,6 +229,7 @@ shortcut) and start it with `Start Translator.bat`. `build.bat` produces the ins
 | `dtx/settings_window.py`, `dtx/setup_dialog.py` | Advanced settings and first-run setup |
 | `dtx/downloads.py` | Model downloads with progress and resume, and plain-language failure messages |
 | `dtx/appinfo.py` | The app's name, version and GitHub address, in one place |
+| `dtx/pins.py` | Exact versions and fingerprints of everything the app downloads (written by `tools/update_pins.py`) |
 | `dtx/winsys.py` | Which programs are running, fullscreen detection, graphics card names |
 | `dtx/vocab.py` | Game vocabulary lists |
 | `dtx/report.py`, `dtx/report_dialog.py` | "Report a glitch": what is sent, and the window that shows it |
@@ -186,19 +260,35 @@ need no speech model (update notice, glitch reports, error messages) in a few se
 
 ### The key for "Report a glitch"
 
-Sending a report needs a GitHub key, which is never stored in this repository. To build a copy
-that can send reports, create a fine-grained personal access token limited to this one repository
-with only **Issues: Read and write**, and save it as `report_key.txt` next to `build.bat` before
-building. Without that file the build works and the button offers **Copy report** instead.
-Anyone determined can extract the key from a build, which is why it must not be able to do
-anything except create issues here.
+Sending a report needs a GitHub key, which is never stored in this repository. Save it as
+`report_key.txt` next to `build.bat` before building; without that file the build works and the
+button offers **Copy report** instead.
+
+Anyone determined can extract the key from a build, and whoever has it can post and edit issues
+as the account it belongs to. So the key should come from a **separate GitHub account made only
+for this** (one that owns nothing and has no other access), not from the maintainer's own
+account: a fine-grained token limited to this repository with only **Issues: Read and write**.
+Give it an expiry date and replace it with each release.
 
 ## Credits and licences
 
-MIT licence for this code. It builds on
+CapsTalk is free software: Copyright (C) 2026 Tedsticle, released under the
+[GNU General Public License, version 3](LICENSE) or (at your option) any later version. In short:
+you may use, study, share and change it, and if you pass on a changed version you must pass on
+its source code under the same licence. It comes with no warranty.
+
+Additional permission under GNU GPL version 3 section 7: you may combine and run this program
+with NVIDIA's cuBLAS and cuDNN libraries (which the app downloads to the user's PC for GPU mode,
+under NVIDIA's own terms) without those libraries being covered by this licence.
+
+It builds on
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and OpenAI's Whisper models (MIT),
+[CTranslate2](https://github.com/OpenNMT/CTranslate2) (MIT),
 [M2M-100](https://github.com/facebookresearch/fairseq/tree/main/examples/m2m_100) (MIT),
 [Silero VAD](https://github.com/snakers4/silero-vad) (MIT),
 [WeSpeaker](https://github.com/wenet-e2e/wespeaker) (model CC BY 4.0),
 [OpenCC](https://github.com/BYVoid/OpenCC) (Apache 2.0) and Qt for Python (LGPL).
-Test audio: FLEURS, CC BY 4.0.
+The full list, with each licence text, is in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt),
+which also ships with the app (Advanced settings → About → Licences and credits). It is
+regenerated by `tools/make_notices.py` on every build.
+Test audio: FLEURS, CC BY 4.0 (downloaded by the test scripts, not distributed).

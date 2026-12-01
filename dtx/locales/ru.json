@@ -1,6 +1,7 @@
 {
  "strings": {
   "0 = never disappears (only pushed out by newer messages).": "0 = не исчезает (только вытесняется новыми сообщениями).",
+  "A downloaded file did not match the published one and was thrown away. The app keeps trying by itself.": "Скачанный файл не совпал с опубликованным и был удалён. Приложение само повторяет попытку.",
   "A game was running in exclusive fullscreen at {}. Subtitles cannot appear over a game in that mode: set the game to Borderless or Windowed in its video settings.": "В {} игра работала в эксклюзивном полноэкранном режиме. В этом режиме субтитры не видны поверх игры: включите в настройках графики игры оконный режим или режим без рамок.",
   "A report was sent a moment ago. Please wait a minute before sending another.": "Отчёт только что был отправлен. Подождите минуту, прежде чем отправлять следующий.",
   "A voice was heard from the app you listen to": "Услышан голос из прослушиваемого приложения",
@@ -44,6 +45,7 @@
   "First subtitle shown": "Показан первый субтитр",
   "Font": "Шрифт",
   "Font size": "Размер шрифта",
+  "Free software under the GNU General Public License, version 3. It comes with no warranty.": "Свободная программа под лицензией GNU General Public License версии 3. Без каких-либо гарантий.",
   "GPU": "GPU",
   "GPU libraries": "Библиотеки GPU",
   "Game vocabulary": "Игровой словарь",
@@ -56,6 +58,7 @@
   "Input level": "Уровень входного сигнала",
   "Last subtitle ({}): {}": "Последний субтитр ({}): {}",
   "Leave everything unticked to allow any language.": "Ничего не отмечайте, чтобы разрешить любой язык.",
+  "Licences and credits": "Лицензии и благодарности",
   "Light (no GPU)": "Лёгкий (без GPU)",
   "Listen to": "Слушать",
   "Listen to ALL system audio instead (includes game sound)": "Слушать ВЕСЬ системный звук (включая звук игры)",

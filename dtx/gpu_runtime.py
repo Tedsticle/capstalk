@@ -12,7 +12,7 @@ import site
 import time
 import zipfile
 
-from . import downloads
+from . import downloads, pins
 from .config import DATA_DIR
 from .i18n import tr
 
@@ -60,8 +60,11 @@ def ensure(on_status=lambda text, kind=None: None, on_progress=None):
     try:
         os.makedirs(GPU_DIR, exist_ok=True)
         for package, version in PACKAGES.items():
+            pinned_version, filename, fingerprint = pins.WHEELS[package]
+            if pinned_version != version:
+                raise RuntimeError(f"pins.py is out of date for {package}: run tools/update_pins.py")
             meta = json.load(downloads._open(f"https://pypi.org/pypi/{package}/{version}/json"))
-            wheel = next(f for f in meta["urls"] if f["filename"].endswith("win_amd64.whl"))
+            wheel = next(f for f in meta["urls"] if f["filename"] == filename)
             total = wheel["size"]
             tmp = os.path.join(GPU_DIR, package + ".download")
             # The wheel and the DLLs unpacked from it are on disk together for a moment.
@@ -76,6 +79,8 @@ def ensure(on_status=lambda text, kind=None: None, on_progress=None):
                     on_progress(label, done, total)
 
             downloads._download(wheel["url"], tmp, total, report)  # resumes a partial download
+            # These files are loaded as code, so only the exact published wheel is accepted.
+            downloads.verify(tmp, fingerprint)
             with zipfile.ZipFile(tmp) as z:
                 for name in z.namelist():
                     if name.lower().endswith(".dll"):

@@ -1,4 +1,6 @@
 """Settings window. Every control writes straight into the config and applies live."""
+import os
+
 from PySide6.QtCore import Signal
 from PySide6.QtGui import QColor, QKeySequence
 from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDoubleSpinBox, QFontComboBox,
@@ -7,7 +9,8 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDoubleSpinBo
                                QWidget)
 
 from . import vocab
-from .appinfo import APP_NAME, IS_BETA, RELEASES_URL, version_label
+from .appinfo import APP_NAME, IS_BETA, RELEASES_URL, REPO, version_label
+from .config import APP_DIR
 from .i18n import tr
 from .languages import LANGUAGES, label as lang_label, name_for
 from .tiers import TIER_LABELS, TIERS
@@ -320,17 +323,30 @@ class SettingsWindow(QWidget):
             form.addRow(self._note("This is an early test version: expect rough edges, and please "
                                    "report what goes wrong."))
         form.addRow(self._note("Everything runs on this PC. Nothing you or anyone else says is sent anywhere."))
+        form.addRow(self._note("Free software under the GNU General Public License, version 3. "
+                               "It comes with no warranty."))
         self._add(form, "", self._check("check_updates", "Look for a newer version when the app starts"))
         report = QPushButton(tr("Report a glitch…"))
         report.clicked.connect(self.report_requested)
         releases = QPushButton(tr("Open the download page"))
         releases.clicked.connect(lambda: self.open_url.emit(RELEASES_URL))
+        licences = QPushButton(tr("Licences and credits"))
+        licences.clicked.connect(self._open_notices)
         row = QHBoxLayout()
         row.addWidget(report)
         row.addWidget(releases)
+        row.addWidget(licences)
         row.addStretch(1)
         form.addRow(row)
         return page
+
+    def _open_notices(self):
+        """Show the licences of everything the app is built on (a text file shipped with it)."""
+        path = os.path.join(APP_DIR, "THIRD_PARTY_NOTICES.txt")
+        if os.path.exists(path):
+            os.startfile(path)
+        else:
+            self.open_url.emit(f"https://github.com/{REPO}/blob/main/THIRD_PARTY_NOTICES.txt")
 
     # ---- updates from the app -------------------------------------------
     def refresh_all(self):

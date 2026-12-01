@@ -6,6 +6,7 @@ full releases are only told about full releases.
 """
 import json
 import os
+import sys
 import urllib.request
 
 from .appinfo import APP_ID, RELEASES_URL, REPO, VERSION
@@ -23,7 +24,9 @@ def parse(version):
 
 
 def _fetch():
-    url = os.environ.get("DTX_UPDATES_URL") or f"https://api.github.com/repos/{REPO}/releases?per_page=30"
+    # The override exists for tests; an installed copy never honours it.
+    override = "" if getattr(sys, "frozen", False) else os.environ.get("DTX_UPDATES_URL")
+    url = override or f"https://api.github.com/repos/{REPO}/releases?per_page=30"
     request = urllib.request.Request(url, headers={"User-Agent": APP_ID,
                                                    "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(request, timeout=15) as r:
@@ -48,7 +51,10 @@ def newer_release(current=VERSION, fetch=_fetch):
             except ValueError:
                 continue
             if version > mine and (best is None or version > best[0]):
-                best = (version, tag.lstrip("vV"), release.get("html_url") or RELEASES_URL)
+                # The "Download" button only ever opens this project's own pages.
+                page = str(release.get("html_url") or "")
+                best = (version, tag.lstrip("vV"),
+                        page if page.startswith(f"https://github.com/{REPO}/") else RELEASES_URL)
         return best[1:] if best else None
     except Exception:  # noqa: BLE001
         return None

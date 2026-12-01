@@ -37,9 +37,12 @@ def has_nvidia_gpu():
 
 def gpu_memory_mb():
     """Total memory of the first NVIDIA GPU in MB, or 0 if unknown."""
+    import os
     import subprocess
     try:
-        out = subprocess.run(["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"],
+        # By full path (the NVIDIA driver puts it in System32), never whatever is found first.
+        tool = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "nvidia-smi.exe")
+        out = subprocess.run([tool, "--query-gpu=memory.total", "--format=csv,noheader,nounits"],
                              capture_output=True, text=True, timeout=10,
                              creationflags=0x08000000).stdout
         return int(out.strip().splitlines()[0])

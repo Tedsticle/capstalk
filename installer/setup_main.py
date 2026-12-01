@@ -138,9 +138,25 @@ def resource(name):
     return os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__))), name)
 
 
+# Windows' own tools, by full path: a file of the same name sitting next to the downloaded
+# installer (in Downloads, say) must never be run instead.
+SYSTEM32 = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32")
+TASKKILL = os.path.join(SYSTEM32, "taskkill.exe")
+POWERSHELL = os.path.join(SYSTEM32, "WindowsPowerShell", "v1.0", "powershell.exe")
+
+
 def powershell(script):
-    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script],
+    subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script],
                    creationflags=NO_WINDOW, check=False)
+
+
+def quoted(text):
+    """A PowerShell single-quoted string, safe for any path (a user name such as O'Brien included)."""
+    return "'" + str(text).replace("'", "''") + "'"
+
+
+def stop_running(exe_name):
+    subprocess.run([TASKKILL, "/IM", exe_name, "/F"], creationflags=NO_WINDOW, capture_output=True, check=False)
 
 
 def remove_old_name():
@@ -152,13 +168,15 @@ def remove_old_name():
     """
     programs = os.path.join(os.environ["LOCALAPPDATA"], "Programs")
     old_folder = os.path.join(programs, OLD_APP_ID)
-    subprocess.run(["taskkill", "/IM", OLD_APP_ID + ".exe", "/F"], creationflags=NO_WINDOW,
-                   capture_output=True, check=False)
+    stop_running(OLD_APP_ID + ".exe")
     start_menu = os.path.join(os.environ["APPDATA"], r"Microsoft\Windows\Start Menu\Programs", OLD_APP_NAME + ".lnk")
     powershell(
         "$s = New-Object -ComObject WScript.Shell; "
-        f"foreach ($p in @('{start_menu}', (Join-Path ([Environment]::GetFolderPath('Desktop')) '{OLD_APP_NAME}.lnk'))) "
-        f"{{ if ((Test-Path $p) -and $s.CreateShortcut($p).TargetPath -like '{old_folder}\\*') {{ Remove-Item $p }} }}")
+        f"$old = {quoted(old_folder + os.sep)}; "
+        f"foreach ($p in @({quoted(start_menu)}, "
+        f"(Join-Path ([Environment]::GetFolderPath('Desktop')) {quoted(OLD_APP_NAME + '.lnk')}))) "
+        "{ if ((Test-Path -LiteralPath $p) -and $s.CreateShortcut($p).TargetPath.StartsWith($old, "
+        "[StringComparison]::OrdinalIgnoreCase)) { Remove-Item -LiteralPath $p } }")
     if os.path.isdir(old_folder):
         shutil.rmtree(old_folder, ignore_errors=True)
     try:
@@ -175,10 +193,11 @@ def remove_old_name():
 def install(target, on_progress):
     remove_old_name()
     # Close a running copy so its files can be replaced.
-    subprocess.run(["taskkill", "/IM", EXE, "/F"], creationflags=NO_WINDOW, capture_output=True, check=False)
+    stop_running(EXE)
     if os.path.isdir(target):
         shutil.rmtree(target, ignore_errors=True)
     os.makedirs(target, exist_ok=True)
+    root = os.path.abspath(target)
     with zipfile.ZipFile(resource(FOLDER + ".zip")) as z:
         members = z.infolist()
         total = sum(m.file_size for m in members) or 1
@@ -188,7 +207,9 @@ def install(target, on_progress):
             rel = m.filename.replace("\\", "/").split("/", 1)[1] if "/" in m.filename.replace("\\", "/") else ""
             if not rel:
                 continue
-            dest = os.path.join(target, *rel.split("/"))
+            dest = os.path.abspath(os.path.join(root, *rel.split("/")))
+            if not dest.startswith(root + os.sep):
+                raise ValueError(f"unexpected file name in the installer: {m.filename!r}")
             if m.is_dir():
                 os.makedirs(dest, exist_ok=True)
                 continue
@@ -202,21 +223,26 @@ def install(target, on_progress):
     start_menu = os.path.join(os.environ["APPDATA"], r"Microsoft\Windows\Start Menu\Programs", APP + ".lnk")
     powershell(
         "$s = New-Object -ComObject WScript.Shell; "
-        f"foreach ($p in @('{start_menu}', (Join-Path ([Environment]::GetFolderPath('Desktop')) '{APP}.lnk'))) "
-        f"{{ $l = $s.CreateShortcut($p); $l.TargetPath = '{exe}'; $l.WorkingDirectory = '{target}'; $l.Save() }}")
+        f"foreach ($p in @({quoted(start_menu)}, "
+        f"(Join-Path ([Environment]::GetFolderPath('Desktop')) {quoted(APP + '.lnk')}))) "
+        f"{{ $l = $s.CreateShortcut($p); $l.TargetPath = {quoted(exe)}; "
+        f"$l.WorkingDirectory = {quoted(target)}; $l.Save() }}")
 
     # Uninstaller: a small script outside the program folder, so it can delete that folder.
+    # It names the folders through Windows' own variables instead of spelling them out, so it
+    # also works when the user name has letters this plain-text script could not hold (é, ü, 山).
     uninstaller = os.path.join(os.path.dirname(target), FOLDER + "-uninstall.cmd")
-    data = os.path.join(os.environ["APPDATA"], FOLDER)
-    with open(uninstaller, "w", encoding="ascii", errors="replace") as f:
+    tools = "%SystemRoot%\\System32"
+    with open(uninstaller, "w", encoding="ascii") as f:
         f.write("@echo off\r\n"
-                f"taskkill /IM {EXE} /F >nul 2>&1\r\n"
-                f"rmdir /s /q \"{target}\"\r\n"
-                f"rmdir /s /q \"{data}\"\r\n"
-                f"del \"{start_menu}\" >nul 2>&1\r\n"
-                f"powershell -NoProfile -Command \"Remove-Item (Join-Path ([Environment]::GetFolderPath('Desktop')) "
+                f"\"{tools}\\taskkill.exe\" /IM {EXE} /F >nul 2>&1\r\n"
+                f"rmdir /s /q \"%LOCALAPPDATA%\\Programs\\{FOLDER}\"\r\n"
+                f"rmdir /s /q \"%APPDATA%\\{FOLDER}\"\r\n"
+                f"del \"%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\{APP}.lnk\" >nul 2>&1\r\n"
+                f"\"{tools}\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -Command "
+                f"\"Remove-Item (Join-Path ([Environment]::GetFolderPath('Desktop')) "
                 f"'{APP}.lnk') -ErrorAction SilentlyContinue\"\r\n"
-                f"reg delete \"HKCU\\{UNINSTALL_KEY}\" /f >nul 2>&1\r\n"
+                f"\"{tools}\\reg.exe\" delete \"HKCU\\{UNINSTALL_KEY}\" /f >nul 2>&1\r\n"
                 "(goto) 2>nul & del \"%~f0\"\r\n")
     size_kb = sum(os.path.getsize(os.path.join(root, name))
                   for root, _dirs, names in os.walk(target) for name in names) // 1024

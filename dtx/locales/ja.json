@@ -1,6 +1,7 @@
 {
  "strings": {
   "0 = never disappears (only pushed out by newer messages).": "0 = 消えません（新しいメッセージに押し出されるだけです）。",
+  "A downloaded file did not match the published one and was thrown away. The app keeps trying by itself.": "ダウンロードしたファイルが公開されているものと一致しなかったため、破棄しました。アプリが自動的に再試行します。",
   "A game was running in exclusive fullscreen at {}. Subtitles cannot appear over a game in that mode: set the game to Borderless or Windowed in its video settings.": "{} にゲームが排他的フルスクリーンで実行されていました。このモードではゲームの上に字幕を表示できません。ゲームの画面設定でボーダーレスまたはウィンドウモードにしてください。",
   "A report was sent a moment ago. Please wait a minute before sending another.": "少し前にレポートを送信しました。次の送信まで 1 分ほどお待ちください。",
   "A voice was heard from the app you listen to": "聞き取るアプリから声が聞こえた",
@@ -44,6 +45,7 @@
   "First subtitle shown": "最初の字幕が表示された",
   "Font": "フォント",
   "Font size": "フォントサイズ",
+  "Free software under the GNU General Public License, version 3. It comes with no warranty.": "GNU 一般公衆利用許諾書（GPL）バージョン 3 のフリーソフトウェアです。いかなる保証もありません。",
   "GPU": "GPU",
   "GPU libraries": "GPU ライブラリ",
   "Game vocabulary": "ゲーム用語",
@@ -56,6 +58,7 @@
   "Input level": "入力レベル",
   "Last subtitle ({}): {}": "最新の字幕（{}）：{}",
   "Leave everything unticked to allow any language.": "どれにもチェックを入れなければ、すべての言語が対象になります。",
+  "Licences and credits": "ライセンスとクレジット",
   "Light (no GPU)": "軽量（GPU なし）",
   "Listen to": "聞き取り対象",
   "Listen to ALL system audio instead (includes game sound)": "代わりにシステムのすべての音声を聞き取る（ゲームの音も含みます）",

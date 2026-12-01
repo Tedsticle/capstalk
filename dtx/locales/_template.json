@@ -1,6 +1,7 @@
 {
  "strings": {
   "0 = never disappears (only pushed out by newer messages).": "",
+  "A downloaded file did not match the published one and was thrown away. The app keeps trying by itself.": "",
   "A game was running in exclusive fullscreen at {}. Subtitles cannot appear over a game in that mode: set the game to Borderless or Windowed in its video settings.": "",
   "A report was sent a moment ago. Please wait a minute before sending another.": "",
   "A voice was heard from the app you listen to": "",
@@ -44,6 +45,7 @@
   "First subtitle shown": "",
   "Font": "",
   "Font size": "",
+  "Free software under the GNU General Public License, version 3. It comes with no warranty.": "",
   "GPU": "",
   "GPU libraries": "",
   "Game vocabulary": "",
@@ -56,6 +58,7 @@
   "Input level": "",
   "Last subtitle ({}): {}": "",
   "Leave everything unticked to allow any language.": "",
+  "Licences and credits": "",
   "Light (no GPU)": "",
   "Listen to": "",
   "Listen to ALL system audio instead (includes game sound)": "",
