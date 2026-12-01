@@ -1,0 +1,81 @@
+"""Look for interface text that does not fit its button, label or tick box, in every language.
+
+  python tools/check_clipping.py
+
+Builds each window off-screen in each language and reports any control whose
+text needs more width than it was given.
+"""
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QLabel, QPushButton,  # noqa: E402
+                               QTabWidget, QWidget)
+
+from dtx import i18n  # noqa: E402
+from dtx.config import Config  # noqa: E402
+from dtx.home_window import HomeWindow, LanguagePicker  # noqa: E402
+from dtx.settings_window import SettingsWindow  # noqa: E402
+from dtx.setup_dialog import SetupDialog  # noqa: E402
+
+
+def clipped(window, screen):
+    problems = []
+    for w in window.findChildren(QWidget):
+        if not isinstance(w, (QPushButton, QCheckBox, QLabel, QComboBox)) or not w.isVisible():
+            continue
+        if isinstance(w, QLabel) and w.wordWrap():
+            # Wrapped text is cut only if it needs more height than it has.
+            if w.heightForWidth(w.width()) > w.height() + 2:
+                problems.append((screen, w.text()[:40], "too tall"))
+            continue
+        text = w.currentText() if isinstance(w, QComboBox) else w.text()
+        if text and w.sizeHint().width() > w.width() + 2:
+            problems.append((screen, text[:40], f"needs {w.sizeHint().width()} px, has {w.width()}"))
+    return problems
+
+
+def main():
+    app = QApplication([])
+    total = 0
+    for lang in ["en"] + sorted(c for c in i18n.available() if c != "en") + ["zh-TW"]:
+        i18n.set_language(lang)
+        cfg = Config()
+        cfg.save = lambda: None
+        cfg.data.update({"my_language": lang, "languages": "ja, ko, fr, de"})
+        found = []
+        setup = SetupDialog(cfg)
+        setup._on_language(lang)
+        home = HomeWindow(cfg)
+        home.set_edit_checked(True)
+        home.set_progress(i18n.tr("speech model"), 512, 1547)
+        picker = LanguagePicker(cfg)
+        settings = SettingsWindow(cfg)
+        settings.set_hotkey_failures([])
+        for name, w in (("setup", setup), ("main", home), ("picker", picker), ("advanced", settings)):
+            w.show()
+            for _ in range(4):
+                app.processEvents()
+            if name == "advanced":
+                tabs = w.findChild(QTabWidget)
+                if tabs.tabBar().usesScrollButtons() and tabs.tabBar().sizeHint().width() > tabs.width():
+                    found.append(("advanced", "tab bar", "tabs do not all fit"))
+                for i in range(tabs.count()):
+                    tabs.setCurrentIndex(i)
+                    for _ in range(3):
+                        app.processEvents()
+                    found += clipped(w, f"advanced tab {i + 1}")
+            else:
+                found += clipped(w, name)
+            w.hide()
+        print(f"{lang}: {len(found)} clipped")
+        for screen, text, why in found:
+            print(f"   {screen}: {text!r} ({why})")
+        total += len(found)
+    return 1 if total else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
