@@ -114,6 +114,18 @@ class Transcriber:
             self._translator = TextTranslator(self.cfg, self.on_status)
         return self._translator
 
+    def needs_text_translation(self):
+        cfg = self.cfg
+        return bool(cfg["translate"]) and (base(cfg["my_language"]) != "en" or "turbo" in cfg["model"])
+
+    def preload(self):
+        """Load (and on first run download) the text-translation model up front."""
+        if self.needs_text_translation():
+            try:
+                self._text_translator().translate("hello", "en", "fr")
+            except Exception as e:  # noqa: BLE001
+                self.on_status(tr("Transcription error: {}").format(e))
+
     # ---- main entry --------------------------------------------------------
     def process(self, audio, final=True):
         """Returns {text, original, lang, translated, tag} or None for nothing to show."""
@@ -368,6 +380,7 @@ class Engine(QObject):
     def _run(self, stop, q):
         if not self.transcriber.load() or stop.is_set():
             return
+        self.transcriber.preload()
         cfg = self.cfg
         self._capture = AudioCapture(q.put, self.status.emit,
                                      exe_name=cfg["source_exe"], capture_all=cfg["capture_all"])

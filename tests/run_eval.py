@@ -164,8 +164,7 @@ def main():
     if not tr.load():
         print("model failed to load:", statuses[-1])
         return 1
-    if args.my != "en" and not args.transcribe:
-        tr._text_translator().translate("hello", "en", args.my)  # load outside the timing
+    tr.preload()  # load the text translator outside the timing
     vram_after = vram_used()
     seg = Segmenter(cfg)
     outputs = defaultdict(list)
