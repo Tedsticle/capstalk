@@ -37,37 +37,20 @@ LANGUAGES = {
 }
 
 
-# Language names as a Chinese reader knows them (Simplified; converted for zh-TW).
-ZH_NAMES = {
-    "en": "英语", "zh": "中文", "es": "西班牙语", "fr": "法语", "de": "德语", "pt": "葡萄牙语",
-    "ru": "俄语", "ja": "日语", "ko": "韩语", "it": "意大利语", "tr": "土耳其语", "pl": "波兰语",
-    "nl": "荷兰语", "sv": "瑞典语", "ar": "阿拉伯语", "hi": "印地语", "id": "印尼语", "vi": "越南语",
-    "th": "泰语", "uk": "乌克兰语", "cs": "捷克语", "ro": "罗马尼亚语", "el": "希腊语", "hu": "匈牙利语",
-    "fi": "芬兰语", "da": "丹麦语", "no": "挪威语", "he": "希伯来语", "fa": "波斯语", "tl": "菲律宾语",
-    "ms": "马来语",
-}
-
-
 def name_for(code, reader):
     """Name of language `code` as someone whose language is `reader` would recognise it.
 
-    An English speaker sees "Korean", not "한국어". Readers we have no name table
-    for get the English name.
+    An English speaker sees "Korean", not "한국어". The names come from the reader's
+    locale file; readers without one get the English name.
     """
     if code not in LANGUAGES:
         return code
-    if base(reader) == "zh" and code in ZH_NAMES:
-        name = ZH_NAMES[code]
-        if reader == "zh-TW":
-            try:
-                import opencc
-                name = opencc.OpenCC("s2twp").convert(name)
-            except Exception:  # noqa: BLE001
-                pass
-        return name
+    from .i18n import language_name
+    translated = language_name(base(code), reader)
+    if translated:
+        return translated
     # As a spoken language it is simply "Chinese"; the script only matters for reading.
     return "Chinese" if code == "zh" else LANGUAGES[code][0]
-
 
 def label(code):
     english, native = LANGUAGES.get(code, (code, code))

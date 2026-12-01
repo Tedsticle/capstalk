@@ -81,7 +81,9 @@ Treat the subtitles as a strong hint, not a certified translation.
   the time and 1.5-second ones about 75%, so very short remarks are left unmarked instead of guessed.
 - Windows only. GPU mode needs an NVIDIA card.
 - Languages the speech model does not know well (for example Taiwanese Hokkien) come out garbled.
-- The interface is available in English and Chinese (Simplified/Traditional) so far.
+- The interface is translated into Chinese (Simplified/Traditional), Spanish, French, German,
+  Portuguese, Russian, Japanese, Korean, Italian, Turkish and Polish. Other languages get English menus.
+  The translations were written by an AI model and have not all been checked by native speakers.
 
 ## Privacy
 
@@ -126,6 +128,13 @@ shortcut) and start it with `Start Translator.bat`. `build.bat` produces the ins
 | `installer/setup_main.py` | The per-user installer |
 | `dtx/i18n.py`, `dtx/languages.py` | Interface translations and the language list |
 | `dtx/hotkeys.py`, `dtx/app.py` | Global hotkeys, tray icon, wiring |
+
+### Fixing or adding an interface translation
+
+Each language is one file in `dtx/locales` (`es.json`, `fr.json`…): English text on the left, the
+translation on the right. Edit the right-hand side and restart the app. To add a language, copy
+`_template.json` to `<code>.json` and fill it in. `python tests/check_locales.py` lists anything
+missing or mismatched.
 
 ### Testing changes
 
