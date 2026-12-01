@@ -1,0 +1,1260 @@
+{
+ "summary": {
+  "model": "large-v3",
+  "device": "gpu",
+  "into": "en",
+  "expected": "ar, de, en, es, fr, hi, ja, ko, pt, ru, zh",
+  "clips": 132,
+  "audio_s": 1507.5,
+  "lang_id_acc": 94.7,
+  "chrf_translated": 54.7,
+  "chrf_all": 54.1,
+  "work_s_per_audio_min": 2.9,
+  "avg_s_per_sentence": 0.45,
+  "worst_s_per_sentence": 0.9,
+  "cpu_s_per_audio_min": 2.9,
+  "vram_mb": 2223
+ },
+ "settings": {
+  "x": null,
+  "y": null,
+  "w": 640,
+  "h": 300,
+  "font_family": "Segoe UI",
+  "font_size": 15,
+  "bold": true,
+  "text_color": "#FFFFFF",
+  "accent_color": "#7CD4FF",
+  "bg_opacity": 45,
+  "outline": true,
+  "anchor": "bottom",
+  "max_messages": 6,
+  "decay_seconds": 12.0,
+  "fade_seconds": 1.5,
+  "show_tag": true,
+  "show_original": false,
+  "show_same_language": true,
+  "show_status": true,
+  "source_exe": "Discord.exe",
+  "capture_all": false,
+  "gate_db": -70,
+  "pause_ms": 600,
+  "max_segment_s": 14,
+  "model": "large-v3",
+  "device": "auto",
+  "cpu_threads": 4,
+  "my_language": "en",
+  "languages": "ar, de, en, es, fr, hi, ja, ko, pt, ru, zh",
+  "translate": true,
+  "live_preview": true,
+  "preview_interval": 2.5,
+  "hints": "",
+  "hotkey_toggle": "Ctrl+Alt+T",
+  "hotkey_edit": "Ctrl+Alt+E",
+  "hotkey_clear": "Ctrl+Alt+C",
+  "hotkey_pause": "Ctrl+Alt+P",
+  "log_to_file": true
+ },
+ "rows": [
+  {
+   "lang": "de",
+   "id": "1588",
+   "detected": "de",
+   "hyp": "According to the police, the driver of the vehicle that hit the photographer will probably not be charged.",
+   "ref": "According to police, the driver of the vehicle that hit the photographer is unlikely to face criminal charges.",
+   "chrf": 69.2,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1578",
+   "detected": "",
+   "hyp": "",
+   "ref": "Then, Lakkha Singh took the lead in singing the bhajans.",
+   "chrf": 0.0,
+   "segments": 0,
+   "wer": 100.0
+  },
+  {
+   "lang": "ar",
+   "id": "1573",
+   "detected": "ar",
+   "hyp": "The phone that works with artificial moons is not generally an alternative to the mobile phone, as it must be outside in the presence of a clear vision with the artificial moon to perform a phone call.",
+   "ref": "A satellite phone is not generally a replacement for a mobile phone, as you have to be outdoors with clear line of sight to the satellite to make a phone call.",
+   "chrf": 45.0,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1527",
+   "detected": "ko",
+   "hyp": "Polish male ski skier Marky Kresel and guide Anna Ogazinska finished 13th in the super competition. Korea's Park Jong-seok ranked 24th in the men's left-footed ski super competition.",
+   "ref": "Poland's men's visually impaired skier Maciej Krezel and guide Anna Ogarzynska finished thirteenth in the Super-G. South Korea's Jong Seork Park finished twenty-fourth in the men's sitting Super-G.",
+   "chrf": 46.1,
+   "segments": 2
+  },
+  {
+   "lang": "zh",
+   "id": "1554",
+   "detected": "zh",
+   "hyp": "He said he made a wifi doorbell",
+   "ref": "He built a WiFi door bell, he said.",
+   "chrf": 61.3,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1581",
+   "detected": "de",
+   "hyp": "The Amazon is also the widest river in the world, sometimes up to 6 miles wide.",
+   "ref": "The Amazon is also the widest river on Earth, at times six miles wide.",
+   "chrf": 68.6,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1546",
+   "detected": "es",
+   "hyp": "The structure of the feather suggests that its function was not related to flight. but they used them to regulate the temperature or as an indicator of it. The researchers argue that, although it is the tail of a young dinosaur, The sample has features of the plumage of an adult and not of a chicken.",
+   "ref": "The feathers' structure suggests that they were not used in flight but rather for temperature regulation or display. The researchers suggested that, even though this is the tail of a young dinosaur, the sample shows adult plumage and not a chick's down.",
+   "chrf": 59.5,
+   "segments": 3
+  },
+  {
+   "lang": "es",
+   "id": "1596",
+   "detected": "es",
+   "hyp": "The focus of both naturalists and philosophers was placed in the classical works, especially in the Latin version of the biblical text.",
+   "ref": "Naturalists and philosophers focused on classical texts and, in particular, on the Bible in Latin.",
+   "chrf": 57.3,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1638",
+   "detected": "es",
+   "hyp": "It is likely that the safaris are the most attractive tourist attraction in Africa and the most memorable part for many visitors.",
+   "ref": "Safaris are perhaps the greatest tourism draw in Africa and the highlight for many visitors.",
+   "chrf": 51.6,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1570",
+   "detected": "fr",
+   "hyp": "did not have the power either to derogate the tax law, nor to help on the right of customs between states.",
+   "ref": "It also had no authority to override tax laws and tariffs between states.",
+   "chrf": 37.4,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1525",
+   "detected": "ko",
+   "hyp": "This city has a more Central European atmosphere than the traditional Turkish one, but it has a lot of traditional buildings with glass-framed buildings and modern shopping centers. red flag, roof, 18th century market and old mosques and churches.",
+   "ref": "The broad boulevards, glass-fronted buildings and modern shopping centers are dotted with traditional red-tiled roofs, the 18th century market, and old mosques and churches, although the city has an atmosphere more of Mediterranean Europe than traditional Turkey.",
+   "chrf": 63.2,
+   "segments": 2
+  },
+  {
+   "lang": "hi",
+   "id": "1513",
+   "detected": "hi",
+   "hyp": "Argentina is known as the best polo team and player in the world. It's very...",
+   "ref": "Argentina is well known for having one of the best polo teams and players in the world.",
+   "chrf": 58.8,
+   "segments": 2
+  },
+  {
+   "lang": "ar",
+   "id": "1585",
+   "detected": "ar",
+   "hyp": "They are very similar to the rest of the animals",
+   "ref": "Over time, as the new population begins to adapt to their new environment, they start to look less and less like the other population.",
+   "chrf": 13.4,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1526",
+   "detected": "hi",
+   "hyp": "If you go to the Arctic or Antarctic regions in the winter, you will experience a rainy night, which means that the sun does not rise above the weather.",
+   "ref": "If you visit the Arctic or Antarctic areas in the winter you will experience the polar night, which means that the sun doesn't rise above the horizon.",
+   "chrf": 74.5,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1581",
+   "detected": "zh",
+   "hyp": "The Amazon River is also the widest river in the world Some rivers can be up to 6 miles wide",
+   "ref": "The Amazon is also the widest river on Earth, at times six miles wide.",
+   "chrf": 58.7,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1645",
+   "detected": "de",
+   "hyp": "His omnipotence ruled everyone from king to simple citizen.",
+   "ref": "Its all-pervading power affected everyone from king to commoner.",
+   "chrf": 43.3,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1628",
+   "detected": "de",
+   "hyp": "Handmade products can be called antique, although they are younger than similar productions from mass production.",
+   "ref": "Handicraft products might be defined as antiques, though they are younger than similar mass-produced goods.",
+   "chrf": 58.5,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1564",
+   "detected": "ko",
+   "hyp": "Dr. Moll thought that some patients may have been infected with the disease at the hospital, and that at least two of them were healthy hospital workers.",
+   "ref": "Some patients might have contracted the bug in the hospital, Dr. Moll thinks, and at least two were hospital health workers.",
+   "chrf": 55.8,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1600",
+   "detected": "ru",
+   "hyp": "Among the examples of active recreation at the facility are hunting, fishing, photographing, watching birds, visiting parks and learning about the ecosystem.",
+   "ref": "Examples of on-site activities include hunting, fishing, photography, bird watching, and visiting parks and studying information about the ecosystem.",
+   "chrf": 61.8,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1554",
+   "detected": "ru",
+   "hyp": "He said that he created a doorbell working from Wi-Fi.",
+   "ref": "He built a WiFi door bell, he said.",
+   "chrf": 42.1,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1633",
+   "detected": "es",
+   "hyp": "In this dynamic transfer launcher, All of them are somehow connected to a transport system based on the use of private cars. and they have it.",
+   "ref": "In this dynamic transport shuttle everyone is somehow connected with, and supporting, a transport system based on private cars.",
+   "chrf": 60.8,
+   "segments": 3
+  },
+  {
+   "lang": "hi",
+   "id": "1514",
+   "detected": "hi",
+   "hyp": "When the injured were taken to the hospital after the fight, about 40 other prisoners stayed in the yard and refused to return to their quarters.",
+   "ref": "When the fighting ceased after the wounded were transported to the hospital, about 40 of the other remaining inmates stayed in the yard and refused to return to their cells.",
+   "chrf": 59.7,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1640",
+   "detected": "zh",
+   "hyp": "The friction is very small on the surface covered with ice and snow You can't drive like on a freeway",
+   "ref": "On icy and snowy roadways, friction is low and you cannot drive as if you were on bare asphalt.",
+   "chrf": 37.3,
+   "segments": 2
+  },
+  {
+   "lang": "fr",
+   "id": "1640",
+   "detected": "fr",
+   "hyp": "On snowy and icy roads, friction is weak and you can't drive like you were on bare asphalt.",
+   "ref": "On icy and snowy roadways, friction is low and you cannot drive as if you were on bare asphalt.",
+   "chrf": 62.1,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1601",
+   "detected": "hi",
+   "hyp": "Scientists believe that the lords follow and eat the animals by the smell of the smell. They smell where they must have been on the ground.",
+   "ref": "Scientists think that ocelots follow and find animals to eat (prey) by smell, sniffing for where they've been on the ground.",
+   "chrf": 51.0,
+   "segments": 1
+  },
+  {
+   "lang": "pt",
+   "id": "1550",
+   "detected": "pt",
+   "hyp": "Skiing is an important activity in the trip for many enthusiasts, occasionally known as ski bums, who plan whole holidays just to ski in a specific place.",
+   "ref": "Skiing is a major travelling activity with many enthusiasts, occasionally known as \"ski bums,\" planning entire vacations around skiing at a particular location.",
+   "chrf": 49.7,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1652",
+   "detected": "",
+   "hyp": "",
+   "ref": "The major religion in Moldova is Orthodox Christian.",
+   "chrf": 0.0,
+   "segments": 0,
+   "wer": 100.0
+  },
+  {
+   "lang": "ko",
+   "id": "1616",
+   "detected": "ko",
+   "hyp": "Now, the carbon economy, which is a huge amount of scientific data, shows that it has taken over the right to live in a stable state that has helped the evolution of the human race for the past 2 million years.",
+   "ref": "Science now indicates that this massive carbon economy has dislodged the biosphere from one of its stable states that has supported human evolution for the past two million years.",
+   "chrf": 47.6,
+   "segments": 1
+  },
+  {
+   "lang": "pt",
+   "id": "1581",
+   "detected": "pt",
+   "hyp": "The Amazon is also the largest river on Earth, sometimes almost 10 kilometers wide.",
+   "ref": "The Amazon is also the widest river on Earth, at times six miles wide.",
+   "chrf": 61.9,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1516",
+   "detected": "ru",
+   "hyp": "Please, treat this place with all the dignity, seriousness and respect it deserves. Do not joke about the Holocaust and the Nazis.",
+   "ref": "Please treat the site with all of the dignity, solemnity and respect it deserves. Do not make jokes about the Holocaust or Nazis.",
+   "chrf": 67.1,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1586",
+   "detected": "ko",
+   "hyp": "Her first match was the Hall of Fame, but she didn't make it to the finals in the first round. 36 out of 116 players got the same result in that match.",
+   "ref": "Her first was the Slalom, where she earned a Did Not Finish in her first run. 36 of the 116 competitors had the same result in that race.",
+   "chrf": 41.2,
+   "segments": 1
+  },
+  {
+   "lang": "ar",
+   "id": "1610",
+   "detected": "ar",
+   "hyp": "Such things have become separate areas that focus on providing solutions to real life problems.",
+   "ref": "Such things have become separate disciplines, which focus on providing solutions to real life problems.",
+   "chrf": 80.0,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1588",
+   "detected": "zh",
+   "hyp": "The police said. The driver who hit the photographer may not face criminal charges.",
+   "ref": "According to police, the driver of the vehicle that hit the photographer is unlikely to face criminal charges.",
+   "chrf": 53.2,
+   "segments": 2
+  },
+  {
+   "lang": "en",
+   "id": "1510",
+   "detected": "en",
+   "hyp": "The UN also hopes to finalize a fund to help countries affected by global warming to cope with the impacts.",
+   "ref": "The U.N. also hopes to finalize a fund to help countries affected by global warming to cope with the impacts.",
+   "chrf": 100.0,
+   "segments": 1,
+   "wer": 9.5
+  },
+  {
+   "lang": "pt",
+   "id": "1621",
+   "detected": "pt",
+   "hyp": "In the beginning, the clothes were very influenced by the Byzantine culture in the eastern region.",
+   "ref": "At the beginning dress was heavily influenced by the Byzantine culture in the east.",
+   "chrf": 72.9,
+   "segments": 1
+  },
+  {
+   "lang": "pt",
+   "id": "1609",
+   "detected": "pt",
+   "hyp": "Robin Utapa scored the highest score of the innings 70 runs in just 41 balls hitting 11-4-2-6",
+   "ref": "Robin Uthappa made the innings highest score, 70 runs in just 41 balls by hitting 11 fours and 2 sixes.",
+   "chrf": 60.5,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1572",
+   "detected": "ja",
+   "hyp": "Two hours later, three more bombs exploded near the control facility.",
+   "ref": "Three more bombs exploded near government buildings in a period of two hours.",
+   "chrf": 52.4,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1577",
+   "detected": "de",
+   "hyp": "That didn't seem to make sense to me. It certainly wasn't fair.",
+   "ref": "That didn't seem to make sense to me; it certainly wasn't fair.",
+   "chrf": 100.0,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1648",
+   "detected": "zh",
+   "hyp": "There is no big forest in Jia Nan, so the wood is very expensive.",
+   "ref": "There were no large forests in the land of Canaan, so wood was extremely expensive.",
+   "chrf": 33.5,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1591",
+   "detected": "hi",
+   "hyp": "House Speaker Newt Gingrich, Texas Gov. Rick Perry and Congresswoman Michelle Batchman received 4th, 5th and 6th place.",
+   "ref": "Former House Speaker Newt Gingrich, Texas governor Rick Perry, and Congresswoman Michele Bachmann finished in fourth, fifth, and sixth place, respectively.",
+   "chrf": 59.8,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1523",
+   "detected": "zh",
+   "hyp": "The final result is a win The score is 21-20, ending the situation of the Black team winning 15 games in a row.",
+   "ref": "The final score was a one-point victory, 21 to 20, ending the All Blacks' 15 game winning streak.",
+   "chrf": 43.2,
+   "segments": 2
+  },
+  {
+   "lang": "ko",
+   "id": "1563",
+   "detected": "ko",
+   "hyp": "This is the tail of a young dinosaur, but the researchers say that if you look at the sample, you can see that it is not the feather of a young crab, but the feather of an adult.",
+   "ref": "The researchers suggested that, even though this is the tail of a young dinosaur, the sample shows adult plumage and not a chick's down.",
+   "chrf": 50.3,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1586",
+   "detected": "de",
+   "hyp": "Her first was the slalom, where she got a did not finish in her first run. 36 of the 116 participants achieved the same result in this race.",
+   "ref": "Her first was the Slalom, where she earned a Did Not Finish in her first run. 36 of the 116 competitors had the same result in that race.",
+   "chrf": 75.3,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1531",
+   "detected": "en",
+   "hyp": "African islands are in the Indian Ocean off the eastern coast of Africa.",
+   "ref": "The East African Islands are in the Indian Ocean off the eastern coast of Africa.",
+   "chrf": 91.0,
+   "segments": 1,
+   "wer": 13.3
+  },
+  {
+   "lang": "ja",
+   "id": "1598",
+   "detected": "ja",
+   "hyp": "When the car crashed, three people were in the house, but no one was injured.",
+   "ref": "Although three people were inside the house when the car impacted it, none of them were hurt.",
+   "chrf": 47.1,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1618",
+   "detected": "ru",
+   "hyp": "In the northern part, that is, on the ridge of the Sentinel, is located in the highest mountains of Antarctica. The highest point reaches 4892 meters and is called the peak of Vinson.",
+   "ref": "The northern part or Sentinel Range has Antarctica's highest mountains, the Vinson Massif, peaking at 4892 m Mount Vinson.",
+   "chrf": 51.5,
+   "segments": 3
+  },
+  {
+   "lang": "es",
+   "id": "1629",
+   "detected": "es",
+   "hyp": "Although there are reports that indicate that the official number of deaths is 8 and the authorities have confirmed that about 30 people were injured The official figures are still unknown.",
+   "ref": "Some reports put the official death toll at eight, and official reports confirm that up to 30 were injured; but final numbers are not yet known.",
+   "chrf": 47.0,
+   "segments": 2
+  },
+  {
+   "lang": "de",
+   "id": "1576",
+   "detected": "de",
+   "hyp": "The video covers all the problems discussed here in much more detail. Normally in combination with practical experience.",
+   "ref": "A course will normally cover all the issues discussed here in far greater detail, usually with practical experience.",
+   "chrf": 55.4,
+   "segments": 2
+  },
+  {
+   "lang": "ar",
+   "id": "1592",
+   "detected": "ar",
+   "hyp": "When I first traveled abroad, perhaps people were patient and understanding, knowing that travelers in a new country need to adapt.",
+   "ref": "When you went abroad at first, people were probably patient and understanding, knowing that travellers in a new country need to adapt.",
+   "chrf": 74.7,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1605",
+   "detected": "zh",
+   "hyp": "Because they are far from the mainland, they can't fly for a long time, which makes them the main pet of the Cologne Islands.",
+   "ref": "Due to the long distance from the continent mammals were unable to make the journey making the giant tortoise the primary grazing animal in the Galapagos.",
+   "chrf": 24.4,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1656",
+   "detected": "fr",
+   "hyp": "The police declared that it seemed that the body had been there for about a day.",
+   "ref": "Police said that the body appeared to have been there for about a day.",
+   "chrf": 63.7,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1593",
+   "detected": "zh",
+   "hyp": "In the end, the wooden wheel was replaced by the iron wheel. In 1767, the first full iron track was built.",
+   "ref": "Eventually, wooden wheels were replaced by iron wheels. In 1767, the first full-iron rails were introduced.",
+   "chrf": 56.2,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1607",
+   "detected": "ja",
+   "hyp": "It is worth taking a walk around the village for about 30 minutes.",
+   "ref": "It's worth half an hour to stroll about the intriguing village.",
+   "chrf": 32.9,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1609",
+   "detected": "ru",
+   "hyp": "Robin Uthappa scored a record number of points in winning. 70 wounds for a total of 41 hits, beat 11 fours and 2 sixes.",
+   "ref": "Robin Uthappa made the innings highest score, 70 runs in just 41 balls by hitting 11 fours and 2 sixes.",
+   "chrf": 44.3,
+   "segments": 2
+  },
+  {
+   "lang": "ru",
+   "id": "1651",
+   "detected": "ru",
+   "hyp": "The more popular option for those who plan to take an academic year is to travel and study.",
+   "ref": "An increasingly more popular option for those planning a gap-year is to travel and learn.",
+   "chrf": 57.7,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1575",
+   "detected": "ja",
+   "hyp": "Israel says that if this treaty is signed, it will ensure the continued flow in the region for 10 years, but on the other hand, the period of residence agreed by the Palestinian government is only for 5 years.",
+   "ref": "Israel demands an ongoing military presence in the valley for ten years once an agreement is signed while the PA agrees to leave such presence only for five years.",
+   "chrf": 35.5,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1636",
+   "detected": "fr",
+   "hyp": "which lasted three centuries.",
+   "ref": "The Spaniards started the colonization period which lasted for three centuries.",
+   "chrf": 36.8,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1519",
+   "detected": "zh",
+   "hyp": "In many cases, attending an international course can actually improve your chances of returning to the country for a living.",
+   "ref": "In many cases, enrolling on a gap-year course abroad can actually improve your chances of moving into higher education back in your home country.",
+   "chrf": 50.9,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1528",
+   "detected": "en",
+   "hyp": "Some festivals have special camping areas for families with young children.",
+   "ref": "Some festivals have special camping areas for families with young children.",
+   "chrf": 100.0,
+   "segments": 1,
+   "wer": 0.0
+  },
+  {
+   "lang": "ko",
+   "id": "1648",
+   "detected": "ko",
+   "hyp": "There was no big forest in Ghana, so it was really expensive.",
+   "ref": "There were no large forests in the land of Canaan, so wood was extremely expensive.",
+   "chrf": 33.5,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1525",
+   "detected": "de",
+   "hyp": "The wide boulevards, glazed buildings and modern shopping centers are characterized by classic red brick roofs, the market from the 18th century, as well as old mosques and churches, although the city rather radiates an atmosphere of mediterranean Europe. of traditional Turkey.",
+   "ref": "The broad boulevards, glass-fronted buildings and modern shopping centers are dotted with traditional red-tiled roofs, the 18th century market, and old mosques and churches, although the city has an atmosphere more of Mediterranean Europe than traditional Turkey.",
+   "chrf": 71.1,
+   "segments": 2
+  },
+  {
+   "lang": "ar",
+   "id": "1658",
+   "detected": "ar",
+   "hyp": "A number of countries failed to reach the polling station due to the competition for only 18 medals every day.",
+   "ref": "With only eighteen medals available a day, a number of countries have failed to make the medal podium.",
+   "chrf": 40.9,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1614",
+   "detected": "ru",
+   "hyp": "in the dark using night vision and almost imperceptibly move. The ocelots track the prey, merging with the surrounding environment, and then throw themselves on the prey.",
+   "ref": "They can see very well in the dark with night vision, and move very stealthily, too. Ocelots hunt their prey by blending in with their surroundings then pouncing on their prey.",
+   "chrf": 42.6,
+   "segments": 2
+  },
+  {
+   "lang": "pt",
+   "id": "1653",
+   "detected": "pt",
+   "hyp": "In a partnership between NPWS and the Sporting Shooters Association of Australia , qualified volunteers were recruited according to the Sporting Shooters Association hunting program. Thank you.",
+   "ref": "In a partnership of NPWS and the Sporting Shooters Association of Australia (NSW) Inc, qualified volunteers were recruited, under the Sporting Shooters Association's hunting program.",
+   "chrf": 84.0,
+   "segments": 2
+  },
+  {
+   "lang": "ar",
+   "id": "1533",
+   "detected": "ar",
+   "hyp": "Many common patterns are equal or similar to the pattern of the advanced photography system, for example, the ratio of the display to this height.",
+   "ref": "Many common formats (APS family of formats, for example) are equal to or closely approximate this aspect ratio.",
+   "chrf": 37.5,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1549",
+   "detected": "ru",
+   "hyp": "These theories suggest that people have certain needs or desires that accumulate inside in the process of growing up.",
+   "ref": "These theories suggest that people have certain needs and/or desires which have been internalized as they mature to adulthood.",
+   "chrf": 56.2,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1572",
+   "detected": "de",
+   "hyp": "Three more bombs detonated within two hours near government buildings.",
+   "ref": "Three more bombs exploded near government buildings in a period of two hours.",
+   "chrf": 65.0,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1602",
+   "detected": "hi",
+   "hyp": "Major Kinkhana is based on cow's meat and uses olive oil.",
+   "ref": "Majorcan cuisine, like that of similar zones in the Mediterranean, is based on bread, vegetables and meat (specially pork), and uses olive oil throughout.",
+   "chrf": 24.6,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1616",
+   "detected": "fr",
+   "hyp": "Science now shows that this massively carbon-based economy has detached the biosphere from its state of stability, which has supported human evolution for 2 million years.",
+   "ref": "Science now indicates that this massive carbon economy has dislodged the biosphere from one of its stable states that has supported human evolution for the past two million years.",
+   "chrf": 65.4,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1652",
+   "detected": "fr",
+   "hyp": "The main religion in Moldavia is Orthodox Christianity.",
+   "ref": "The major religion in Moldova is Orthodox Christian.",
+   "chrf": 74.8,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1524",
+   "detected": "fr",
+   "hyp": "There are many social and political repercussions such as the use of the metric system, the transition from absolutism to republicanism, nationalism and the conviction that the country belongs to the people and not to a single leader.",
+   "ref": "There are a lot of social and political effects such as the use of metric system, a shift from absolutism to republicanism, nationalism and the belief the country belongs to the people not to one sole ruler.",
+   "chrf": 71.2,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1559",
+   "detected": "en",
+   "hyp": "Pronunciation is relatively easy in Italian since most words are pronounced exactly how they are written.",
+   "ref": "Pronunciation is relatively easy in Italian since most words are pronounced exactly how they are written",
+   "chrf": 100.0,
+   "segments": 1,
+   "wer": 0.0
+  },
+  {
+   "lang": "es",
+   "id": "1589",
+   "detected": "es",
+   "hyp": "The traits that distinguish a subculture can be linguistic, aesthetic, sexual, geographical or be related to religion or politics, or a mixture of factors.",
+   "ref": "The qualities that determine a subculture as distinct may be linguistic, aesthetic, religious, political, sexual, geographical, or a combination of factors.",
+   "chrf": 59.2,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1553",
+   "detected": "fr",
+   "hyp": "Christmas is one of the most important holidays of Christianity. It celebrates the birth of Jesus.",
+   "ref": "Christmas is one of the most important holidays of Christianity, and is celebrated as the birthday of Jesus.",
+   "chrf": 81.3,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1607",
+   "detected": "",
+   "hyp": "",
+   "ref": "It's worth half an hour to stroll about the intriguing village.",
+   "chrf": 0.0,
+   "segments": 0
+  },
+  {
+   "lang": "ja",
+   "id": "1634",
+   "detected": "ja",
+   "hyp": "There are about 7,000 islands in Japan, and the largest is the Honshu Islands, the 7th largest island in the world.",
+   "ref": "Japans holds nearly 7,000 islands (the biggest being Honshu), making Japan the 7th largest island in the world!",
+   "chrf": 57.4,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1548",
+   "detected": "",
+   "hyp": "",
+   "ref": "When you call someone who is thousands of miles away, you are using a satellite.",
+   "chrf": 0.0,
+   "segments": 0,
+   "wer": 100.0
+  },
+  {
+   "lang": "ar",
+   "id": "1595",
+   "detected": "ar",
+   "hyp": "But it was extended through the way of love and other techniques of Indian yoga.",
+   "ref": "The Tibetan Buddhism is based on the teachings of Buddha, but were extended by the mahayana path of love and by a lot of techniques from Indian Yoga.",
+   "chrf": 32.9,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1536",
+   "detected": "",
+   "hyp": "",
+   "ref": "Local authorities are warning residents in the vicinity of the plant to stay indoors, turn off air-conditioners and not to drink tap water.",
+   "chrf": 0.0,
+   "segments": 0,
+   "wer": 100.0
+  },
+  {
+   "lang": "en",
+   "id": "1620",
+   "detected": "en",
+   "hyp": "Japanese cuisine features an array of simply seasoned dishes, the predominant flavorings the Japanese favor being peanuts, chilies, sugar, especially Japanese coconut sugar, and various aromatic spices.",
+   "ref": "Now widely available throughout the archipelago, Javanese cuisine features an array of simply seasoned dishes, the predominant flavorings the Javanese favor being peanuts, chillies, sugar (especially Javanese coconut sugar) and various aromatic spices.",
+   "chrf": 77.5,
+   "segments": 1,
+   "wer": 30.3
+  },
+  {
+   "lang": "ru",
+   "id": "1634",
+   "detected": "ru",
+   "hyp": "Japan has about 7000 islands. the largest of which is Honshu, which makes Japan the seventh largest island in the world.",
+   "ref": "Japans holds nearly 7,000 islands (the biggest being Honshu), making Japan the 7th largest island in the world!",
+   "chrf": 57.6,
+   "segments": 2
+  },
+  {
+   "lang": "en",
+   "id": "1595",
+   "detected": "en",
+   "hyp": "The Tibetan Buddhism is based on the teachings of Buddha, but were extended by the Myana Path of Love and by a lot of techniques from Indian Yoga.",
+   "ref": "The Tibetan Buddhism is based on the teachings of Buddha, but were extended by the mahayana path of love and by a lot of techniques from Indian Yoga.",
+   "chrf": 95.8,
+   "segments": 1,
+   "wer": 3.6
+  },
+  {
+   "lang": "fr",
+   "id": "1558",
+   "detected": "fr",
+   "hyp": "Before an organization is innovative, its management must create a culture of innovation, shared knowledge and its own learning culture.",
+   "ref": "Before an organization can be innovative, leadership must create a culture of innovation as well as shared knowledge and organizational learning.",
+   "chrf": 65.3,
+   "segments": 1
+  },
+  {
+   "lang": "ar",
+   "id": "1611",
+   "detected": "ar",
+   "hyp": "Scientists say that the fur of this animal was golden brown from the top and the lower part was gray or in the color of carotene.",
+   "ref": ". Scientists say this animal's plumage was chestnut-brown on top with a pale or carotenoid-colored underside.",
+   "chrf": 42.3,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1640",
+   "detected": "de",
+   "hyp": "On icy and snowy roads, the grip is low and you can not drive as if you were on bare asphalt.",
+   "ref": "On icy and snowy roadways, friction is low and you cannot drive as if you were on bare asphalt.",
+   "chrf": 82.0,
+   "segments": 1
+  },
+  {
+   "lang": "ar",
+   "id": "1619",
+   "detected": "ar",
+   "hyp": "However, most of the signs are expressed in Catalan because it is legally considered the first official language.",
+   "ref": "However, most signs are indicated only in Catalan because it is established by law as the first official language.",
+   "chrf": 62.8,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1596",
+   "detected": "ja",
+   "hyp": "Naturalists and philosophers paid attention to the Bible, especially the one written in Latin.",
+   "ref": "Naturalists and philosophers focused on classical texts and, in particular, on the Bible in Latin.",
+   "chrf": 49.6,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1620",
+   "detected": "fr",
+   "hyp": "Now, widely available throughout the archipelago, the Javanese cuisine offers a range of places simply seasoned. The predominant flavors that the Javanese privileges are peanuts, peppers, sugar, in particular the sugar of Javanese cocoa, and various other flavors.",
+   "ref": "Now widely available throughout the archipelago, Javanese cuisine features an array of simply seasoned dishes, the predominant flavorings the Javanese favor being peanuts, chillies, sugar (especially Javanese coconut sugar) and various aromatic spices.",
+   "chrf": 63.0,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1577",
+   "detected": "ko",
+   "hyp": "spices. That didn't make any sense to me. It wasn't fair.",
+   "ref": "That didn't seem to make sense to me; it certainly wasn't fair.",
+   "chrf": 55.0,
+   "segments": 2
+  },
+  {
+   "lang": "ko",
+   "id": "1550",
+   "detected": "ko",
+   "hyp": "Skiing is a way of traveling enjoyed by skiers. They plan their vacation at a certain place and ski there.",
+   "ref": "Skiing is a major travelling activity with many enthusiasts, occasionally known as \"ski bums,\" planning entire vacations around skiing at a particular location.",
+   "chrf": 27.2,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1599",
+   "detected": "es",
+   "hyp": "changes have not occurred in the original population that still need the same adaptations as in the past.",
+   "ref": "The original population hasn't changed at all, they still need the same adaptations as before.",
+   "chrf": 68.6,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1536",
+   "detected": "de",
+   "hyp": "The local authorities urge the residents near the facility to stay inside buildings, turn off air conditioning and drink no tap water.",
+   "ref": "Local authorities are warning residents in the vicinity of the plant to stay indoors, turn off air-conditioners and not to drink tap water.",
+   "chrf": 54.9,
+   "segments": 1
+  },
+  {
+   "lang": "ar",
+   "id": "1606",
+   "detected": "ar",
+   "hyp": "The Portuguese destroyed it and rebuilt it under the name of Cazabranca only to evacuate it after the earthquake of 1755.",
+   "ref": "The Portuguese destroyed it and rebuilt it under the name Casa Branca, only to abandon it after an earthquake in 1755.",
+   "chrf": 75.0,
+   "segments": 1
+  },
+  {
+   "lang": "ar",
+   "id": "1555",
+   "detected": "ar",
+   "hyp": "In the back of the church, there are marble statues of pigeons above some graves.",
+   "ref": "In the churchyard, there are interesting marble sculptures of doves over some tombs.",
+   "chrf": 40.8,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1589",
+   "detected": "ja",
+   "hyp": "The characteristics that determine the characteristics of subculture are language, beauty, religion, politics, sex, reason, or the combination of those elements.",
+   "ref": "The qualities that determine a subculture as distinct may be linguistic, aesthetic, religious, political, sexual, geographical, or a combination of factors.",
+   "chrf": 44.9,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1519",
+   "detected": "ja",
+   "hyp": "In most cases, it will be easier to enter the university after planning by entering the overseas gap year course.",
+   "ref": "In many cases, enrolling on a gap-year course abroad can actually improve your chances of moving into higher education back in your home country.",
+   "chrf": 23.9,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1516",
+   "detected": "es",
+   "hyp": "Give the place all the dignity, the solemnity and the respect it deserves. Do not joke about the Holocaust or Nazism.",
+   "ref": "Please treat the site with all of the dignity, solemnity and respect it deserves. Do not make jokes about the Holocaust or Nazis.",
+   "chrf": 65.1,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1615",
+   "detected": "ru",
+   "hyp": "Thousands of years ago, a man named Aristarchus said that the solar system rotates around the sun.",
+   "ref": "Thousands of years ago, a man called Aristarchus said that the Solar System moved around the Sun.",
+   "chrf": 82.2,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1633",
+   "detected": "",
+   "hyp": "",
+   "ref": "In this dynamic transport shuttle everyone is somehow connected with, and supporting, a transport system based on private cars.",
+   "chrf": 0.0,
+   "segments": 0,
+   "wer": 100.0
+  },
+  {
+   "lang": "ru",
+   "id": "1647",
+   "detected": "ru",
+   "hyp": "Expressed opinions are often superficial, vague and too simplified in comparison with the more detailed information available everywhere.",
+   "ref": "The views presented are often cursory, general and oversimplified compared to the more detailed information available elsewhere.",
+   "chrf": 57.2,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1608",
+   "detected": "hi",
+   "hyp": "The Armed Warships said, I lost my sister and her friend. And on the way, there were two deaf people in the wheelchair. And people were jumping on them and pushing them.",
+   "ref": "I lost my sister and her friend, and on my way there were two disabled people in wheelchairs, people just jumping over and pushing them,\" Armand Versace said.",
+   "chrf": 67.1,
+   "segments": 3
+  },
+  {
+   "lang": "es",
+   "id": "1510",
+   "detected": "es",
+   "hyp": "The UN intends to complete an assistance fund in favor of the countries victims of global warming effects in order to be able to face its impact.",
+   "ref": "The U.N. also hopes to finalize a fund to help countries affected by global warming to cope with the impacts.",
+   "chrf": 40.5,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1559",
+   "detected": "zh",
+   "hyp": "Italian pronunciation is relatively easy, because the pronunciation of most words is exactly the same as the spelling.",
+   "ref": "Pronunciation is relatively easy in Italian since most words are pronounced exactly how they are written",
+   "chrf": 56.6,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1623",
+   "detected": "ko",
+   "hyp": "These provisions had to be approved by all states to be able to modify them. The representatives who ignored the central government Most of them didn't attend the meeting.",
+   "ref": "The Articles required unanimous consent from all the states before they could be amended and states took the central government so lightly that their representatives were often absent.",
+   "chrf": 40.1,
+   "segments": 3
+  },
+  {
+   "lang": "pt",
+   "id": "1561",
+   "detected": "pt",
+   "hyp": "Most of the districts are served by Japanese coastal microbus, which are comfortable and resistant.",
+   "ref": "Most districts are served by small Japanese Coaster Buses, which are comfortable and sturdy.",
+   "chrf": 70.0,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1587",
+   "detected": "ru",
+   "hyp": "The first cases of the disease were reported this season in July.",
+   "ref": "The first cases of the disease this season were reported in late July.",
+   "chrf": 77.2,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1628",
+   "detected": "ja",
+   "hyp": "The main product is less famous than the mass-produced類似品, but sometimes it is defined as a unique product.",
+   "ref": "Handicraft products might be defined as antiques, though they are younger than similar mass-produced goods.",
+   "chrf": 38.1,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1523",
+   "detected": "fr",
+   "hyp": "The match was played at 1 point, 21 to 20, ending the series of 15 victories of the All Blacks.",
+   "ref": "The final score was a one-point victory, 21 to 20, ending the All Blacks' 15 game winning streak.",
+   "chrf": 45.1,
+   "segments": 1
+  },
+  {
+   "lang": "pt",
+   "id": "1639",
+   "detected": "pt",
+   "hyp": "As students are often the most critical audience, the blog author begins to strive to improve writing and avoid criticism.",
+   "ref": "Since students are often the most critical audience, the blog writer begins to strive to improve writing to avoid criticism.",
+   "chrf": 84.0,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1537",
+   "detected": "ko",
+   "hyp": "You can see the pyramids in the dark. You can see the pyramid in silence before the show starts.",
+   "ref": "You can see the pyramids in the dark and you can see them in silence before the show begins.",
+   "chrf": 79.3,
+   "segments": 2
+  },
+  {
+   "lang": "zh",
+   "id": "1579",
+   "detected": "zh",
+   "hyp": "The report said that no one can guarantee any action taken in Iraq at present. to prevent the increase of violence and chaos in the war.",
+   "ref": "It warns No one can guarantee that any course of action in Iraq at this point will stop sectarian warfare, growing violence, or a slide toward chaos.",
+   "chrf": 40.8,
+   "segments": 2
+  },
+  {
+   "lang": "pt",
+   "id": "1565",
+   "detected": "pt",
+   "hyp": "The main objective of science is to understand how the world works through the scientific method. This method that guides and...",
+   "ref": "Science’s main goal is to figure out the way the world works through the scientific method. This method in fact guides most scientific research.",
+   "chrf": 57.0,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1559",
+   "detected": "hi",
+   "hyp": "It is relatively easy to pronounce in Italian because most of the words are pronounced as they are written.",
+   "ref": "Pronunciation is relatively easy in Italian since most words are pronounced exactly how they are written",
+   "chrf": 62.9,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1615",
+   "detected": "es",
+   "hyp": "Millennia ago, a man named Aristarchus commented that the solar system revolved around the Sun.",
+   "ref": "Thousands of years ago, a man called Aristarchus said that the Solar System moved around the Sun.",
+   "chrf": 60.9,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1638",
+   "detected": "zh",
+   "hyp": "Tourism activities may be the most attractive tourist activities in Africa. It is also the highlight of many tourist destinations.",
+   "ref": "Safaris are perhaps the greatest tourism draw in Africa and the highlight for many visitors.",
+   "chrf": 37.1,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1625",
+   "detected": "ja",
+   "hyp": "Famous singers from all over the country offered Bajan and Seika at Shurisham's feet.",
+   "ref": "Famous singers across the country presented bhajans, or devotional songs, to Shri Shyam's feet.",
+   "chrf": 42.0,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1533",
+   "detected": "fr",
+   "hyp": "Many common APS formats are similar to this aspect ratio or are similar in price.",
+   "ref": "Many common formats (APS family of formats, for example) are equal to or closely approximate this aspect ratio.",
+   "chrf": 40.2,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1551",
+   "detected": "hi",
+   "hyp": "They are still trying to find out how big the crash was and how the earthquake was affected.",
+   "ref": "They are still trying to determine just how large the crash was and how the Earth will be affected.",
+   "chrf": 64.2,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1609",
+   "detected": "hi",
+   "hyp": "Robin Uthappa scored 11 points and 2 sixes in 41 rounds.",
+   "ref": "Robin Uthappa made the innings highest score, 70 runs in just 41 balls by hitting 11 fours and 2 sixes.",
+   "chrf": 32.3,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1631",
+   "detected": "ko",
+   "hyp": "Ancient Egyptian people were amazed at the monumental architecture of their ancestors. At that time, this building was over 1,000 years old.",
+   "ref": "New Kingdom ancient Egyptians marvelled at their predecessors monuments, which were then well over a thousand year old.",
+   "chrf": 41.2,
+   "segments": 2
+  },
+  {
+   "lang": "es",
+   "id": "1515",
+   "detected": "es",
+   "hyp": "In 4 years it is the 5th set of Martelli.",
+   "ref": "It is Martelly's fifth CEP in four years.",
+   "chrf": 34.5,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1608",
+   "detected": "ja",
+   "hyp": "I was separated from my sister and her friend, but there were two people who were on the wheelchair on the way, and there were people who jumped over and pushed the wheelchair. Alman Versace said.",
+   "ref": "I lost my sister and her friend, and on my way there were two disabled people in wheelchairs, people just jumping over and pushing them,\" Armand Versace said.",
+   "chrf": 52.6,
+   "segments": 2
+  },
+  {
+   "lang": "es",
+   "id": "1602",
+   "detected": "es",
+   "hyp": "The gastronomy of Mallorca, as well as that of other similar regions of the Mediterranean, is based on bread, vegetables and meat and uses olive oil in all its recipes.",
+   "ref": "Majorcan cuisine, like that of similar zones in the Mediterranean, is based on bread, vegetables and meat (specially pork), and uses olive oil throughout.",
+   "chrf": 60.4,
+   "segments": 1
+  },
+  {
+   "lang": "pt",
+   "id": "1574",
+   "detected": "pt",
+   "hyp": "Winter can be disappointingly cold, temperatures are rarely below freezing, but the combined wind and humidity make the feeling colder than what the thermometer shows.",
+   "ref": "The winter can be deceptively chilly: temperatures rarely go below freezing, but the wind and humidity combine to make it feel colder than what the thermometer says.",
+   "chrf": 67.4,
+   "segments": 1
+  },
+  {
+   "lang": "pt",
+   "id": "1590",
+   "detected": "pt",
+   "hyp": "The main local beer is Number One It is not an elaborate beer, but it is pleasant and refreshing. The other local beer is called Manta.",
+   "ref": "The main local beer is 'Number One', it is not a complex beer, but pleasant and refreshing. The other local beer is called \"Manta\".",
+   "chrf": 86.9,
+   "segments": 2
+  },
+  {
+   "lang": "hi",
+   "id": "1585",
+   "detected": "hi",
+   "hyp": "With the passage of time, as the new population gets immersed in the new environment, it also begins to be blind like the other population.",
+   "ref": "Over time, as the new population begins to adapt to their new environment, they start to look less and less like the other population.",
+   "chrf": 59.4,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1616",
+   "detected": "de",
+   "hyp": "Science now points out that this massive carbon economy the biosphere from one of its stable states, which has produced the human evolution in the last two million years.",
+   "ref": "Science now indicates that this massive carbon economy has dislodged the biosphere from one of its stable states that has supported human evolution for the past two million years.",
+   "chrf": 69.5,
+   "segments": 2
+  },
+  {
+   "lang": "ar",
+   "id": "1625",
+   "detected": "ar",
+   "hyp": "The famous singers present the old songs of Sheree Shiyan across the country.",
+   "ref": "Famous singers across the country presented bhajans, or devotional songs, to Shri Shyam's feet.",
+   "chrf": 48.7,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1604",
+   "detected": "ja",
+   "hyp": "N.S.A. as Carter, Camp David Gorey in 1978, normalization of US-China relations in the late 1970s, Iranian monarchy in 1979, The Iranian revolution that led to the U.S.-Ukraine conflict, the Soviet Afghanistan invasion in 1979, etc.",
+   "ref": "As NSA, he assisted Carter in diplomatically handling world affairs, such as the Camp David Accords, 1978; normalizing US–China relations thought the late 1970s; the Iranian Revolution, which led to the Iran hostage crisis, 1979; and the Soviet invasion in Afghanistan, 1979.",
+   "chrf": 50.3,
+   "segments": 2
+  },
+  {
+   "lang": "en",
+   "id": "1560",
+   "detected": "ja",
+   "hyp": "and dealt with the world issue in a diplomatic manner.",
+   "ref": "As soon as you get out of the current, swimming back is no more difficult than normally.",
+   "chrf": 15.0,
+   "segments": 1,
+   "wer": 94.1
+  },
+  {
+   "lang": "pt",
+   "id": "1532",
+   "detected": "pt",
+   "hyp": "108 dishes of champan bihog that is 56 different foods such as sweets, fruits, nuts, plums, etc., which in Hinduism are offered to divinity, were served to Baba Shian.",
+   "ref": "108 plates of Chhappan Bhog (in Hinduism, 56 different edible items, like, sweets, fruits, nuts, dishes etc. which are offered to deity) were served to Baba Shyam.",
+   "chrf": 62.8,
+   "segments": 2
+  },
+  {
+   "lang": "pt",
+   "id": "1578",
+   "detected": "pt",
+   "hyp": "So, Lak Ha Sing and took the lead to sing the bhajans.",
+   "ref": "Then, Lakkha Singh took the lead in singing the bhajans.",
+   "chrf": 60.2,
+   "segments": 2
+  }
+ ]
+}

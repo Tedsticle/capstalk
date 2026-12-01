@@ -1,6 +1,8 @@
-"""Splits captured audio into utterances and runs Whisper on them.
+"""Splits captured audio into utterances and turns them into subtitles.
 
-English speech is transcribed; any other language is translated to English.
+Speech in the user's own language is transcribed. Anything else is translated
+into the user's language: directly by Whisper when that language is English,
+otherwise by transcribing and then translating the text (see translate.py).
 """
 import glob
 import os
@@ -16,14 +18,15 @@ from PySide6.QtCore import QObject, Signal
 
 from .audio_capture import SAMPLE_RATE, AudioCapture
 
-FRAME = 480  # 30 ms
+FRAME = 512  # 32 ms, the frame size the voice detector expects
 FRAME_S = FRAME / SAMPLE_RATE
 PREROLL_FRAMES = 10
 MIN_VOICED_S = 0.25
 
 # Things Whisper likes to invent when handed noise or near-silence.
 JUNK = ("thanks for watching", "thank you for watching", "subtitles by", "amara.org",
-        "please subscribe", "like and subscribe", "字幕", "請不吝點贊", "明镜", "点赞")
+        "please subscribe", "like and subscribe", "字幕", "請不吝點贊", "明镜", "点赞",
+        "sous-titres", "sous-titrage", "untertitel", "subtítulos", "продолжение следует")
 
 
 def _add_cuda_dll_dirs():
@@ -38,6 +41,281 @@ def _add_cuda_dll_dirs():
                 os.environ["PATH"] = d + os.pathsep + os.environ["PATH"]
 
 
+def allowed_languages(cfg):
+    """Languages detection may choose from. Empty list = any language.
+
+    The user's own language is always included, so listing just "fr" means
+    "my language plus French", never "everything is French".
+    """
+    listed = [s.strip().lower() for s in str(cfg["languages"]).split(",") if s.strip()]
+    if not listed:
+        return []
+    mine = cfg["my_language"]
+    return [mine] + [code for code in listed if code != mine]
+
+
+class Transcriber:
+    """Whisper model plus the transcribe/translate decision. No Qt, no threads."""
+
+    def __init__(self, cfg, on_status=lambda text: None):
+        self.cfg = cfg
+        self.on_status = on_status
+        self.model = None
+        self.on_cpu = False
+        self._key = None
+        self._translator = None
+
+    def load(self):
+        cfg = self.cfg
+        key = (cfg["model"], cfg["device"], cfg["cpu_threads"])
+        if self.model is not None and self._key == key:
+            return True
+        self.model = None
+        from faster_whisper import WhisperModel
+
+        attempts = []
+        if cfg["device"] in ("auto", "cuda"):
+            # int8_float16 needs about half the VRAM of float16 at the same speed,
+            # which matters when a game is already using most of the card.
+            attempts.append(("cuda", "int8_float16"))
+        if cfg["device"] in ("auto", "cpu"):
+            attempts.append(("cpu", "int8"))
+        self.on_status(f"Loading speech model “{cfg['model']}”… (the first run downloads it)")
+        error = None
+        for device, compute in attempts:
+            try:
+                if device == "cuda":
+                    _add_cuda_dll_dirs()
+                model = WhisperModel(cfg["model"], device=device, compute_type=compute,
+                                     cpu_threads=int(cfg["cpu_threads"]))
+                # Warm up; this is also where missing GPU libraries would surface.
+                list(model.transcribe(np.zeros(SAMPLE_RATE, dtype=np.float32), language="en")[0])
+                self.model, self._key = model, key
+                self.on_cpu = device == "cpu"
+                # On CPU, run below normal priority so the game always gets the cores first.
+                psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS if self.on_cpu
+                                      else psutil.NORMAL_PRIORITY_CLASS)
+                self.on_status("Speech model ready on " + ("CPU (slower)" if self.on_cpu else "GPU"))
+                return True
+            except Exception as e:  # noqa: BLE001
+                error = e
+        self.on_status(f"Could not load the speech model: {error}")
+        return False
+
+    # ---- language ----------------------------------------------------------
+    @staticmethod
+    def _pick(allowed, lang, all_probs):
+        if allowed and all_probs:
+            probs = dict(all_probs)
+            lang = max(allowed, key=lambda code: probs.get(code, 0.0))
+        return lang
+
+    def _text_translator(self):
+        if self._translator is None:
+            from .translate import TextTranslator
+            self._translator = TextTranslator(self.cfg, self.on_status)
+        return self._translator
+
+    # ---- main entry --------------------------------------------------------
+    def process(self, audio, final=True):
+        """Returns {text, original, lang, translated, tag} or None for nothing to show."""
+        cfg = self.cfg
+        mine = cfg["my_language"]
+        try:
+            allowed = allowed_languages(cfg)
+            # CPU fast path: one pass instead of two. Asking Whisper to "translate"
+            # English simply yields the English text, so no separate detection pass.
+            # (When own-language speech is hidden we detect first, so it costs almost nothing.)
+            if (self.on_cpu and mine == "en" and cfg["translate"] and cfg["show_same_language"]
+                    and len(allowed) != 1):
+                text, info = self._decode(audio, None, "translate", final)
+                lang = self._pick(allowed, info.language, info.all_language_probs)
+                if not text:
+                    return None
+                return self._result(text, "", lang, lang != "en")
+
+            if len(allowed) == 1:
+                lang = allowed[0]
+            else:
+                lang, _prob, all_probs = self.model.detect_language(audio)
+                lang = self._pick(allowed, lang, all_probs)
+            foreign = lang != mine
+            if not foreign and not cfg["show_same_language"]:
+                return None
+            if not foreign or not cfg["translate"]:
+                text, _ = self._decode(audio, lang, "transcribe", final)
+                return self._result(text, "", lang, False) if text else None
+            if mine == "en":
+                text, _ = self._decode(audio, lang, "translate", final)
+                if not text:
+                    return None
+                original = ""
+                if final and cfg["show_original"]:
+                    original = self._decode(audio, lang, "transcribe", True)[0]
+                return self._result(text, original, lang, True)
+            # Two steps: write it down in the spoken language, then translate the text.
+            original, _ = self._decode(audio, lang, "transcribe", final)
+            if not original:
+                return None
+            text = self._text_translator().translate(original, lang, mine)
+            if not text:
+                return self._result(original, "", lang, False)
+            return self._result(text, original if cfg["show_original"] else "", lang, True)
+        except Exception as e:  # noqa: BLE001
+            self.on_status(f"Transcription error: {e}")
+            return None
+
+    def _result(self, text, original, lang, translated):
+        tag = lang.upper() + (f"→{self.cfg['my_language'].upper()}" if translated else "")
+        return {"text": text, "original": original, "lang": lang,
+                "translated": translated, "tag": tag}
+
+    def _decode(self, audio, lang, task, final):
+        # Hints are English vocabulary; they only help when the output is English.
+        hints = self.cfg["hints"].strip() if (task == "translate" or lang == "en") else ""
+        segments, info = self.model.transcribe(
+            audio, language=lang, task=task,
+            beam_size=5 if final else 1,
+            temperature=(0.0, 0.4) if final else 0.0,
+            condition_on_previous_text=False,
+            without_timestamps=True,
+            vad_filter=final,
+            vad_parameters={"min_silence_duration_ms": 400} if final else None,
+            initial_prompt=hints or None,
+        )
+        parts = []
+        for s in segments:
+            if s.no_speech_prob > 0.6 and s.avg_logprob < -0.8:
+                continue
+            if s.avg_logprob < (-1.4 if final else -1.0):
+                continue
+            parts.append(s.text.strip())
+        text = " ".join(p for p in parts if p).strip()
+        low = text.lower()
+        if (any(j in low for j in JUNK) or low.strip(" .!?…") in ("you", "")
+                or not any(ch.isalnum() for ch in text)):
+            return "", info
+        return text, info
+
+
+class VoiceDetector:
+    """Streaming Silero voice-activity detector (the model bundled with faster-whisper).
+
+    Speech is detected by what it sounds like, not how loud it is, so quiet
+    talkers are caught and keyboard clatter or game noise is not.
+    """
+
+    CONTEXT = 64
+
+    def __init__(self):
+        import faster_whisper
+        import onnxruntime
+        path = glob.glob(os.path.join(os.path.dirname(faster_whisper.__file__),
+                                      "assets", "silero_vad*.onnx"))[0]
+        opts = onnxruntime.SessionOptions()
+        opts.inter_op_num_threads = 1
+        opts.intra_op_num_threads = 1
+        opts.log_severity_level = 4
+        self._session = onnxruntime.InferenceSession(path, providers=["CPUExecutionProvider"],
+                                                     sess_options=opts)
+        self.reset()
+
+    def reset(self):
+        self._h = np.zeros((1, 1, 128), dtype=np.float32)
+        self._c = np.zeros((1, 1, 128), dtype=np.float32)
+        self._context = np.zeros(self.CONTEXT, dtype=np.float32)
+        self._peak = 0.0
+
+    def probabilities(self, frames):
+        """frames: (k, 512) float32 -> speech probability per frame."""
+        # Automatic gain: scale towards a normal speaking level so very quiet
+        # voices look the same to the detector as loud ones.
+        scaled = np.empty_like(frames)
+        for i, frame in enumerate(frames):
+            # Fast release (about a second) so a quiet voice right after a loud one is still heard.
+            self._peak = max(float(np.abs(frame).max()), self._peak * 0.97)
+            scaled[i] = frame * min(0.25 / max(self._peak, 1e-6), 3000.0)
+        np.clip(scaled, -1.0, 1.0, out=scaled)
+        context = np.concatenate((self._context[None, :], scaled[:-1, -self.CONTEXT:]))
+        self._context = scaled[-1, -self.CONTEXT:].copy()
+        out, self._h, self._c = self._session.run(
+            None, {"input": np.concatenate((context, scaled), axis=1), "h": self._h, "c": self._c})
+        return out.reshape(-1)
+
+
+class Segmenter:
+    """Cuts a stream of audio chunks into utterances using voice-activity detection."""
+
+    def __init__(self, cfg):
+        self.cfg = cfg
+        self._next_id = 1
+        self.level_db = -100.0
+        self.position = 0  # samples consumed so far
+        self._vad = VoiceDetector()
+        self.reset()
+
+    def reset(self):
+        self._vad.reset()
+        self._pending = np.zeros(0, dtype=np.float32)
+        self._preroll = deque(maxlen=PREROLL_FRAMES)
+        self._speech = []
+        self.active = False
+        self.seg_id = 0
+        self.seg_start = 0
+        self._silence = 0
+        self.voiced = 0
+
+    @property
+    def length_frames(self):
+        return len(self._speech)
+
+    def audio(self):
+        return np.concatenate(self._speech)
+
+    def feed(self, chunk):
+        """Returns finished utterances as (seg_id, start_sample, audio or None-if-too-short)."""
+        cfg = self.cfg
+        done = []
+        self._pending = np.concatenate((self._pending, chunk))
+        floor = 10 ** (cfg["gate_db"] / 20)  # anything quieter than this is ignored outright
+        pause_frames = max(3, int(cfg["pause_ms"] / 1000 / FRAME_S))
+        max_frames = int(cfg["max_segment_s"] / FRAME_S)
+        n_frames = len(self._pending) // FRAME
+        if not n_frames:
+            return done
+        frames = self._pending[:n_frames * FRAME].reshape(n_frames, FRAME)
+        levels = np.sqrt(np.mean(frames * frames, axis=1))
+        # Pure silence (what Discord plays when nobody talks) costs nothing.
+        probs = self._vad.probabilities(frames) if levels.max() > floor else np.zeros(n_frames)
+        for i in range(n_frames):
+            frame = frames[i]
+            self.level_db = 20 * np.log10(max(float(levels[i]), 1e-5))
+            loud = levels[i] > floor and probs[i] >= (0.35 if self.active else 0.5)
+            self.position += FRAME
+            if not self.active:
+                self._preroll.append(frame)
+                if loud:
+                    self.active, self._speech = True, list(self._preroll)
+                    self.seg_start = self.position - FRAME * len(self._speech)
+                    self._preroll.clear()
+                    self._silence, self.voiced = 0, 1
+                    self.seg_id = self._next_id
+                    self._next_id += 1
+                continue
+            self._speech.append(frame)
+            if loud:
+                self.voiced += 1
+                self._silence = 0
+            else:
+                self._silence += 1
+            if self._silence >= pause_frames or len(self._speech) >= max_frames:
+                ok = self.voiced * FRAME_S >= MIN_VOICED_S
+                done.append((self.seg_id, self.seg_start, self.audio() if ok else None))
+                self._speech, self.active = [], False
+        self._pending = self._pending[n_frames * FRAME:]
+        return done
+
+
 class Engine(QObject):
     status = Signal(str)
     partial = Signal(int, str, str)   # id, text, tag
@@ -49,20 +327,14 @@ class Engine(QObject):
         super().__init__()
         self.cfg = cfg
         self.paused = False
-        self._model = None
-        self._model_key = None
-        self._on_cpu = False
-        self._queue = queue.Queue()
+        self.transcriber = Transcriber(cfg, self.status.emit)
         self._stop = threading.Event()
         self._thread = None
         self._capture = None
-        self._next_id = 1
 
-    # ---- lifecycle -------------------------------------------------------
     def start(self):
         self._stop = threading.Event()
-        self._queue = queue.Queue()
-        self._thread = threading.Thread(target=self._run, args=(self._stop, self._queue),
+        self._thread = threading.Thread(target=self._run, args=(self._stop, queue.Queue()),
                                         name="engine", daemon=True)
         self._thread.start()
 
@@ -79,58 +351,16 @@ class Engine(QObject):
         self.stop()
         self.start()
 
-    # ---- model -----------------------------------------------------------
-    def _load_model(self):
-        cfg = self.cfg
-        key = (cfg["model"], cfg["device"], cfg["cpu_threads"])
-        if self._model is not None and self._model_key == key:
-            return True
-        self._model = None
-        from faster_whisper import WhisperModel
-
-        attempts = []
-        if cfg["device"] in ("auto", "cuda"):
-            # int8_float16 needs about half the VRAM of float16 at the same speed,
-            # which matters when a game is already using most of the card.
-            attempts.append(("cuda", "int8_float16"))
-        if cfg["device"] in ("auto", "cpu"):
-            attempts.append(("cpu", "int8"))
-        self.status.emit(f"Loading speech model “{cfg['model']}”… (the first run downloads it)")
-        error = None
-        for device, compute in attempts:
-            try:
-                if device == "cuda":
-                    _add_cuda_dll_dirs()
-                model = WhisperModel(cfg["model"], device=device, compute_type=compute,
-                                     cpu_threads=int(cfg["cpu_threads"]))
-                # Warm up; this is also where missing GPU libraries would surface.
-                list(model.transcribe(np.zeros(SAMPLE_RATE, dtype=np.float32), language="en")[0])
-                self._model, self._model_key = model, key
-                self._on_cpu = device == "cpu"
-                # On CPU, run below normal priority so the game always gets the cores first.
-                psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS if self._on_cpu
-                                      else psutil.NORMAL_PRIORITY_CLASS)
-                where = "GPU" if device == "cuda" else "CPU (slower)"
-                self.status.emit(f"Speech model ready on {where}")
-                return True
-            except Exception as e:  # noqa: BLE001
-                error = e
-        self.status.emit(f"Could not load the speech model: {error}")
-        return False
-
-    # ---- main loop -------------------------------------------------------
     def _run(self, stop, q):
-        if not self._load_model() or stop.is_set():
+        if not self.transcriber.load() or stop.is_set():
             return
         cfg = self.cfg
         self._capture = AudioCapture(q.put, self.status.emit,
                                      exe_name=cfg["source_exe"], capture_all=cfg["capture_all"])
         self._capture.start()
-
-        pending = np.zeros(0, dtype=np.float32)
-        preroll = deque(maxlen=PREROLL_FRAMES)
-        speech, in_speech, silence, voiced = [], False, 0, 0
-        seg_id, partial_at, previewed = 0, 0, False
+        seg = Segmenter(cfg)
+        previewed = set()
+        preview_at = 0
         last_level = 0.0
 
         while not stop.is_set():
@@ -139,141 +369,36 @@ class Engine(QObject):
             except queue.Empty:
                 continue
             if self.paused:
-                if previewed:
-                    self.dropped.emit(seg_id)
-                pending = pending[:0]
-                speech, in_speech, previewed = [], False, False
-                preroll.clear()
+                if seg.active and seg.seg_id in previewed:
+                    self.dropped.emit(seg.seg_id)
+                seg.reset()
                 continue
 
-            pending = np.concatenate((pending, chunk))
-            threshold = 10 ** (cfg["gate_db"] / 20)
-            pause_frames = max(3, int(cfg["pause_ms"] / 1000 / FRAME_S))
-            max_frames = int(cfg["max_segment_s"] / FRAME_S)
-
-            n_frames = len(pending) // FRAME
-            for i in range(n_frames):
-                frame = pending[i * FRAME:(i + 1) * FRAME]
-                rms = float(np.sqrt(np.mean(frame * frame)))
-                loud = rms > threshold
-                now = time.monotonic()
-                if now - last_level > 0.1:
-                    last_level = now
-                    self.level.emit(20 * np.log10(max(rms, 1e-5)))
-                if not in_speech:
-                    preroll.append(frame)
-                    if loud:
-                        in_speech, speech = True, list(preroll)
-                        preroll.clear()
-                        silence, voiced, partial_at, previewed = 0, 1, 0, False
-                        seg_id = self._next_id
-                        self._next_id += 1
-                    continue
-                speech.append(frame)
-                if loud:
-                    voiced += 1
-                    silence = 0
-                else:
-                    silence += 1
-                if silence >= pause_frames or len(speech) >= max_frames:
-                    self._finish(seg_id, speech, voiced, previewed)
-                    speech, in_speech, previewed = [], False, False
-            pending = pending[n_frames * FRAME:]
+            was_active = seg.active
+            for seg_id, _start, audio in seg.feed(chunk):
+                result = self.transcriber.process(audio, final=True) if audio is not None else None
+                if result:
+                    self.final.emit(seg_id, result)
+                elif seg_id in previewed:
+                    self.dropped.emit(seg_id)
+                previewed.discard(seg_id)
+            if seg.active and not was_active:
+                preview_at = 0
+            now = time.monotonic()
+            if now - last_level > 0.1:
+                last_level = now
+                self.level.emit(seg.level_db)
 
             # Live preview while someone is still talking.
-            if (in_speech and cfg["live_preview"] and q.qsize() < 8
-                    and voiced * FRAME_S >= 0.6
-                    and (len(speech) - partial_at) * FRAME_S >= float(cfg["preview_interval"])):
-                partial_at = len(speech)
-                result = self._transcribe(np.concatenate(speech), final=False)
+            if (seg.active and cfg["live_preview"] and q.qsize() < 8
+                    and seg.voiced * FRAME_S >= 0.6
+                    and (seg.length_frames - preview_at) * FRAME_S >= float(cfg["preview_interval"])):
+                preview_at = seg.length_frames
+                result = self.transcriber.process(seg.audio(), final=False)
                 if result:
-                    previewed = True
-                    self.partial.emit(seg_id, result["text"] + " …", result["tag"])
+                    previewed.add(seg.seg_id)
+                    self.partial.emit(seg.seg_id, result["text"] + " …", result["tag"])
 
         if self._capture:
             self._capture.stop()
             self._capture = None
-
-    def _finish(self, seg_id, frames, voiced, previewed):
-        result = None
-        if voiced * FRAME_S >= MIN_VOICED_S:
-            result = self._transcribe(np.concatenate(frames), final=True)
-        if result:
-            self.final.emit(seg_id, result)
-        elif previewed:
-            self.dropped.emit(seg_id)
-
-    # ---- whisper ---------------------------------------------------------
-    def _allowed(self):
-        return [s.strip().lower() for s in self.cfg["languages"].split(",") if s.strip()]
-
-    @staticmethod
-    def _pick(allowed, lang, all_probs):
-        if allowed and all_probs:
-            probs = dict(all_probs)
-            lang = max(allowed, key=lambda code: probs.get(code, 0.0))
-        return lang
-
-    def _transcribe(self, audio, final):
-        cfg = self.cfg
-        try:
-            allowed = self._allowed()
-            # (When English is hidden we detect first instead, so English costs almost nothing.)
-            if (self._on_cpu and cfg["translate"] and cfg["show_same_language"]
-                    and len(allowed) != 1):
-                # CPU fast path: one pass instead of two. Asking Whisper to "translate"
-                # English simply yields the English text, so no separate detection pass.
-                text, info = self._decode(audio, None, "translate", final)
-                lang = self._pick(allowed, info.language, info.all_language_probs)
-                foreign = lang != "en"
-                if not foreign and not cfg["show_same_language"]:
-                    return None
-                translate = foreign
-            else:
-                if len(allowed) == 1:
-                    lang = allowed[0]
-                else:
-                    lang, _prob, all_probs = self._model.detect_language(audio)
-                    lang = self._pick(allowed, lang, all_probs)
-                foreign = lang != "en"
-                if not foreign and not cfg["show_same_language"]:
-                    return None
-                translate = foreign and cfg["translate"]
-                text, _ = self._decode(audio, lang, "translate" if translate else "transcribe",
-                                       final)
-            if not text:
-                return None
-            original = ""
-            if final and translate and cfg["show_original"]:
-                original = self._decode(audio, lang, "transcribe", True)[0]
-            tag = lang.upper() + ("→EN" if translate else "")
-            return {"text": text, "original": original, "lang": lang,
-                    "translated": translate, "tag": tag}
-        except Exception as e:  # noqa: BLE001
-            self.status.emit(f"Transcription error: {e}")
-            return None
-
-    def _decode(self, audio, lang, task, final):
-        segments, info = self._model.transcribe(
-            audio, language=lang, task=task,
-            beam_size=5 if final else 1,
-            temperature=(0.0, 0.4) if final else 0.0,
-            condition_on_previous_text=False,
-            without_timestamps=True,
-            vad_filter=final,
-            vad_parameters={"min_silence_duration_ms": 400} if final else None,
-            initial_prompt=(self.cfg["hints"].strip() or None),
-        )
-        parts = []
-        for s in segments:
-            if s.no_speech_prob > 0.6 and s.avg_logprob < -0.8:
-                continue
-            if s.avg_logprob < (-1.4 if final else -1.0):
-                continue
-            parts.append(s.text.strip())
-        text = " ".join(p for p in parts if p).strip()
-        low = text.lower()
-        if (any(j in low for j in JUNK) or low.strip(" .!?…") in ("you", "")
-                or not any(ch.isalnum() for ch in text)):
-            return "", info
-        return text, info

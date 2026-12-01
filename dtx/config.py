@@ -19,10 +19,10 @@ DEFAULTS = {
     "show_same_language": True, "show_status": True,
     # audio
     "source_exe": "Discord.exe", "capture_all": False,
-    "gate_db": -48, "pause_ms": 600, "max_segment_s": 14,
+    "gate_db": -70, "pause_ms": 600, "max_segment_s": 14,
     # transcription
     "model": "large-v3", "device": "auto", "cpu_threads": 4,
-    "languages": "en, zh", "translate": True, "live_preview": True,
+    "my_language": "en", "languages": "zh", "translate": True, "live_preview": True,
     "preview_interval": 2.5,
     "hints": "Hunt: Showdown, bounty, extraction, compound, boss lair, banish, clue, Butcher, Spider, Assassin, Scrapbeak, Rotjaw, Hellborn, Ursa Mortis, Meathead, Immolator, Hive, Armored, Grunt. Traits: Mithridatist, Whispersmith, Bulletgrubber, Packmule, Salveskin, Kiteskin, Hornskin, Blademancer, Beastface, Scopesmith, Necromancer, Quartermaster, Levering, Fanning, Bulwark, Greyhound, Lightfoot, Surefoot, Poltergeist, Magpie, Vulture, Serpent, Ghoul, Conduit, Catalyst, Physician, Dauntless, Martialist, Bloodless, Frontiersman, Gator Legs, Death Cheat, Corpse Seer, Blade Seer, Pitcher, Berserker, Assailant, Vigilant, Resilience, Relentless",
     # hotkeys
