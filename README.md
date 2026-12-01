@@ -1,14 +1,19 @@
-# Discord Translator
+# CapsTalk
 
-Live translated subtitles for Discord voice chat, shown in a click-through overlay on top of your game.
+Live translated subtitles for anything you hear on your PC, shown in a click-through overlay on
+top of your game. It listens to Discord by default, and can listen to any other program (a game,
+a browser, a video player) or to everything at once.
 
 Someone speaks Mandarin, French, Spanish, Japanese… and you read it in your language a moment later.
 Pick any of 30+ languages as your own. Everything runs on your PC: no account, no subscription,
-nothing sent to a server.
+and nothing anyone says is sent to a server.
+
+CapsTalk is an independent project. It is not made by, affiliated with or endorsed by Discord.
+(Versions up to 0.3.1 were called "Discord Translator".)
 
 ## Download and install (Windows 10/11)
 
-1. Download **`DiscordTranslatorSetup.exe`** from the [Releases](../../releases) page and run it.
+1. Download **`CapsTalkSetup.exe`** from the [Releases](../../releases) page and run it.
    Windows shows "Windows protected your PC" because the app is not code-signed:
    click **More info**, then **Run anyway**.
 2. Click OK to install. It takes a few seconds, needs no administrator rights, and adds a Start menu
@@ -18,15 +23,20 @@ nothing sent to a server.
 4. Wait for the one-time downloads, shown with a progress bar: the speech model (1–3 GB) and, with
    an NVIDIA card, the GPU libraries (about 1.2 GB).
 5. Drag the dashed box to where you want subtitles and click **Lock subtitles in place**.
-6. Join a Discord voice channel. The light in the main window turns green when it is listening.
+6. Join a voice channel (or pick another program under **Listen to**). The light in the main
+   window turns green when it is listening.
 
 Put the game in **Borderless** or **Windowed** mode. Exclusive fullscreen hides every desktop
 window, including this one.
 
-Prefer not to install? `DiscordTranslator.zip` on the same page is a portable copy: unzip it
-completely first, then run `DiscordTranslator.exe` inside. To remove the installed version, use
-Windows Settings → Apps → Installed apps → Discord Translator → Uninstall (this also deletes the
+Prefer not to install? `CapsTalk.zip` on the same page is a portable copy: unzip it
+completely first, then run `CapsTalk.exe` inside. To remove the installed version, use
+Windows Settings → Apps → Installed apps → CapsTalk → Uninstall (this also deletes the
 downloaded models).
+
+Upgrading from "Discord Translator"? Just run the new installer: it replaces the old program and
+keeps your settings and downloaded models.
+
 | Hotkey | Action |
 |---|---|
 | Ctrl+Alt+E | Move/resize the overlay (press again to lock) |
@@ -87,7 +97,7 @@ Treat the subtitles as a strong hint, not a certified translation.
 
 - Light mode takes about 2 seconds per sentence and is clearly weaker on Chinese, Japanese and
   Arabic (Mandarin into English scored 35 against 45 in Quality mode).
-- No speaker names: it hears Discord's mixed audio. Speakers are told apart by voice and marked
+- No speaker names: it hears one mixed stream of everyone's voices. Speakers are told apart by voice and marked
   A, B, C… in different colours. In testing, sentences of 4 seconds matched their speaker 98% of
   the time and 1.5-second ones about 75%, so very short remarks are left unmarked instead of guessed.
 - Windows only. GPU mode needs an NVIDIA card.
@@ -125,7 +135,7 @@ anti-cheat system will treat any program. Use it at your own risk.
 Requires [Python 3.12](https://www.python.org/downloads/).
 
 ```
-git clone https://github.com/Tedsticle/discord-translator.git
+git clone https://github.com/Tedsticle/capstalk.git
 ```
 
 Then double-click `setup.bat` (creates the environment, installs dependencies, adds a Start menu

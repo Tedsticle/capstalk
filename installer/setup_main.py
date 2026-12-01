@@ -19,7 +19,7 @@ import zipfile
 from tkinter import messagebox, ttk
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from dtx.appinfo import APP_ID, APP_NAME, PUBLISHER, VERSION  # noqa: E402
+from dtx.appinfo import APP_ID, APP_NAME, OLD_APP_ID, OLD_APP_NAME, PUBLISHER, VERSION  # noqa: E402
 
 APP = APP_NAME
 FOLDER = APP_ID
@@ -143,7 +143,37 @@ def powershell(script):
                    creationflags=NO_WINDOW, check=False)
 
 
+def remove_old_name():
+    """Take away a copy installed under the app's previous name (up to 0.3.1).
+
+    Only the program, its shortcuts and its "Installed apps" entry go. The settings and
+    downloaded models stay: the app moves them to the new name the first time it starts.
+    A shortcut that points anywhere other than the old installed program is left alone.
+    """
+    programs = os.path.join(os.environ["LOCALAPPDATA"], "Programs")
+    old_folder = os.path.join(programs, OLD_APP_ID)
+    subprocess.run(["taskkill", "/IM", OLD_APP_ID + ".exe", "/F"], creationflags=NO_WINDOW,
+                   capture_output=True, check=False)
+    start_menu = os.path.join(os.environ["APPDATA"], r"Microsoft\Windows\Start Menu\Programs", OLD_APP_NAME + ".lnk")
+    powershell(
+        "$s = New-Object -ComObject WScript.Shell; "
+        f"foreach ($p in @('{start_menu}', (Join-Path ([Environment]::GetFolderPath('Desktop')) '{OLD_APP_NAME}.lnk'))) "
+        f"{{ if ((Test-Path $p) -and $s.CreateShortcut($p).TargetPath -like '{old_folder}\\*') {{ Remove-Item $p }} }}")
+    if os.path.isdir(old_folder):
+        shutil.rmtree(old_folder, ignore_errors=True)
+    try:
+        os.remove(os.path.join(programs, OLD_APP_ID + "-uninstall.cmd"))
+    except OSError:
+        pass
+    try:
+        winreg.DeleteKey(winreg.HKEY_CURRENT_USER,
+                         "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" + OLD_APP_ID)
+    except OSError:
+        pass
+
+
 def install(target, on_progress):
+    remove_old_name()
     # Close a running copy so its files can be replaced.
     subprocess.run(["taskkill", "/IM", EXE, "/F"], creationflags=NO_WINDOW, capture_output=True, check=False)
     if os.path.isdir(target):

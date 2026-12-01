@@ -3,11 +3,16 @@
 Nothing else in the code spells these out, so a rename or a new version is a change here only
 (the installer and build.bat read this file too).
 """
-APP_NAME = "Discord Translator"   # shown to people
-APP_ID = "DiscordTranslator"      # folder, exe and registry names: no spaces
+APP_NAME = "CapsTalk"             # shown to people
+APP_ID = "CapsTalk"               # folder, exe and registry names: no spaces
 VERSION = "0.4.0-beta.1"          # "1.2.3" for a full release, "1.2.3-beta.4" for a test version
 PUBLISHER = "Tedsticle"
-REPO = "Tedsticle/discord-translator"
+REPO = "Tedsticle/capstalk"
+
+# Versions up to 0.3.1 were called "Discord Translator". These are only used to carry an
+# existing install and its downloaded models over to the new name.
+OLD_APP_NAME = "Discord Translator"
+OLD_APP_ID = "DiscordTranslator"
 
 IS_BETA = "-" in VERSION
 RELEASES_URL = f"https://github.com/{REPO}/releases"

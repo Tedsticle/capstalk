@@ -4,12 +4,27 @@ import os
 import sys
 import threading
 
-from .appinfo import APP_ID
+from .appinfo import APP_ID, OLD_APP_ID
 
 APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Running from source keeps settings next to the code; the packaged app uses the user profile.
-DATA_DIR = (os.path.join(os.environ.get("APPDATA", APP_DIR), APP_ID)
-            if getattr(sys, "frozen", False) else APP_DIR)
+
+
+def _data_dir():
+    """Running from source keeps settings next to the code; the packaged app uses the user profile."""
+    if not getattr(sys, "frozen", False):
+        return APP_DIR
+    base = os.environ.get("APPDATA", APP_DIR)
+    new, old = os.path.join(base, APP_ID), os.path.join(base, OLD_APP_ID)
+    if not os.path.exists(new) and os.path.isdir(old):
+        # Installed under the old name: keep the settings and the gigabytes of downloaded models.
+        try:
+            os.rename(old, new)
+        except OSError:
+            pass  # the old version is still running; start fresh rather than fail
+    return new
+
+
+DATA_DIR = _data_dir()
 os.makedirs(DATA_DIR, exist_ok=True)
 CONFIG_PATH = os.path.join(DATA_DIR, "config.json")
 LOG_DIR = os.path.join(DATA_DIR, "transcripts")
