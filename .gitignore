@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+# personal settings and call transcripts stay on each machine
+config.json
+config.json.tmp
+transcripts/

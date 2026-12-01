@@ -1,0 +1,189 @@
+"""Wires the engine, overlay, settings window, tray icon and hotkeys together."""
+import ctypes
+import os
+import sys
+import time
+
+from PySide6.QtCore import QPoint, Qt, QTimer
+from PySide6.QtGui import QAction, QColor, QFont, QIcon, QPainter, QPixmap
+from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
+
+from .config import LOG_DIR, Config
+from .engine import Engine
+from .hotkeys import Hotkeys
+from .overlay import OverlayWindow
+from .settings_window import SettingsWindow
+
+ENGINE_KEYS = {"model", "device", "cpu_threads","source_exe", "capture_all"}
+
+
+def _make_icon():
+    pix = QPixmap(64, 64)
+    pix.fill(Qt.transparent)
+    p = QPainter(pix)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setBrush(QColor("#2B6CB0"))
+    p.setPen(Qt.NoPen)
+    p.drawRoundedRect(4, 8, 56, 42, 10, 10)
+    p.drawPolygon([QPoint(16, 48), QPoint(16, 62), QPoint(30, 48)])
+    p.setPen(QColor("white"))
+    p.setFont(QFont("Segoe UI", 20, QFont.Bold))
+    p.drawText(pix.rect().adjusted(4, 8, -4, -14), Qt.AlignCenter, "文A")
+    p.end()
+    return QIcon(pix)
+
+
+class App:
+    def __init__(self, qt_app):
+        self.qt = qt_app
+        self.cfg = Config()
+        self.overlay = OverlayWindow(self.cfg)
+        self.settings = SettingsWindow(self.cfg)
+        self.engine = Engine(self.cfg)
+        self.hotkeys = Hotkeys()
+        qt_app.installNativeEventFilter(self.hotkeys)
+        icon = _make_icon()
+        qt_app.setWindowIcon(icon)
+
+        # Saving is debounced so dragging a spin box doesn't hammer the disk.
+        self._save_timer = QTimer()
+        self._save_timer.setSingleShot(True)
+        self._save_timer.timeout.connect(self.cfg.save)
+        self._restart_timer = QTimer()
+        self._restart_timer.setSingleShot(True)
+        self._restart_timer.timeout.connect(self.engine.restart)
+
+        e, o, s = self.engine, self.overlay, self.settings
+        e.partial.connect(o.show_partial)
+        e.final.connect(self._on_final)
+        e.dropped.connect(o.drop)
+        e.status.connect(self._on_status)
+        e.level.connect(s.set_level)
+        s.changed.connect(self._on_changed)
+        s.edit_toggled.connect(self.set_edit_mode)
+        s.test_message.connect(self._test_message)
+        o.geometry_edited.connect(self._on_geometry_edited)
+
+        self.tray = QSystemTrayIcon(icon)
+        self.tray.setToolTip("Discord Translator")
+        menu = QMenu()
+        self.act_visible = QAction("Show overlay", checkable=True, checked=True)
+        self.act_visible.toggled.connect(self.set_overlay_visible)
+        self.act_edit = QAction("Move / resize overlay", checkable=True)
+        self.act_edit.toggled.connect(self.set_edit_mode)
+        self.act_pause = QAction("Pause listening", checkable=True)
+        self.act_pause.toggled.connect(self.set_paused)
+        act_clear = QAction("Clear messages", menu)
+        act_clear.triggered.connect(o.clear)
+        act_settings = QAction("Settings…", menu)
+        act_settings.triggered.connect(self.show_settings)
+        act_logs = QAction("Open transcripts folder", menu)
+        act_logs.triggered.connect(lambda: (os.makedirs(LOG_DIR, exist_ok=True), os.startfile(LOG_DIR)))
+        act_quit = QAction("Quit", menu)
+        act_quit.triggered.connect(self.quit)
+        for a in (self.act_visible, self.act_edit, self.act_pause, act_clear):
+            menu.addAction(a)
+        menu.addSeparator()
+        menu.addAction(act_settings)
+        menu.addAction(act_logs)
+        menu.addSeparator()
+        menu.addAction(act_quit)
+        self.menu = menu
+        self.tray.setContextMenu(menu)
+        self.tray.activated.connect(
+            lambda reason: self.show_settings() if reason == QSystemTrayIcon.Trigger else None)
+        self.tray.show()
+
+        self._register_hotkeys()
+        o.show()
+        self.show_settings()
+        e.start()
+
+    # ---- actions ---------------------------------------------------------
+    def show_settings(self):
+        self.settings.show()
+        self.settings.raise_()
+        self.settings.activateWindow()
+
+    def set_overlay_visible(self, on):
+        self.overlay.setVisible(on)
+        if self.act_visible.isChecked() != on:
+            self.act_visible.setChecked(on)
+
+    def set_edit_mode(self, on):
+        if on:
+            self.set_overlay_visible(True)
+        self.overlay.set_edit_mode(on)
+        self.settings.set_edit_checked(on)
+        if self.act_edit.isChecked() != on:
+            self.act_edit.setChecked(on)
+
+    def set_paused(self, on):
+        self.engine.paused = on
+        if self.act_pause.isChecked() != on:
+            self.act_pause.setChecked(on)
+        self._on_status("Paused" if on else "Listening resumed")
+
+    def quit(self):
+        self.hotkeys.unregister_all()
+        self.tray.hide()
+        self.cfg.save()
+        self.engine.stop()
+        self.qt.quit()
+
+    # ---- events ----------------------------------------------------------
+    def _register_hotkeys(self):
+        c = self.cfg
+        failed = self.hotkeys.register([
+            (c["hotkey_toggle"], lambda: self.set_overlay_visible(not self.overlay.isVisible())),
+            (c["hotkey_edit"], lambda: self.set_edit_mode(not self.overlay.edit_mode)),
+            (c["hotkey_clear"], self.overlay.clear),
+            (c["hotkey_pause"], lambda: self.set_paused(not self.engine.paused)),
+        ])
+        self.settings.set_hotkey_failures(failed)
+
+    def _on_changed(self, key):
+        self._save_timer.start(400)
+        if key.startswith("hotkey_"):
+            self._register_hotkeys()
+        elif key in ENGINE_KEYS:
+            self._restart_timer.start(600)
+        else:
+            self.overlay.apply_config()
+
+    def _on_geometry_edited(self):
+        self.settings.refresh_geometry()
+        self._save_timer.start(400)
+
+    def _on_status(self, text):
+        self.settings.set_status(text)
+        self.overlay.show_status(text)
+
+    def _on_final(self, id_, payload):
+        self.overlay.show_final(id_, payload)
+        if self.cfg["log_to_file"]:
+            try:
+                os.makedirs(LOG_DIR, exist_ok=True)
+                path = os.path.join(LOG_DIR, time.strftime("%Y-%m-%d") + ".txt")
+                with open(path, "a", encoding="utf-8") as f:
+                    f.write(f"[{time.strftime('%H:%M:%S')}] [{payload['tag']}] {payload['text']}\n")
+                    if payload["original"]:
+                        f.write(f"           ({payload['original']})\n")
+            except OSError:
+                pass
+
+    def _test_message(self):
+        self.overlay.show_final(-int(time.time() * 1000) % 1_000_000 - 10, {
+            "text": "Test: two of them are pushing from the north, watch the window.",
+            "original": "测试：他们两个从北边压过来了，注意窗户。", "tag": "ZH→EN"})
+
+
+def main():
+    # Only one copy at a time.
+    ctypes.windll.kernel32.CreateMutexW(None, False, "DiscordTranslatorOverlaySingleton")
+    if ctypes.windll.kernel32.GetLastError() == 183:
+        return 0
+    qt_app = QApplication(sys.argv)
+    qt_app.setQuitOnLastWindowClosed(False)
+    app = App(qt_app)  # noqa: F841 - keep alive
+    return qt_app.exec()
