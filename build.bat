@@ -1,24 +1,33 @@
 @echo off
-rem Builds the downloadable app (run setup.bat first):
-rem   dist\DiscordTranslator\          the program folder
-rem   dist\DiscordTranslator.zip       portable version
-rem   dist\DiscordTranslatorSetup.exe  installer
+rem Builds the downloadable app (run setup.bat first). The name and version come from dtx\appinfo.py:
+rem   dist\<AppId>\           the program folder
+rem   dist\<AppId>.zip        portable version
+rem   dist\<AppId>Setup.exe   installer
 cd /d "%~dp0"
-".venv\Scripts\python.exe" -m pip install -q pyinstaller
+rem No quotes here: the path is relative (no spaces), and quotes break the "for /f" line below.
+set PY=.venv\Scripts\python.exe
+%PY% -m pip install -q pyinstaller
+for /f %%i in ('%PY% -c "from dtx.appinfo import APP_ID; print(APP_ID)"') do set APP_ID=%%i
+if "%APP_ID%"=="" exit /b 1
 
-".venv\Scripts\python.exe" -m PyInstaller --noconfirm --windowed --name DiscordTranslator --icon icon.ico ^
+rem The key that lets "Report a glitch" create an issue is kept out of the repository:
+rem put it in report_key.txt (see README). Without that file the button offers "Copy report" only.
+%PY% tools\pack_report_key.py
+if errorlevel 1 exit /b 1
+
+%PY% -m PyInstaller --noconfirm --windowed --name %APP_ID% --icon icon.ico ^
   --collect-all faster_whisper --collect-all ctranslate2 --collect-all onnxruntime ^
   --collect-data opencc --collect-all sentencepiece --add-data "dtx\locales;dtx\locales" ^
+  --hidden-import dtx._report_key ^
   --exclude-module nvidia --exclude-module hf_xet --exclude-module tkinter --exclude-module pytest ^
   main.py
 if errorlevel 1 exit /b 1
 
-".venv\Scripts\python.exe" -c "import shutil; shutil.make_archive(r'dist\DiscordTranslator', 'zip', 'dist', 'DiscordTranslator')"
+%PY% -c "import shutil; shutil.make_archive(r'dist\%APP_ID%', 'zip', 'dist', '%APP_ID%')"
 if errorlevel 1 exit /b 1
 
-".venv\Scripts\python.exe" -m PyInstaller --noconfirm --onefile --windowed --name DiscordTranslatorSetup --icon icon.ico ^
-  --add-data "dist\DiscordTranslator.zip;." --distpath dist --workpath build\installer ^
+%PY% -m PyInstaller --noconfirm --onefile --windowed --name %APP_ID%Setup --icon icon.ico ^
+  --add-data "dist\%APP_ID%.zip;." --distpath dist --workpath build\installer --paths . ^
   installer\setup_main.py
 if errorlevel 1 exit /b 1
-if exist "dist\app.zip" del "dist\app.zip"
 echo Build finished.

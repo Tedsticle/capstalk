@@ -13,6 +13,7 @@ from PySide6.QtGui import (QColor, QFont, QGuiApplication, QPainter, QPen, QText
                            QTextLayout, QTextOption)
 from PySide6.QtWidgets import QWidget
 
+from .appinfo import APP_NAME
 from .i18n import tr
 
 GWL_EXSTYLE = -20
@@ -66,7 +67,7 @@ class OverlayWindow(QWidget):
         self.messages = []
         self.edit_mode = False
         self._drag = None
-        self.setWindowTitle("Discord Translator Overlay")
+        self.setWindowTitle(APP_NAME + " Overlay")
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool
                             | Qt.WindowDoesNotAcceptFocus)
         self.setAttribute(Qt.WA_TranslucentBackground)

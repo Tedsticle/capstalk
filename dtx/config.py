@@ -4,9 +4,11 @@ import os
 import sys
 import threading
 
+from .appinfo import APP_ID
+
 APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Running from source keeps settings next to the code; the packaged app uses the user profile.
-DATA_DIR = (os.path.join(os.environ.get("APPDATA", APP_DIR), "DiscordTranslator")
+DATA_DIR = (os.path.join(os.environ.get("APPDATA", APP_DIR), APP_ID)
             if getattr(sys, "frozen", False) else APP_DIR)
 os.makedirs(DATA_DIR, exist_ok=True)
 CONFIG_PATH = os.path.join(DATA_DIR, "config.json")
@@ -30,13 +32,18 @@ DEFAULTS = {
     "my_language": "en", "languages": "zh", "translate": True, "live_preview": True,
     "preview_interval": 2.5,
     "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cpu",
-    "hints": "Hunt: Showdown, bounty, extraction, compound, boss lair, banish, clue, Butcher, Spider, Assassin, Scrapbeak, Rotjaw, Hellborn, Ursa Mortis, Meathead, Immolator, Hive, Armored, Grunt. Traits: Mithridatist, Whispersmith, Bulletgrubber, Packmule, Salveskin, Kiteskin, Hornskin, Blademancer, Beastface, Scopesmith, Necromancer, Quartermaster, Levering, Fanning, Bulwark, Greyhound, Lightfoot, Surefoot, Poltergeist, Magpie, Vulture, Serpent, Ghoul, Conduit, Catalyst, Physician, Dauntless, Martialist, Bloodless, Frontiersman, Gator Legs, Death Cheat, Corpse Seer, Blade Seer, Pitcher, Berserker, Assailant, Vigilant, Resilience, Relentless",
+    # game vocabulary: empty unless the user picks a game (see vocab.py)
+    "hints": "",
     # hotkeys
     "hotkey_toggle": "Ctrl+Alt+T", "hotkey_edit": "Ctrl+Alt+E",
     "hotkey_clear": "Ctrl+Alt+C", "hotkey_pause": "Ctrl+Alt+P",
     # misc
     "log_to_file": False, "speaker_labels": True,
     "config_version": 2, "setup_done": False, "ui_language": "en",
+    # getting-started checklist: steps already ticked, and whether it has been completed and put away
+    "checklist": [], "checklist_hidden": False,
+    # update notice: look for new versions on start, and the version the user said "not now" to
+    "check_updates": True, "update_dismissed": "",
 }
 
 

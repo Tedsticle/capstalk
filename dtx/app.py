@@ -5,12 +5,14 @@ import sys
 import threading
 import time
 import traceback
+from collections import deque
 
-from PySide6.QtCore import QPoint, Qt, QTimer
-from PySide6.QtGui import QAction, QColor, QFont, QIcon, QPainter, QPixmap
+from PySide6.QtCore import QObject, QPoint, Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import QAction, QColor, QDesktopServices, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-from . import i18n
+from . import i18n, updates, winsys
+from .appinfo import APP_ID, APP_NAME, PUBLISHER, VERSION
 from .config import DATA_DIR, LOG_DIR, Config
 from .i18n import tr
 from .engine import Engine
@@ -18,10 +20,12 @@ from .home_window import HomeWindow
 from .hotkeys import Hotkeys
 from .languages import base
 from .overlay import OverlayWindow
+from .report_dialog import ReportDialog
 from .settings_window import SettingsWindow
 from .setup_dialog import SetupDialog
 
 ENGINE_KEYS = {"model", "device", "cpu_threads", "mt_model", "mt_device", "source_exe", "capture_all"}
+FULLSCREEN_CHECK_MS = 5000
 
 
 def _log(text):
@@ -52,6 +56,11 @@ def _make_icon():
     return QIcon(pix)
 
 
+class _Background(QObject):
+    """Carries results from worker threads back to the window thread."""
+    update_found = Signal(str, str)  # version, page address
+
+
 class App:
     def __init__(self, qt_app, cfg, first_run=False):
         self.qt = qt_app
@@ -65,7 +74,12 @@ class App:
         icon = _make_icon()
         qt_app.setWindowIcon(icon)
         self._state = ("loading", tr("Starting…"))
+        self._status_text = ""
+        self._logged = deque(maxlen=4)
         self._tray_tip_shown = False
+        self._fullscreen = False
+        self._background = _Background()
+        self._background.update_found.connect(self.home.show_update)
 
         # Saving is debounced so dragging a spin box doesn't hammer the disk.
         self._save_timer = QTimer()
@@ -74,6 +88,9 @@ class App:
         self._restart_timer = QTimer()
         self._restart_timer.setSingleShot(True)
         self._restart_timer.timeout.connect(self.engine.restart)
+        self._fullscreen_timer = QTimer()
+        self._fullscreen_timer.timeout.connect(self._check_fullscreen)
+        self._fullscreen_timer.start(FULLSCREEN_CHECK_MS)
 
         e, o, s, h = self.engine, self.overlay, self.settings, self.home
         e.partial.connect(o.show_partial)
@@ -82,26 +99,31 @@ class App:
         e.status.connect(self._on_status)
         e.state.connect(self._on_state)
         e.progress.connect(h.set_progress)
-        e.heard.connect(h.speech_heard)
+        e.heard.connect(self._on_heard)
         e.level.connect(s.set_level)
         e.level.connect(h.set_level)
         s.changed.connect(lambda key: (self._on_changed(key), h.refresh()))
         s.edit_toggled.connect(self.set_edit_mode)
         s.test_message.connect(self._test_message)
+        s.report_requested.connect(self.report_glitch)
+        s.open_url.connect(self._open_url)
         h.changed.connect(lambda key: (self._on_changed(key), s.refresh_all()))
         h.preset_applied.connect(lambda: (self._on_changed("device"), s.refresh_all()))
         h.edit_toggled.connect(self.set_edit_mode)
         h.pause_toggled.connect(self.set_paused)
         h.test_message.connect(self._test_message)
         h.advanced_requested.connect(self.show_settings)
+        h.report_requested.connect(self.report_glitch)
+        h.retry_requested.connect(self.engine.restart)
+        h.open_url.connect(self._open_url)
         h.quit_requested.connect(self.quit)
         h.hidden_to_tray.connect(self._on_hidden)
         o.geometry_edited.connect(self._on_geometry_edited)
 
         self.tray = QSystemTrayIcon(icon)
-        self.tray.setToolTip("Discord Translator")
+        self.tray.setToolTip(APP_NAME)
         menu = QMenu()
-        act_open = QAction(tr("Open Discord Translator"), menu)
+        act_open = QAction(tr("Open {}").format(APP_NAME), menu)
         act_open.triggered.connect(self.show_home)
         self.act_visible = QAction(tr("Show overlay"), checkable=True, checked=True)
         self.act_visible.toggled.connect(self.set_overlay_visible)
@@ -113,6 +135,8 @@ class App:
         act_clear.triggered.connect(self.clear)
         act_logs = QAction(tr("Open transcripts folder"), menu)
         act_logs.triggered.connect(lambda: (os.makedirs(LOG_DIR, exist_ok=True), os.startfile(LOG_DIR)))
+        act_report = QAction(tr("Report a glitch…"), menu)
+        act_report.triggered.connect(self.report_glitch)
         act_quit = QAction(tr("Quit"), menu)
         act_quit.triggered.connect(self.quit)
         menu.addAction(act_open)
@@ -121,6 +145,7 @@ class App:
             menu.addAction(a)
         menu.addSeparator()
         menu.addAction(act_logs)
+        menu.addAction(act_report)
         menu.addSeparator()
         menu.addAction(act_quit)
         self.menu = menu
@@ -137,6 +162,8 @@ class App:
             # Let a new user see and place the subtitle box straight away.
             self.set_edit_mode(True)
         e.start()
+        if cfg["check_updates"]:
+            QTimer.singleShot(8000, self._check_updates)
 
     # ---- actions ---------------------------------------------------------
     def show_home(self):
@@ -149,6 +176,9 @@ class App:
         self.settings.raise_()
         self.settings.activateWindow()
 
+    def report_glitch(self):
+        ReportDialog(self.cfg, self._status_text, self.home if self.home.isVisible() else None).exec()
+
     def set_overlay_visible(self, on):
         self.overlay.setVisible(on)
         if self.act_visible.isChecked() != on:
@@ -157,6 +187,8 @@ class App:
     def set_edit_mode(self, on):
         if on:
             self.set_overlay_visible(True)
+        elif self.overlay.edit_mode:
+            self.home.tick("placed")  # the box was open for moving and has now been locked
         self.overlay.set_edit_mode(on)
         self.settings.set_edit_checked(on)
         self.home.set_edit_checked(on)
@@ -214,24 +246,34 @@ class App:
         if not self._tray_tip_shown:
             self._tray_tip_shown = True
             self.tray.showMessage(
-                "Discord Translator",
+                APP_NAME,
                 tr("Still running. Click this icon to open it again, or right-click it to quit."),
                 QSystemTrayIcon.Information, 6000)
 
     def _on_status(self, text):
-        _log(text)
+        self._status_text = text
+        if text not in self._logged:  # a retry every few seconds should not fill the log
+            self._logged.append(text)
+            _log(text)
         self.settings.set_status(text)
         self.home.set_detail(text)
         self.overlay.show_status(text)
 
     def _on_state(self, kind, text):
         self._state = (kind, text)
+        if kind in ("listening", "waiting"):
+            self.home.tick("model")  # the engine only gets this far once the models are loaded
         if not self.engine.paused:
             self.home.set_state(kind, text)
+
+    def _on_heard(self):
+        self.home.speech_heard()
+        self.home.tick("sound")
 
     def _on_final(self, id_, payload):
         self.overlay.show_final(id_, payload)
         self.home.show_last(payload["text"])
+        self.home.tick("subtitle")
         if self.cfg["log_to_file"]:
             try:
                 os.makedirs(LOG_DIR, exist_ok=True)
@@ -250,18 +292,39 @@ class App:
             "text": tr("This is a test subtitle. Real ones appear here when someone speaks."),
             "original": "", "tag": mine, "speaker": 1})
 
+    def _check_fullscreen(self):
+        """Warn once each time a game takes the screen in exclusive fullscreen: subtitles cannot show there."""
+        now = winsys.exclusive_fullscreen_running()
+        if now and not self._fullscreen:
+            _log("Exclusive fullscreen detected: subtitles cannot appear over the game")
+            self.home.show_fullscreen_warning()
+        self._fullscreen = now
+
+    def _check_updates(self):
+        def work():
+            found = updates.newer_release()
+            if found:
+                self._background.update_found.emit(*found)
+
+        threading.Thread(target=work, name="update-check", daemon=True).start()
+
+    @staticmethod
+    def _open_url(url):
+        QDesktopServices.openUrl(QUrl(url))
+
+
 def main():
     # Only one copy at a time.
-    ctypes.windll.kernel32.CreateMutexW(None, False, "DiscordTranslatorOverlaySingleton")
+    ctypes.windll.kernel32.CreateMutexW(None, False, APP_ID + "OverlaySingleton")
     if ctypes.windll.kernel32.GetLastError() == 183:
         return 0
     sys.excepthook = lambda kind, value, tb: _log("ERROR " + "".join(traceback.format_exception(kind, value, tb)))
     threading.excepthook = lambda a: _log("ERROR " + "".join(traceback.format_exception(a.exc_type, a.exc_value, a.exc_traceback)))
-    _log("--- started")
+    _log(f"--- started {VERSION}")
     # Give the app its own taskbar identity, so Windows shows our icon instead of Python's
     # when running from source.
     try:
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Tedsticle.DiscordTranslator")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(f"{PUBLISHER}.{APP_ID}")
     except Exception:  # noqa: BLE001
         pass
     qt_app = QApplication(sys.argv)

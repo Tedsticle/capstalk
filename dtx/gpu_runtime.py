@@ -9,9 +9,10 @@ import json
 import os
 import shutil
 import site
-import urllib.request
+import time
 import zipfile
 
+from . import downloads
 from .config import DATA_DIR
 from .i18n import tr
 
@@ -50,39 +51,41 @@ def add_dll_dirs():
 
 
 def ensure(on_status=lambda text, kind=None: None, on_progress=None):
-    """Download the libraries if needed. Returns True when GPU libraries are available."""
+    """Download the libraries if needed. Raises when they cannot be made available
+    (downloads.explain turns the error into a message for the user)."""
     if libs_present():
         add_dll_dirs()
         return True
+    label = tr("GPU libraries")
     try:
         os.makedirs(GPU_DIR, exist_ok=True)
         for package, version in PACKAGES.items():
-            meta = json.load(urllib.request.urlopen(
-                f"https://pypi.org/pypi/{package}/{version}/json", timeout=60))
+            meta = json.load(downloads._open(f"https://pypi.org/pypi/{package}/{version}/json"))
             wheel = next(f for f in meta["urls"] if f["filename"].endswith("win_amd64.whl"))
-            total, done = wheel["size"], 0
+            total = wheel["size"]
             tmp = os.path.join(GPU_DIR, package + ".download")
-            with urllib.request.urlopen(wheel["url"], timeout=120) as r, open(tmp, "wb") as out:
-                while True:
-                    block = r.read(1 << 20)
-                    if not block:
-                        break
-                    out.write(block)
-                    done += len(block)
-                    if on_progress:
-                        on_progress(tr("GPU libraries"), done, total)
+            # The wheel and the DLLs unpacked from it are on disk together for a moment.
+            have = os.path.getsize(tmp + ".part") if os.path.exists(tmp + ".part") else 0
+            downloads.check_space(GPU_DIR, 2 * total - have)
+            last = [0.0]
+
+            def report(done, total=total):
+                now = time.monotonic()
+                if on_progress and now - last[0] > 0.25:
+                    last[0] = now
+                    on_progress(label, done, total)
+
+            downloads._download(wheel["url"], tmp, total, report)  # resumes a partial download
             with zipfile.ZipFile(tmp) as z:
                 for name in z.namelist():
                     if name.lower().endswith(".dll"):
                         with z.open(name) as src, open(os.path.join(GPU_DIR, os.path.basename(name)), "wb") as f:
                             shutil.copyfileobj(src, f)
             os.remove(tmp)
-            if on_progress:
-                on_progress("", 0, 0)
-        add_dll_dirs()
-        return libs_present()
-    except Exception as e:  # noqa: BLE001
+    finally:
         if on_progress:
             on_progress("", 0, 0)
-        on_status(tr("Could not download GPU libraries: {}").format(e), "error")
-        return False
+    add_dll_dirs()
+    if not libs_present():
+        raise RuntimeError("GPU libraries are not available")
+    return True

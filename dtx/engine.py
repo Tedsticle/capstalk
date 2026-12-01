@@ -36,9 +36,21 @@ JUNK = ("thanks for watching", "thank you for watching", "subtitles by", "amara.
         "sous-titres", "sous-titrage", "untertitel", "subtítulos", "продолжение следует")
 
 
+RETRY_S = 20  # how often a failed download is tried again
+
+
 def _add_cuda_dll_dirs():
     from . import gpu_runtime
     gpu_runtime.add_dll_dirs()
+
+
+def _cuda_available():
+    """True when an NVIDIA card can be used (so "auto" never downloads GPU files for nothing)."""
+    try:
+        import ctranslate2
+        return ctranslate2.get_cuda_device_count() > 0
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def allowed_languages(cfg):
@@ -63,6 +75,7 @@ class Transcriber:
         self.on_progress = on_progress
         self.model = None
         self.on_cpu = False
+        self.retryable = False  # the last failure was a download problem worth trying again
         self._key = None
         self._translator = None
         self._opencc = {}
@@ -76,7 +89,7 @@ class Transcriber:
         from faster_whisper import WhisperModel
 
         attempts = []
-        if cfg["device"] in ("auto", "cuda"):
+        if cfg["device"] == "cuda" or (cfg["device"] == "auto" and _cuda_available()):
             # int8_float16 needs about half the VRAM of float16 at the same speed,
             # which matters when a game is already using most of the card.
             attempts.append(("cuda", "int8_float16"))
@@ -89,8 +102,7 @@ class Transcriber:
             try:
                 if device == "cuda":
                     from . import gpu_runtime
-                    if not gpu_runtime.ensure(self.on_status, self.on_progress):
-                        raise RuntimeError("GPU libraries are not available")
+                    gpu_runtime.ensure(self.on_status, self.on_progress)
                 path = downloads.model_dir(WHISPER_REPOS.get(cfg["model"], cfg["model"]), WHISPER_FILES,
                                            ["model.bin"], tr("speech model"), self.on_progress)
                 model = WhisperModel(path, device=device, compute_type=compute,
@@ -107,7 +119,9 @@ class Transcriber:
                 return True
             except Exception as e:  # noqa: BLE001
                 error = e
-        self.on_status(tr("Could not load the speech model: {}").format(error), "error")
+        # No internet or a full disk can be put right by the user: the engine keeps retrying those.
+        self.retryable = bool(downloads.kind_of(error))
+        self.on_status(tr("Could not load the speech model: {}").format(downloads.explain(error)), "error")
         return False
 
     # ---- language ----------------------------------------------------------
@@ -129,12 +143,17 @@ class Transcriber:
         return bool(cfg["translate"]) and (base(cfg["my_language"]) != "en" or "turbo" in cfg["model"])
 
     def preload(self):
-        """Load (and on first run download) the text-translation model up front."""
-        if self.needs_text_translation():
-            try:
-                self._text_translator().translate("hello", "en", "fr")
-            except Exception as e:  # noqa: BLE001
-                self.on_status(tr("Transcription error: {}").format(e))
+        """Load (and on first run download) the text-translation model up front. False if that failed."""
+        if not self.needs_text_translation():
+            return True
+        try:
+            self._text_translator().translate("hello", "en", "fr")
+            return True
+        except Exception as e:  # noqa: BLE001
+            self.retryable = bool(downloads.kind_of(e))
+            self.on_status(tr("Could not load the translation model: {}").format(downloads.explain(e)),
+                           "error")
+            return False
 
     # ---- main entry --------------------------------------------------------
     def process(self, audio, final=True):
@@ -416,9 +435,16 @@ class Engine(QObject):
         self.start()
 
     def _run(self, stop, q):
-        if not self.transcriber.load() or stop.is_set():
+        t = self.transcriber
+        while not stop.is_set():
+            # A translation model that will not load does not stop own-language subtitles,
+            # unless it is a download problem: then wait for it like for the speech model.
+            if t.load() and (t.preload() or not t.retryable):
+                break
+            if not t.retryable or stop.wait(RETRY_S):
+                return
+        if stop.is_set():
             return
-        self.transcriber.preload()
         cfg = self.cfg
         self._capture = AudioCapture(q.put, self._status,
                                      exe_name=cfg["source_exe"], capture_all=cfg["capture_all"])

@@ -1,17 +1,32 @@
 """The main window: is it working, and the few settings most people need."""
+import re
 import time
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
                                QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QProgressBar,
-                               QPushButton, QSpinBox, QVBoxLayout, QWidget)
+                               QPushButton, QSpinBox, QToolButton, QVBoxLayout, QWidget)
 
+from . import vocab, winsys
+from .appinfo import APP_NAME, IS_BETA, version_label
 from .i18n import tr
 from .languages import LANGUAGES, base, label as lang_label, name_for
 from .tiers import TIER_LABELS, TIERS, current_tier
 
 STATE_COLORS = {"listening": "#2E9E4F", "loading": "#D08A00", "waiting": "#D08A00",
                 "paused": "#808080", "error": "#C62828"}
+
+
+def N_(text):
+    """Marks text for translation (tests/check_locales.py finds it); translated where it is shown."""
+    return text
+
+
+# The getting-started steps. Each ticks itself when the app sees it happen.
+CHECKLIST = (("model", N_("Speech model downloaded and ready")),
+             ("placed", N_("Subtitle box moved to where you want it, then locked")),
+             ("sound", N_("A voice was heard from the app you listen to")),
+             ("subtitle", N_("First subtitle shown")))
 
 
 def heard_codes(cfg):
@@ -50,6 +65,55 @@ class LanguagePicker(QDialog):
         return ", ".join(code for code, cb in self._boxes.items() if cb.isChecked())
 
 
+class Banner(QFrame):
+    """A coloured notice with an optional action button and a button to put it away."""
+    closed = Signal()
+    STYLES = {"warn": ("#FDE7E7", "#7A1010"), "info": ("#E3F1FF", "#0B3C6E")}
+
+    def __init__(self, kind="warn"):
+        super().__init__()
+        back, text = self.STYLES[kind]
+        self.setStyleSheet(f"Banner {{ background: {back}; border-radius: 4px; }} "
+                           f"Banner QLabel {{ color: {text}; }}")
+        row = QHBoxLayout(self)
+        row.setContentsMargins(8, 6, 6, 6)
+        self.label = QLabel("")
+        self.label.setWordWrap(True)
+        row.addWidget(self.label, 1)
+        self.action = QPushButton("")
+        self.action.hide()
+        row.addWidget(self.action)
+        close = QToolButton()
+        close.setText("✕")
+        close.setAutoRaise(True)
+        close.setToolTip(tr("Hide this notice"))
+        close.clicked.connect(self._close)
+        row.addWidget(close)
+        self._on_action = None
+        self.action.clicked.connect(lambda: self._on_action and self._on_action())
+        self.hide()
+
+    def show_text(self, text, action="", on_action=None):
+        self.label.setText(text)
+        self._on_action = on_action
+        self.action.setText(action)
+        self.action.setVisible(bool(action))
+        self.show()
+
+    def _close(self):
+        self.hide()
+        self.closed.emit()
+
+
+class SourceCombo(QComboBox):
+    """The "Listen to" list. It looks up the running programs each time it is opened."""
+    opening = Signal()
+
+    def showPopup(self):
+        self.opening.emit()
+        super().showPopup()
+
+
 class HomeWindow(QWidget):
     changed = Signal(str)            # config key
     preset_applied = Signal()        # several settings changed at once
@@ -57,14 +121,18 @@ class HomeWindow(QWidget):
     pause_toggled = Signal(bool)
     test_message = Signal()
     advanced_requested = Signal()
+    report_requested = Signal()
+    retry_requested = Signal()
+    open_url = Signal(str)
     quit_requested = Signal()
     hidden_to_tray = Signal()
 
     def __init__(self, cfg):
         super().__init__()
         self.cfg = cfg
-        self.setWindowTitle("Discord Translator")
-        self.setMinimumWidth(460)
+        self._state_text, self._state_rest = "", ""
+        self.setWindowTitle(APP_NAME)
+        self.setMinimumWidth(480)
         root = QVBoxLayout(self)
 
         # ---- status ----------------------------------------------------------
@@ -73,6 +141,7 @@ class HomeWindow(QWidget):
         self.dot.setStyleSheet("font-size: 26px; color: #D08A00;")
         self.state_label = QLabel(tr("Starting…"))
         self.state_label.setStyleSheet("font-size: 17px; font-weight: 600;")
+        self.state_label.setWordWrap(True)
         row.addWidget(self.dot)
         row.addWidget(self.state_label, 1)
         root.addLayout(row)
@@ -80,12 +149,38 @@ class HomeWindow(QWidget):
         self.detail.setWordWrap(True)
         self.detail.setStyleSheet("color: gray;")
         root.addWidget(self.detail)
+        # What to do about the current state, offered as one click.
+        fix_row = QHBoxLayout()
+        self.retry_btn = QPushButton(tr("Try again"))
+        self.retry_btn.clicked.connect(self.retry_requested)
+        self.switch_btn = QPushButton(tr("Listen to all sound on this PC instead"))
+        self.switch_btn.clicked.connect(lambda: self._choose_source(True, self.cfg["source_exe"]))
+        fix_row.addWidget(self.retry_btn)
+        fix_row.addWidget(self.switch_btn)
+        fix_row.addStretch(1)
+        root.addLayout(fix_row)
+        self.retry_btn.hide()
+        self.switch_btn.hide()
         self.progress = QProgressBar()
         self.progress.hide()
         root.addWidget(self.progress)
 
+        self.fullscreen_banner = Banner("warn")
+        root.addWidget(self.fullscreen_banner)
+        self.update_banner = Banner("info")
+        self.update_banner.closed.connect(self._update_dismissed)
+        root.addWidget(self.update_banner)
+        self._update_version = ""
+
+        self.checklist = QLabel()
+        self.checklist.setTextFormat(Qt.RichText)
+        self.checklist.setWordWrap(True)
+        self.checklist.setStyleSheet("background: #F3F6F9; color: #222222; padding: 8px; border-radius: 4px;")
+        self.checklist.setVisible(not cfg["checklist_hidden"])
+        root.addWidget(self.checklist)
+
         meter_row = QHBoxLayout()
-        meter_row.addWidget(QLabel(tr("Sound from Discord")))
+        meter_row.addWidget(QLabel(tr("Sound level")))
         self.meter = QProgressBar()
         self.meter.setRange(-80, 0)
         self.meter.setValue(-80)
@@ -93,7 +188,7 @@ class HomeWindow(QWidget):
         self.meter.setFixedHeight(10)
         meter_row.addWidget(self.meter, 1)
         root.addLayout(meter_row)
-        self.last = QLabel(tr("No speech heard yet. Join a voice channel and it will show up here."))
+        self.last = QLabel(tr("No speech heard yet. When someone talks, it shows up here."))
         self.last.setWordWrap(True)
         self.last.setStyleSheet("color: gray;")
         root.addWidget(self.last)
@@ -121,6 +216,10 @@ class HomeWindow(QWidget):
 
         # ---- everyday settings -----------------------------------------------
         form = QFormLayout()
+        self.source = SourceCombo()
+        self.source.opening.connect(self._fill_sources)
+        self.source.activated.connect(self._on_source)
+        form.addRow(tr("Listen to"), self.source)
         self.lang = QComboBox()
         for code in LANGUAGES:
             self.lang.addItem(lang_label(code), code)
@@ -132,6 +231,10 @@ class HomeWindow(QWidget):
         self.tier = QComboBox()
         self.tier.currentIndexChanged.connect(self._on_tier)
         form.addRow(tr("Performance"), self.tier)
+        self.vocab = QComboBox()
+        self.vocab.setToolTip(tr("Names and terms from a game, so the subtitles spell them correctly."))
+        self.vocab.activated.connect(self._on_vocab)
+        form.addRow(tr("Game vocabulary"), self.vocab)
         self.decay = QDoubleSpinBox()
         self.decay.setRange(0, 600)
         self.decay.setDecimals(0)
@@ -162,12 +265,22 @@ class HomeWindow(QWidget):
         bottom = QHBoxLayout()
         advanced = QPushButton(tr("Advanced settings…"))
         advanced.clicked.connect(self.advanced_requested)
+        report_btn = QPushButton(tr("Report a glitch…"))
+        report_btn.clicked.connect(self.report_requested)
         quit_btn = QPushButton(tr("Quit"))
         quit_btn.clicked.connect(self.quit_requested)
         bottom.addWidget(advanced)
+        bottom.addWidget(report_btn)
         bottom.addStretch(1)
         bottom.addWidget(quit_btn)
         root.addLayout(bottom)
+        version = f"{APP_NAME} {version_label()}"
+        if IS_BETA:
+            version += "  ·  " + tr("early test version")
+        self.version = QLabel(version)
+        self.version.setAlignment(Qt.AlignCenter)
+        self.version.setStyleSheet("color: gray; font-size: 11px;")
+        root.addWidget(self.version)
         self.refresh()
 
     @staticmethod
@@ -205,6 +318,9 @@ class HomeWindow(QWidget):
         codes = [c for c in heard_codes(cfg) if c != base(cfg["my_language"])]
         names = [name_for(c, cfg["my_language"]) for c in codes]
         self.heard_btn.setText(", ".join(names) if names else tr("Any language (click to choose)"))
+        self._fill_sources(running=False)
+        self._fill_vocab()
+        self._draw_checklist()
         self.tips.setText(
             "<b>" + tr("Good to know") + "</b><br>"
             + tr("• Set your game to Borderless or Windowed mode, or the subtitles stay hidden behind it.") + "<br>"
@@ -224,6 +340,112 @@ class HomeWindow(QWidget):
             self.cfg.data.update(TIERS[name])
             self.preset_applied.emit()
             self.refresh()
+
+    # ---- what to listen to -------------------------------------------------------
+    def _fill_sources(self, running=True):
+        """The current choice, Discord, everything, then whatever else has a window open."""
+        cfg = self.cfg
+        chosen = "" if cfg["capture_all"] else winsys.app_label(cfg["source_exe"])
+        open_apps = winsys.apps_with_windows() if running else []
+        open_names = {winsys.app_label(exe).lower() for exe, _title in open_apps}
+        self.source.blockSignals(True)
+        self.source.clear()
+        seen = set()
+
+        def add(text, exe):
+            key = winsys.app_label(exe).lower() if exe else ""
+            if key in seen:
+                return
+            seen.add(key)
+            self.source.addItem(text, exe)
+
+        if chosen:
+            missing = running and chosen.lower() not in open_names and winsys.root_pid(chosen) is None
+            add(tr("{} (not running)").format(chosen) if missing else chosen, cfg["source_exe"])
+        add("Discord", "Discord.exe")
+        add(tr("All sound on this PC"), "")
+        for exe, title in open_apps:
+            name = winsys.app_label(exe)
+            short = title if len(title) <= 34 else title[:33] + "…"
+            add(name if short.lower() == name.lower() else f"{name}  –  {short}", exe)
+        self.source.setCurrentIndex(max(0, self.source.findData("" if cfg["capture_all"] else cfg["source_exe"])))
+        self.source.blockSignals(False)
+
+    def _on_source(self, index):
+        exe = self.source.itemData(index)
+        self._choose_source(not exe, exe or self.cfg["source_exe"])
+
+    def _choose_source(self, everything, exe):
+        if self.cfg["capture_all"] == everything and self.cfg["source_exe"] == exe:
+            return
+        self.cfg["capture_all"] = everything
+        self.cfg["source_exe"] = exe
+        self.switch_btn.hide()
+        self._fill_sources(running=False)
+        self.changed.emit("source_exe")
+
+    # ---- game vocabulary -----------------------------------------------------------
+    def _fill_vocab(self):
+        current = vocab.preset_of(self.cfg["hints"])
+        self.vocab.blockSignals(True)
+        self.vocab.clear()
+        self.vocab.addItem(tr("None"), "")
+        for name in vocab.PRESETS:
+            self.vocab.addItem(name, name)
+        if current == "custom":
+            self.vocab.addItem(tr("Custom (set in Advanced)"), "custom")
+        self.vocab.setCurrentIndex(max(0, self.vocab.findData(current)))
+        self.vocab.blockSignals(False)
+
+    def _on_vocab(self, index):
+        name = self.vocab.itemData(index)
+        if name != "custom":
+            self._set("hints", vocab.PRESETS.get(name, ""))
+            self._fill_vocab()
+
+    # ---- getting started -----------------------------------------------------------
+    def tick(self, step):
+        """Mark a getting-started step as done (called when the app sees it happen)."""
+        done = list(self.cfg["checklist"])
+        if self.cfg["checklist_hidden"] or step in done:
+            return
+        self.cfg["checklist"] = done + [step]
+        if all(name in self.cfg["checklist"] for name, _text in CHECKLIST):
+            self.cfg["checklist_hidden"] = True  # stays on screen for now; gone from the next start
+        self._draw_checklist()
+        self.changed.emit("checklist")
+
+    def _draw_checklist(self):
+        done = self.cfg["checklist"]
+        if all(name in done for name, _text in CHECKLIST):
+            self.checklist.setText("<b>" + tr("Getting started") + "</b><br>"
+                                   "<span style='color:#2E9E4F;'>✔</span> "
+                                   + tr("Everything works. You are all set."))
+            return
+        rows = ["<b>" + tr("Getting started") + "</b>"]
+        for name, text in CHECKLIST:
+            if name in done:
+                rows.append(f"<span style='color:#2E9E4F;'>✔</span> <span style='color:#777777;'>{tr(text)}</span>")
+            else:
+                rows.append(f"<span style='color:#999999;'>○</span> {tr(text)}")
+        self.checklist.setText("<br>".join(rows))
+
+    # ---- notices -------------------------------------------------------------------
+    def show_fullscreen_warning(self):
+        self.fullscreen_banner.show_text(
+            tr("A game was running in exclusive fullscreen at {}. Subtitles cannot appear over a game in "
+               "that mode: set the game to Borderless or Windowed in its video settings.").format(
+                time.strftime("%H:%M")))
+
+    def show_update(self, version, url):
+        if version == self.cfg["update_dismissed"]:
+            return
+        self._update_version = version
+        self.update_banner.show_text(tr("Version {} is available.").format(version),
+                                     tr("Download"), lambda: self.open_url.emit(url))
+
+    def _update_dismissed(self):
+        self._set("update_dismissed", self._update_version)
 
     def _on_edit(self, on):
         self.edit_btn.setText(tr("Lock subtitles in place") if on else tr("Move / resize subtitles"))
@@ -245,10 +467,20 @@ class HomeWindow(QWidget):
 
     def set_state(self, kind, text):
         self.dot.setStyleSheet(f"font-size: 26px; color: {STATE_COLORS.get(kind, '#808080')};")
-        self.state_label.setText(text)
+        # An error reads "what failed: why and what to do". The headline takes the first part,
+        # the smaller line under it the rest.
+        cut = re.search(r"\s*(?::\s+|：\s*)", text) if kind == "error" else None
+        head, rest = (text[:cut.start()], text[cut.end():]) if cut else (text, "")
+        self._state_text, self._state_rest = text, rest
+        self.state_label.setText(head)
+        if rest or self.detail.text() == text:
+            self.detail.setText(rest)  # the same sentence twice helps nobody
+        self.retry_btn.setVisible(kind == "error")
+        # The chosen app is not open: offer the one thing that works without it.
+        self.switch_btn.setVisible(kind == "waiting" and not self.cfg["capture_all"])
 
     def set_detail(self, text):
-        self.detail.setText(text)
+        self.detail.setText(self._state_rest if text == self._state_text else text)
 
     def set_progress(self, label, done_mb, total_mb):
         if total_mb <= 0:

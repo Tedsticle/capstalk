@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QGridLayout, QLabe
                                QVBoxLayout, QWidget)
 
 from . import i18n
+from .appinfo import APP_NAME
 from .i18n import tr
 from .languages import LANGUAGES, base, label as lang_label, name_for, system_language
 from .tiers import TIER_LABELS, TIERS, gpu_memory_mb, has_nvidia_gpu, recommended_tier
@@ -38,7 +39,7 @@ class SetupDialog(QDialog):
         self._root.addWidget(self._body)
         box = QVBoxLayout(self._body)
         box.setContentsMargins(0, 0, 0, 0)
-        self.setWindowTitle(tr("Discord Translator – Setup"))
+        self.setWindowTitle(tr("{} – Setup").format(APP_NAME))
 
         def heading(text):
             h = QLabel(f"<b>{tr(text)}</b>")
@@ -52,7 +53,7 @@ class SetupDialog(QDialog):
             n.setStyleSheet("color: gray;")
             box.addWidget(n)
 
-        note(tr("Live translated subtitles for Discord voice chat."))
+        note(tr("Live translated subtitles for voice chat, games and anything else you hear on this PC."))
 
         heading("What is your language?")
         lang = QComboBox()
@@ -123,8 +124,6 @@ class SetupDialog(QDialog):
         cfg["languages"] = ", ".join(c for c in COMMON if c in self._heard and c != mine)
         cfg.data.update(TIERS[self._tier])
         cfg["log_to_file"] = self._log
-        if mine != "en":
-            cfg["hints"] = ""  # the built-in hints are English game terms
         cfg["setup_done"] = True
         cfg.save()
         self.accept()

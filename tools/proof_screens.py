@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QLabel, QPush
                                QTabBar, QTabWidget, QWidget)
 
 from dtx import i18n  # noqa: E402
+from dtx.appinfo import APP_NAME  # noqa: E402
 from dtx.config import Config  # noqa: E402
 from dtx.home_window import HomeWindow, LanguagePicker  # noqa: E402
 from dtx.overlay import OverlayWindow  # noqa: E402
@@ -137,7 +138,7 @@ def screens(lang, flags, app):
 
     home = HomeWindow(cfg_for())
     home.show()
-    home.set_state("listening", i18n.tr("Listening to {}").format("Discord.exe"))
+    home.set_state("listening", i18n.tr("Listening to {}").format("Discord"))
     home.set_detail(i18n.tr("Speech model ready on GPU"))
     home.set_level(-28)
     pump(app)
@@ -163,7 +164,7 @@ def screens(lang, flags, app):
 
     settings = SettingsWindow(cfg_for())
     settings.set_hotkey_failures([])
-    settings.set_status(i18n.tr("Listening to {}").format("Discord.exe"))
+    settings.set_status(i18n.tr("Listening to {}").format("Discord"))
     settings.show()
     tabs = settings.findChild(QTabWidget)
     names = ["overlay", "messages", "translation", "audio", "hotkeys"]
@@ -216,7 +217,7 @@ def legend(flags, used, lang, path, standalone=False):
     doc = QTextDocument()
     doc.setDefaultFont(QFont("Microsoft JhengHei UI", 11))
     doc.setHtml(
-        f'<h2>Discord Translator　{lang} 校對清單</h2>'
+        f'<h2>{APP_NAME}　{lang} 校對清單</h2>'
         f'<p><span style="background:{COLORS["wrong"]};">&nbsp;紅色&nbsp;</span> 我認為很可能不對（像是中國大陸用語，或自動轉換出錯）　'
         f'<span style="background:{COLORS["unsure"]};">&nbsp;黃色&nbsp;</span> 不確定是否自然</p>'
         + ('<p>這些是程式介面裡我不確定的中文用詞。請告訴我每一個正確或更自然的說法，直接回覆編號就可以。</p>' if standalone else

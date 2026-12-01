@@ -4,17 +4,86 @@ Files come straight from Hugging Face over HTTPS into the app's own `models`
 folder, so the UI can show "512 / 1547 MB" instead of a line that looks frozen.
 Models already in the standard Hugging Face cache (older installs) are reused.
 """
+import errno
 import fnmatch
+import http.client
 import json
 import os
+import shutil
+import socket
+import ssl
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
+from .appinfo import APP_ID
 from .config import DATA_DIR
+from .i18n import tr
 
 MODELS_DIR = os.path.join(DATA_DIR, "models")
-HEADERS = {"User-Agent": "discord-translator"}
+HEADERS = {"User-Agent": APP_ID}
+SPACE_MARGIN = 300 << 20  # keep this much free beyond the download itself
+
+
+class DownloadProblem(Exception):
+    """A download cannot go ahead. The message is already written for the user."""
+
+    def __init__(self, message, kind):
+        super().__init__(message)
+        self.kind = kind
+
+
+def kind_of(error):
+    """Why a download failed: 'space', 'offline', 'server', or '' when it was something else.
+
+    The first three are worth retrying by themselves once the user has fixed the cause.
+    """
+    if error is None:
+        return ""
+    if isinstance(error, DownloadProblem):
+        return error.kind
+    cause = getattr(error, "reason", None)
+    cause = cause if isinstance(cause, BaseException) else error
+    if isinstance(cause, OSError) and (cause.errno == errno.ENOSPC or getattr(cause, "winerror", None) == 112):
+        return "space"
+    if isinstance(error, urllib.error.HTTPError):
+        return "server"
+    if isinstance(error, (urllib.error.URLError, TimeoutError, ConnectionError, socket.gaierror,
+                          ssl.SSLError, http.client.HTTPException)):
+        return "offline"
+    return ""
+
+
+def explain(error):
+    """The failure as a sentence someone with no technical background can act on."""
+    if isinstance(error, DownloadProblem):
+        return str(error)
+    kind = kind_of(error)
+    if kind == "space":
+        return tr("The disk is full. Free up some space; the app keeps trying by itself.")
+    if kind == "offline":
+        return tr("No internet connection, or the download site cannot be reached. The models are "
+                  "downloaded once; the app keeps trying by itself.")
+    if kind == "server":
+        return tr("The download site answered with an error ({}). The app keeps trying by "
+                  "itself.").format(error.code)
+    if "out of memory" in str(error).lower():
+        return tr("The graphics card ran out of memory. Close other programs or choose a lighter "
+                  "performance mode.")
+    return str(error)
+
+
+def check_space(folder, needed):
+    """Stop before a download that cannot fit, with a message that says how much is missing."""
+    os.makedirs(folder, exist_ok=True)
+    free = shutil.disk_usage(folder).free
+    if free < needed + SPACE_MARGIN:
+        drive = os.path.splitdrive(os.path.abspath(folder))[0] or folder
+        raise DownloadProblem(
+            tr("Not enough free disk space on drive {}: {} GB needed, {} GB free. Free up some space; "
+               "the app keeps trying by itself.").format(
+                drive, f"{(needed + SPACE_MARGIN) / 2 ** 30:.1f}", f"{free / 2 ** 30:.1f}"), "space")
 
 
 def _open(url, extra=None):
@@ -63,8 +132,8 @@ def _download(url, dest, size, on_bytes):
                         on_bytes(have)
             if not size or have >= size:
                 break
-        except OSError:
-            if attempt == 4:
+        except OSError as e:
+            if attempt == 4 or kind_of(e) == "space":  # a full disk will not fix itself in 2 s
                 raise
             time.sleep(2)
     os.replace(part, dest)
@@ -88,6 +157,13 @@ def model_dir(repo, patterns, required, label="", on_progress=None):
     tree = json.load(_open(f"https://huggingface.co/api/models/{repo}/tree/main?recursive=true"))
     files = [f for f in tree if f.get("type") == "file" and _matches(f["path"], patterns)]
     total = sum(f.get("size", 0) for f in files)
+    missing = 0
+    for f in files:
+        dest = os.path.join(target, *f["path"].split("/"))
+        if not (os.path.exists(dest) and os.path.getsize(dest) == f.get("size", 0)):
+            part = dest + ".part"
+            missing += max(0, f.get("size", 0) - (os.path.getsize(part) if os.path.exists(part) else 0))
+    check_space(target, missing)
     finished = 0
     last_report = [0.0]
 

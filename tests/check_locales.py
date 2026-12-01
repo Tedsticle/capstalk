@@ -18,7 +18,7 @@ LOCALES = os.path.join(ROOT, "dtx", "locales")
 sys.path.insert(0, ROOT)
 
 # Calls whose string arguments end up on screen.
-TEXT_CALLS = {"tr", "_add", "_check", "_note", "heading"}
+TEXT_CALLS = {"tr", "_add", "_check", "_note", "heading", "N_"}
 
 
 def strings_in_code():

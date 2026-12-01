@@ -2,7 +2,9 @@
 
 This is the same OS feature OBS uses for "Application Audio Capture". It asks
 Windows' audio engine for a copy of what one process tree is playing. It never
-opens, reads or injects into any process (not Discord, and certainly not a game).
+opens, reads or injects into any process (not the chat app, and certainly not a game):
+the audio engine does the copying, and even "is it still running?" is answered
+from Windows' own process list (see winsys.py).
 """
 import ctypes
 import os
@@ -12,10 +14,10 @@ from ctypes import POINTER, byref, c_long, c_longlong, c_uint32, c_uint64, c_voi
 
 import comtypes
 import numpy as np
-import psutil
 from comtypes import COMMETHOD, GUID, HRESULT, STDMETHOD, COMObject, IUnknown
 
 from .i18n import tr
+from .winsys import app_label, is_running, root_pid
 
 SAMPLE_RATE = 16000
 
@@ -130,22 +132,6 @@ _k32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
 _k32.CloseHandle.argtypes = [wintypes.HANDLE]
 
 
-def find_root_pid(exe_name):
-    """PID of the top-most process with this exe name (its children are captured too)."""
-    exe_name = exe_name.lower()
-    stem = exe_name[:-4] if exe_name.endswith(".exe") else exe_name
-    candidates = []
-    for p in psutil.process_iter(["name", "pid", "ppid"]):
-        name = (p.info["name"] or "").lower()
-        if name in (exe_name, stem + ".exe"):
-            candidates.append(p)
-    pids = {p.info["pid"] for p in candidates}
-    for p in candidates:
-        if p.info["ppid"] not in pids:
-            return p.info["pid"]
-    return None
-
-
 def _activate(pid, exclude):
     params = ACTIVATION_PARAMS(1, pid, 1 if exclude else 0)
     pv = PROPVARIANT()
@@ -193,10 +179,10 @@ class AudioCapture:
                 if self.capture_all:
                     pid, exclude, label = os.getpid(), True, tr("all system audio")
                 else:
-                    pid, exclude, label = find_root_pid(self.exe_name), False, self.exe_name
+                    pid, exclude, label = root_pid(self.exe_name), False, app_label(self.exe_name)
                 if pid is None:
                     if not waiting_reported:
-                        self.on_status(tr("Waiting for {} to start…").format(self.exe_name), "waiting")
+                        self.on_status(tr("Waiting for {} to start…").format(label), "waiting")
                         waiting_reported = True
                     self._stop.wait(2)
                     continue
@@ -246,7 +232,7 @@ class AudioCapture:
                 now = time.monotonic()
                 if not exclude and now - last_alive_check > 3:
                     last_alive_check = now
-                    if not psutil.pid_exists(pid):
+                    if not is_running(pid):
                         self.on_status(tr("{} closed").format(label), "waiting")
                         return
             client.Stop()

@@ -68,6 +68,17 @@ scored 95. Reading the outputs, everyday sentences come through, but details go 
 to matter: in one clip "Javanese" became "Japanese" and "peanuts and chillies" became "corn and
 carrots". Improving this step is the top item on the to-do list.
 
+Into **French**, the same test (124 clips, 11 languages) gave:
+
+| Mode | Right language detected | English → French (chrF) | All languages → French (chrF) | Work per minute of speech | Video memory |
+|---|---|---|---|---|---|
+| Quality | 99% | 73.3 | 53.1 | about 6 s of GPU time | about 3.8 GB |
+| Balanced | 99% | 67.2 | 50.5 | about 2.5 s of GPU time | about 1.8 GB |
+| Light | 99% | 67.3 | 48.2 | about 67 s of CPU time (2.3 s per sentence) | none |
+
+English into French is the strongest pair measured so far; Chinese, Korean and Hindi into French
+are the weakest (40–45). The same kind of detail slips appear ("Javanese" became "Japanese" here too).
+
 Real voice chat is harder than these clips: compressed audio, cheap microphones, people talking
 over each other, slang and game callouts. Expect real-world results to be below these numbers.
 Treat the subtitles as a strong hint, not a certified translation.
@@ -87,16 +98,25 @@ Treat the subtitles as a strong hint, not a certified translation.
 
 ## Privacy
 
-- Audio is processed in memory on your PC and never leaves it. The only network use is the
-  one-time model and library downloads from Hugging Face and PyPI.
+- Audio is processed in memory on your PC and never leaves it.
+- The app uses the internet for three things only: the one-time model and library downloads
+  (Hugging Face and PyPI); a check for a newer version when it starts (one request to GitHub,
+  which can be turned off under Advanced settings → About); and a glitch report, only when you
+  click **Send report**.
+- A glitch report holds the app version, your Windows version and graphics card, the settings that
+  affect behaviour, and the last lines of the app's status log. It never holds subtitles or
+  anything anyone said, your Windows user name is removed, and the window shows you the exact text
+  before anything is sent. Reports are posted as issues on this project's GitHub page.
 - Saving transcripts to a file is **off** by default. They record what other people said, so only
   turn it on if the people you talk to are fine with it.
 
 ## Anti-cheat
 
 The app never opens, reads, hooks or injects into any game process. Audio comes from Windows'
-per-application capture (the API OBS uses for "Application Audio Capture"), the overlay is an
-ordinary always-on-top desktop window, and hotkeys use the standard `RegisterHotKey` call.
+per-application capture (the API OBS uses for "Application Audio Capture"), which is also how it
+listens when you pick the game itself under **Listen to**: Windows' audio engine hands over a copy
+of the sound. The list of running programs comes from Windows' own process and window lists. The
+overlay is an ordinary always-on-top desktop window, and hotkeys use the standard `RegisterHotKey` call.
 That is the same footprint as common streaming tools, but no one can promise how a particular
 anti-cheat system will treat any program. Use it at your own risk.
 
@@ -124,7 +144,12 @@ shortcut) and start it with `Start Translator.bat`. `build.bat` produces the ins
 | `dtx/overlay.py` | Transparent click-through subtitle window |
 | `dtx/home_window.py` | Main window: status, test button, everyday settings |
 | `dtx/settings_window.py`, `dtx/setup_dialog.py` | Advanced settings and first-run setup |
-| `dtx/downloads.py` | Model downloads with progress and resume |
+| `dtx/downloads.py` | Model downloads with progress and resume, and plain-language failure messages |
+| `dtx/appinfo.py` | The app's name, version and GitHub address, in one place |
+| `dtx/winsys.py` | Which programs are running, fullscreen detection, graphics card names |
+| `dtx/vocab.py` | Game vocabulary lists |
+| `dtx/report.py`, `dtx/report_dialog.py` | "Report a glitch": what is sent, and the window that shows it |
+| `dtx/updates.py` | The new-version notice |
 | `installer/setup_main.py` | The per-user installer |
 | `dtx/i18n.py`, `dtx/languages.py` | Interface translations and the language list |
 | `dtx/hotkeys.py`, `dtx/app.py` | Global hotkeys, tray icon, wiring |
@@ -146,7 +171,17 @@ missing or mismatched.
 ```
 
 `run_eval.py` reports language detection, accuracy, missed sentences, and GPU/CPU cost, and saves
-every output next to its reference in `tests/results/`.
+every output next to its reference in `tests/results/`. `tests\check_logic.py` checks the parts that
+need no speech model (update notice, glitch reports, error messages) in a few seconds.
+
+### The key for "Report a glitch"
+
+Sending a report needs a GitHub key, which is never stored in this repository. To build a copy
+that can send reports, create a fine-grained personal access token limited to this one repository
+with only **Issues: Read and write**, and save it as `report_key.txt` next to `build.bat` before
+building. Without that file the build works and the button offers **Copy report** instead.
+Anyone determined can extract the key from a build, which is why it must not be able to do
+anything except create issues here.
 
 ## Credits and licences
 

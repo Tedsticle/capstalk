@@ -14,9 +14,12 @@ sys.path.insert(0, ROOT)
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QLabel, QPushButton,  # noqa: E402
                                QTabWidget, QWidget)
 
-from dtx import i18n  # noqa: E402
-from dtx.config import Config  # noqa: E402
+import urllib.error  # noqa: E402
+
+from dtx import downloads, i18n  # noqa: E402
+from dtx.config import DEFAULTS, Config  # noqa: E402
 from dtx.home_window import HomeWindow, LanguagePicker  # noqa: E402
+from dtx.report_dialog import ReportDialog  # noqa: E402
 from dtx.settings_window import SettingsWindow  # noqa: E402
 from dtx.setup_dialog import SetupDialog  # noqa: E402
 
@@ -44,17 +47,26 @@ def main():
         i18n.set_language(lang)
         cfg = Config()
         cfg.save = lambda: None
-        cfg.data.update({"my_language": lang, "languages": "ja, ko, fr, de"})
+        cfg.data = dict(DEFAULTS)  # a new user's settings, not this PC's
+        cfg.data.update({"my_language": lang, "languages": "ja, ko, fr, de", "x": 100, "y": 100})
         found = []
         setup = SetupDialog(cfg)
         setup._on_language(lang)
         home = HomeWindow(cfg)
         home.set_edit_checked(True)
         home.set_progress(i18n.tr("speech model"), 512, 1547)
+        # Everything that can appear at once: both one-click fixes, both notices, the checklist.
+        home.set_state("error", i18n.tr("Could not load the speech model: {}").format(
+            downloads.explain(urllib.error.URLError("offline"))))
+        home.switch_btn.show()
+        home.show_fullscreen_warning()
+        home.show_update("9.9.9-beta.9", "")
         picker = LanguagePicker(cfg)
+        report = ReportDialog(cfg, i18n.tr("Listening to {}").format("Discord"))
         settings = SettingsWindow(cfg)
         settings.set_hotkey_failures([])
-        for name, w in (("setup", setup), ("main", home), ("picker", picker), ("advanced", settings)):
+        for name, w in (("setup", setup), ("main", home), ("picker", picker), ("report", report),
+                        ("advanced", settings)):
             w.show()
             for _ in range(4):
                 app.processEvents()

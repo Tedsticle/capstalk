@@ -12,3 +12,6 @@ app.log*
 tests/samples/
 models/
 proofreading/
+# the key for "Report a glitch": only ever inside builds
+report_key.txt
+dtx/_report_key.py

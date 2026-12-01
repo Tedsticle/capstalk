@@ -6,6 +6,8 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDoubleSpinBo
                                QProgressBar, QPushButton, QSpinBox, QTabWidget, QVBoxLayout,
                                QWidget)
 
+from . import vocab
+from .appinfo import APP_NAME, IS_BETA, RELEASES_URL, version_label
 from .i18n import tr
 from .languages import LANGUAGES, label as lang_label, name_for
 from .tiers import TIER_LABELS, TIERS
@@ -15,18 +17,20 @@ class SettingsWindow(QWidget):
     changed = Signal(str)          # config key
     edit_toggled = Signal(bool)
     test_message = Signal()
+    report_requested = Signal()
+    open_url = Signal(str)
 
     def __init__(self, cfg):
         super().__init__()
         self.cfg = cfg
-        self.setWindowTitle(tr("Discord Translator – Settings"))
+        self.setWindowTitle(tr("{} – Settings").format(APP_NAME))
         self.setMinimumWidth(480)
         self._geo = {}
         self._refreshers = []
         tabs = QTabWidget()
         for build, title in ((self._overlay_tab, "Overlay"), (self._messages_tab, "Messages"),
                              (self._speech_tab, "Translation"), (self._audio_tab, "Audio"),
-                             (self._hotkeys_tab, "Hotkeys")):
+                             (self._hotkeys_tab, "Hotkeys"), (self._about_tab, "About")):
             tabs.addTab(build(), tr(title))
         root = QVBoxLayout(self)
         root.addWidget(tabs)
@@ -236,15 +240,53 @@ class SettingsWindow(QWidget):
         self._add(form, "CPU threads", self._spin("cpu_threads", 1, 16))
         self._add(form, "", self._check("live_preview", "Live preview while someone is still talking"))
         self._add(form, "Preview refresh every", self._dspin("preview_interval", 0.5, 10, " s"))
-        self._add(form, "Vocabulary hints", self._line("hints"))
+        game, words = self._vocab_controls()
+        self._add(form, "Game vocabulary", game)
+        self._add(form, "Vocabulary words", words)
         self._add(form, "", self._note("English names and game terms that help the model spell things "
                                        "correctly (about 150 words at most)."))
         return page
+
+    def _vocab_controls(self):
+        """A game to pick, and the words themselves: typing your own words makes it "Custom"."""
+        game = QComboBox()
+        words = QLineEdit()
+
+        def paint(_value=None):
+            current = vocab.preset_of(self.cfg["hints"])
+            game.blockSignals(True)
+            game.clear()
+            game.addItem(tr("None"), "")
+            for name in vocab.PRESETS:
+                game.addItem(name, name)
+            game.addItem(tr("Custom"), "custom")
+            game.setCurrentIndex(max(0, game.findData(current)))
+            game.blockSignals(False)
+            words.setText(str(self.cfg["hints"]))
+            words.setCursorPosition(0)
+
+        def pick(index):
+            name = game.itemData(index)
+            if name != "custom":
+                self._set("hints", vocab.PRESETS.get(name, ""))
+            paint()
+
+        def typed():
+            self._set("hints", words.text().strip())
+            paint()
+
+        paint()
+        game.activated.connect(pick)
+        words.editingFinished.connect(typed)
+        self._register("hints", words, paint)
+        return game, words
 
     def _audio_tab(self):
         page = QWidget()
         form = QFormLayout(page)
         self._add(form, "Listen to app", self._line("source_exe"))
+        self._add(form, "", self._note("The program's file name, for example Discord.exe. The main window "
+                                       "has a list to pick from."))
         self._add(form, "", self._check("capture_all", "Listen to ALL system audio instead (includes game sound)"))
         self.meter = QProgressBar()
         self.meter.setRange(-80, 0)
@@ -267,6 +309,27 @@ class SettingsWindow(QWidget):
         self._add(form, "Pause / resume listening", self._hotkey("hotkey_pause"))
         self.hotkey_note = self._note("")
         form.addRow(self.hotkey_note)
+        return page
+
+    def _about_tab(self):
+        page = QWidget()
+        form = QFormLayout(page)
+        name = QLabel(f"<b>{APP_NAME}</b> {version_label()}")
+        form.addRow(name)
+        if IS_BETA:
+            form.addRow(self._note("This is an early test version: expect rough edges, and please "
+                                   "report what goes wrong."))
+        form.addRow(self._note("Everything runs on this PC. Nothing you or anyone else says is sent anywhere."))
+        self._add(form, "", self._check("check_updates", "Look for a newer version when the app starts"))
+        report = QPushButton(tr("Report a glitch…"))
+        report.clicked.connect(self.report_requested)
+        releases = QPushButton(tr("Open the download page"))
+        releases.clicked.connect(lambda: self.open_url.emit(RELEASES_URL))
+        row = QHBoxLayout()
+        row.addWidget(report)
+        row.addWidget(releases)
+        row.addStretch(1)
+        form.addRow(row)
         return page
 
     # ---- updates from the app -------------------------------------------
