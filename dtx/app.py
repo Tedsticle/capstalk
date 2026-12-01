@@ -91,7 +91,7 @@ class App:
         self.act_pause = QAction(tr("Pause listening"), checkable=True)
         self.act_pause.toggled.connect(self.set_paused)
         act_clear = QAction(tr("Clear messages"), menu)
-        act_clear.triggered.connect(o.clear)
+        act_clear.triggered.connect(self.clear)
         act_settings = QAction(tr("Settings…"), menu)
         act_settings.triggered.connect(self.show_settings)
         act_logs = QAction(tr("Open transcripts folder"), menu)
@@ -141,6 +141,11 @@ class App:
             self.act_pause.setChecked(on)
         self._on_status(tr("Paused") if on else tr("Listening resumed"))
 
+    def clear(self):
+        """Clear the overlay and forget the voices heard so far (speaker letters start again at A)."""
+        self.overlay.clear()
+        self.engine.reset_speakers()
+
     def quit(self):
         self.hotkeys.unregister_all()
         self.tray.hide()
@@ -154,7 +159,7 @@ class App:
         failed = self.hotkeys.register([
             (c["hotkey_toggle"], lambda: self.set_overlay_visible(not self.overlay.isVisible())),
             (c["hotkey_edit"], lambda: self.set_edit_mode(not self.overlay.edit_mode)),
-            (c["hotkey_clear"], self.overlay.clear),
+            (c["hotkey_clear"], self.clear),
             (c["hotkey_pause"], lambda: self.set_paused(not self.engine.paused)),
         ])
         self.settings.set_hotkey_failures(failed)
@@ -184,7 +189,8 @@ class App:
                 os.makedirs(LOG_DIR, exist_ok=True)
                 path = os.path.join(LOG_DIR, time.strftime("%Y-%m-%d") + ".txt")
                 with open(path, "a", encoding="utf-8") as f:
-                    f.write(f"[{time.strftime('%H:%M:%S')}] [{payload['tag']}] {payload['text']}\n")
+                    who = chr(64 + payload["speaker"]) + " " if payload.get("speaker") else ""
+                    f.write(f"[{time.strftime('%H:%M:%S')}] {who}[{payload['tag']}] {payload['text']}\n")
                     if payload["original"]:
                         f.write(f"           ({payload['original']})\n")
             except OSError:

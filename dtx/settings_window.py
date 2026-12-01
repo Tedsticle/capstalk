@@ -178,7 +178,7 @@ class SettingsWindow(QWidget):
                                         "Show speech in my language too (untick = only show translated speech)"))
         self._add(form, "", self._check("show_original", "Show the original-language text under the translation"))
         self._add(form, "", self._check("show_tag", "Show language tag (e.g. ZH→EN)"))
-        self._add(form, "", self._check("show_status", "Show status notices in the overlay"))
+        self._add(form, "", self._check("speaker_labels", "Mark who is speaking with a coloured letter (recognised by voice)"))
         self._add(form, "", self._check("log_to_file", "Save a transcript to the “transcripts” folder"))
         self._add(form, "", self._note("Transcripts record what other people said. Only turn this on if "
                                        "the people you talk to are fine with it."))

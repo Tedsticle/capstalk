@@ -354,6 +354,7 @@ class Engine(QObject):
         self.cfg = cfg
         self.paused = False
         self.transcriber = Transcriber(cfg, self.status.emit)
+        self.speakers = None
         self._stop = threading.Event()
         self._thread = None
         self._capture = None
@@ -372,6 +373,22 @@ class Engine(QObject):
         if self._thread:
             self._thread.join(timeout=20)
             self._thread = None
+
+    def reset_speakers(self):
+        if self.speakers:
+            self.speakers.reset()
+
+    def _speaker(self, audio):
+        if not self.cfg["speaker_labels"]:
+            return 0
+        try:
+            if self.speakers is None:
+                from .speakers import SpeakerTracker
+                self.speakers = SpeakerTracker()
+            return self.speakers.identify(audio)
+        except Exception as e:  # noqa: BLE001
+            self.status.emit(tr("Transcription error: {}").format(e))
+            return 0
 
     def restart(self):
         self.stop()
@@ -405,6 +422,7 @@ class Engine(QObject):
             for seg_id, _start, audio in seg.feed(chunk):
                 result = self.transcriber.process(audio, final=True) if audio is not None else None
                 if result:
+                    result["speaker"] = self._speaker(audio)
                     self.final.emit(seg_id, result)
                 elif seg_id in previewed:
                     self.dropped.emit(seg_id)

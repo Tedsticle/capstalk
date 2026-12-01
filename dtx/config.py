@@ -35,7 +35,7 @@ DEFAULTS = {
     "hotkey_toggle": "Ctrl+Alt+T", "hotkey_edit": "Ctrl+Alt+E",
     "hotkey_clear": "Ctrl+Alt+C", "hotkey_pause": "Ctrl+Alt+P",
     # misc
-    "log_to_file": False,
+    "log_to_file": False, "speaker_labels": True,
     "config_version": 2, "setup_done": False, "ui_language": "en",
 }
 

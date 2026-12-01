@@ -68,7 +68,9 @@ Treat the subtitles as a strong hint, not a certified translation.
 
 - Light mode takes about 2 seconds per sentence and is clearly weaker on Chinese, Japanese and
   Arabic (Mandarin into English scored 35 against 45 in Quality mode).
-- No speaker names: it hears Discord's mixed audio, so it cannot tell who said what.
+- No speaker names: it hears Discord's mixed audio. Speakers are told apart by voice and marked
+  A, B, C… in different colours. In testing, sentences of 4 seconds matched their speaker 98% of
+  the time and 1.5-second ones about 75%, so very short remarks are left unmarked instead of guessed.
 - Windows only. GPU mode needs an NVIDIA card.
 - Languages the speech model does not know well (for example Taiwanese Hokkien) come out garbled.
 - The interface is available in English and Chinese (Simplified/Traditional) so far.
@@ -109,6 +111,7 @@ shortcut) and start it with `Start Translator.bat`. `build.bat` produces the dow
 | `dtx/translate.py` | Text translation for non-English targets (M2M-100 on CTranslate2) |
 | `dtx/tiers.py` | Performance modes and hardware detection |
 | `dtx/gpu_runtime.py` | One-time download of the NVIDIA runtime libraries |
+| `dtx/speakers.py` | Groups sentences by voice (WeSpeaker ResNet34) |
 | `dtx/overlay.py` | Transparent click-through subtitle window |
 | `dtx/settings_window.py`, `dtx/setup_dialog.py` | Settings and first-run setup |
 | `dtx/i18n.py`, `dtx/languages.py` | Interface translations and the language list |
@@ -132,5 +135,6 @@ MIT licence for this code. It builds on
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and OpenAI's Whisper models (MIT),
 [M2M-100](https://github.com/facebookresearch/fairseq/tree/main/examples/m2m_100) (MIT),
 [Silero VAD](https://github.com/snakers4/silero-vad) (MIT),
+[WeSpeaker](https://github.com/wenet-e2e/wespeaker) (model CC BY 4.0),
 [OpenCC](https://github.com/BYVoid/OpenCC) (Apache 2.0) and Qt for Python (LGPL).
 Test audio: FLEURS, CC BY 4.0.

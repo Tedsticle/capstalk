@@ -34,16 +34,19 @@ _user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, cty
 EDGE = 12
 MIN_W, MIN_H = 220, 80
 LINE_SEP = " "
+# Distinct on a dark background and still tellable apart with common colour blindness.
+SPEAKER_COLORS = ["#FFC107", "#7EE081", "#FF6FA8", "#C792EA", "#FF7A45", "#E6EE6B", "#3FD0B6", "#C9D1D9"]
 
 
 class Message:
-    __slots__ = ("id", "text", "original", "tag", "kind", "final", "born", "cache")
+    __slots__ = ("id", "text", "original", "tag", "kind", "final", "born", "cache", "speaker")
 
     def __init__(self, id_, text, tag="", kind="speech", final=True, original=""):
         self.id, self.text, self.tag, self.kind = id_, text, tag, kind
         self.original, self.final = original, final
         self.born = time.monotonic()
         self.cache = None
+        self.speaker = 0
 
 
 SAMPLES = [
@@ -143,6 +146,7 @@ class OverlayWindow(QWidget):
             m = Message(id_, payload["text"], payload["tag"])
             self.messages.append(m)
         m.text, m.tag, m.original = payload["text"], payload["tag"], payload["original"]
+        m.speaker = payload.get("speaker", 0)
         m.final, m.born, m.cache = True, time.monotonic(), None
         self._trim()
 
@@ -207,15 +211,27 @@ class OverlayWindow(QWidget):
             return m.cache
         c = self.cfg
         show_tag = bool(m.tag) and c["show_tag"] and m.kind == "speech"
-        prefix = f"{m.tag}  " if show_tag else ""
-        text = prefix + m.text
+        show_speaker = bool(m.speaker) and c["speaker_labels"] and m.kind == "speech"
         ranges = []
+        text = ""
+        if show_speaker:
+            # Speaker letter in that speaker's own colour: A, B, C…
+            name = chr(ord("A") + (m.speaker - 1) % 26) + "  "
+            fmt = QTextCharFormat()
+            fmt.setForeground(QColor(SPEAKER_COLORS[(m.speaker - 1) % len(SPEAKER_COLORS)]))
+            r = QTextLayout.FormatRange()
+            r.start, r.length, r.format = 0, len(name), fmt
+            ranges.append(r)
+            text += name
         if show_tag:
+            prefix = f"{m.tag}  "
             fmt = QTextCharFormat()
             fmt.setForeground(QColor(c["accent_color"]))
             r = QTextLayout.FormatRange()
-            r.start, r.length, r.format = 0, len(prefix), fmt
+            r.start, r.length, r.format = len(text), len(prefix), fmt
             ranges.append(r)
+            text += prefix
+        text += m.text
         if m.original and c["show_original"]:
             start = len(text) + 1
             text += LINE_SEP + m.original

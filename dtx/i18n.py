@@ -28,6 +28,8 @@ ZH = {
     "Show the original-language text under the translation": "在译文下方显示原文",
     "Show language tag (e.g. ZH→EN)": "显示语言标签（例如 EN→ZH）",
     "Show status notices in the overlay": "在悬浮窗中显示状态提示",
+    "Mark who is speaking with a coloured letter (recognised by voice)": "用彩色字母标出说话的人（通过声音识别）",
+    "Works best on sentences of a few seconds. Very short remarks may get no letter. “Clear messages” starts the letters again from A.": "对几秒钟以上的句子效果最好，很短的话可能不会标字母。“清除消息”会让字母重新从 A 开始。",
     "Save a transcript to the “transcripts” folder": "把文字记录保存到“transcripts”文件夹",
     "Transcripts record what other people said. Only turn this on if the people you talk to are fine with it.":
         "文字记录会保存其他人说的话。只有在对方同意的情况下才开启。",
