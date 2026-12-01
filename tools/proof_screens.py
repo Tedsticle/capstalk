@@ -206,12 +206,12 @@ def side_by_side(left, right, left_title, right_title, name):
     return pix
 
 
-def legend(flags, used, lang, path):
+def legend(flags, used, lang, path, standalone=False):
     rows = "".join(
         f'<tr><td align="center"><b>{f["n"]}</b></td>'
         f'<td style="background:{COLORS[f["level"]]};"><b>{html.escape(f["term"])}</b></td>'
         f'<td>{html.escape(f["english"])}</td><td>{html.escape(f["suggest"])}</td>'
-        f'<td>{html.escape(f["note"] if f["n"] in used else (f["note"] + " （只出現在狀態或錯誤訊息，截圖中沒有）").strip())}</td></tr>'
+        f'<td>{html.escape(f["note"] if (standalone or f["n"] in used) else (f["note"] + " （只出現在狀態或錯誤訊息，截圖中沒有）").strip())}</td></tr>'
         for f in flags)
     doc = QTextDocument()
     doc.setDefaultFont(QFont("Microsoft JhengHei UI", 11))
@@ -219,7 +219,8 @@ def legend(flags, used, lang, path):
         f'<h2>Discord Translator　{lang} 校對清單</h2>'
         f'<p><span style="background:{COLORS["wrong"]};">&nbsp;紅色&nbsp;</span> 我認為很可能不對（像是中國大陸用語，或自動轉換出錯）　'
         f'<span style="background:{COLORS["unsure"]};">&nbsp;黃色&nbsp;</span> 不確定是否自然</p>'
-        '<p>請看截圖裡同樣編號的地方，告訴我正確或更自然的說法。沒有標記的地方如果讀起來奇怪，也請指出。</p>'
+        + ('<p>這些是程式介面裡我不確定的中文用詞。請告訴我每一個正確或更自然的說法，直接回覆編號就可以。</p>' if standalone else
+           '<p>請看截圖裡同樣編號的地方，告訴我正確或更自然的說法。沒有標記的地方如果讀起來奇怪，也請指出。</p>') +
         '<table border="1" cellspacing="0" cellpadding="6" width="100%">'
         '<tr style="background:#DDDDDD;"><th>編號</th><th>目前的用詞</th><th>英文原文</th>'
         f'<th>可能更好的說法？</th><th>說明</th></tr>{rows}</table>')
@@ -252,6 +253,7 @@ def main():
         left.save(os.path.join(out_dir, f"english-only-{name}.png"))
     if flags:
         legend(flags, used, lang, os.path.join(out_dir, "0-legend.png"))
+        legend(flags, used, lang, os.path.join(out_dir, "0-legend-standalone.png"), standalone=True)
         print("flags never seen on any screen:", [f["term"] for f in flags if f["n"] not in used])
     print("wrote", len(english), "screens to", out_dir)
 
