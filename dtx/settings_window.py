@@ -13,7 +13,7 @@ from .appinfo import APP_NAME, IS_BETA, RELEASES_URL, REPO, version_label
 from .config import APP_DIR
 from .i18n import tr
 from .languages import LANGUAGES, label as lang_label, name_for
-from .tiers import TIER_LABELS, TIERS
+from .tiers import TIER_LABELS, TIER_NOTE, TIERS
 
 
 class SettingsWindow(QWidget):
@@ -230,9 +230,7 @@ class SettingsWindow(QWidget):
             btn.clicked.connect(lambda _c=False, v=values: self._apply_preset(v))
             presets.addWidget(btn)
         self._add(form, "Performance", presets)
-        self._add(form, "", self._note("Quality: most accurate, for strong NVIDIA cards. Balanced: about a "
-                                       "third of the GPU work, slightly less accurate. Light: runs on the "
-                                       "processor only, least accurate."))
+        self._add(form, "", self._note(TIER_NOTE))
         self._add(form, "Speech model", self._combo("model", [
             ("large-v3 – most accurate", "large-v3"),
             ("large-v3-turbo – fast, nearly as accurate", "large-v3-turbo"),

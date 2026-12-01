@@ -204,7 +204,7 @@ class App:
         if on:
             self.home.set_state("paused", tr("Paused"))
         else:
-            self.home.set_state(*self._state)
+            self.home.set_state(*self._state, gpu_failed=self.engine.transcriber.gpu_failed)
 
     def clear(self):
         """Clear the overlay and forget the voices heard so far (speaker letters start again at A)."""
@@ -264,7 +264,7 @@ class App:
         if kind in ("listening", "waiting"):
             self.home.tick("model")  # the engine only gets this far once the models are loaded
         if not self.engine.paused:
-            self.home.set_state(kind, text)
+            self.home.set_state(kind, text, gpu_failed=self.engine.transcriber.gpu_failed)
 
     def _on_heard(self):
         self.home.speech_heard()

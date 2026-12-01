@@ -21,12 +21,15 @@ CapsTalk is an independent project. It is not made by, affiliated with or endors
 
 - **Windows 10 (version 2004 or newer) or Windows 11**, 64-bit.
 - **An internet connection for the first start**, to download the speech models once.
-- **Free disk space:** about 2 GB without an NVIDIA graphics card, up to 6 GB with one.
+- **Free disk space:** about 2.5 GB without an NVIDIA graphics card, up to 6 GB with one.
 - **Graphics card:**
   - **NVIDIA:** the fast, most accurate modes (tested on recent RTX cards only so far).
-  - **AMD or Intel graphics, or none:** it works in **Light** mode on the processor. Subtitles
-    arrive about 2 seconds after each sentence and are less accurate. Using AMD cards for the
-    fast modes is planned but not there yet.
+  - **AMD or Intel graphics, or none:** it runs on the processor instead. **Processor** mode is
+    about as accurate as the middle NVIDIA mode, with subtitles a couple of seconds after each
+    sentence; **Light** mode is easier on the processor and less accurate. Using AMD cards for
+    the fast modes is planned but not there yet.
+
+  On first start the app looks at your graphics card and suggests a mode. You can change it later.
 
 ## Install (about 5 minutes, most of it downloading)
 
@@ -102,10 +105,15 @@ hotkeys, model choice). Closing the window keeps the app running next to the clo
 | Mode | For | Speech model | Work per minute of speech | Video memory |
 |---|---|---|---|---|
 | Quality | NVIDIA card with 10 GB+ | large-v3 | about 3 s of GPU time | about 2.2 GB (3.8 GB if your language is not English) |
-| Balanced | any NVIDIA card | large-v3-turbo | about 2.5 s of GPU time | about 1.8 GB |
-| Light | no NVIDIA card | small | about 48 s of CPU time, spread over 4 low-priority threads | none |
+| Balanced | NVIDIA card with 6 GB+ | large-v3-turbo | about 2.5 s of GPU time | about 1.8 GB |
+| Processor | no usable NVIDIA card, a processor with 12+ threads | medium | about 47 s of CPU time (78 s if your language is not English) | none |
+| Light | any PC | small | about 20 s of CPU time (38 s if your language is not English) | none |
 
-Silence costs nothing: the models only run when someone is actually talking.
+Silence costs nothing: the models only run when someone is actually talking. The two processor
+modes work on 4 low-priority threads, so a game gets the processor first. Their figures were
+measured on a fast desktop processor (Ryzen 7 9800X3D); expect more on an older one. An NVIDIA
+card with less than 6 GB is left to the game and the app suggests a processor mode, though you can
+still pick Balanced yourself.
 
 ## How accurate is it?
 
@@ -118,7 +126,11 @@ good machine translation on this data, and a perfect paraphrase still scores wel
 |---|---|---|---|
 | Quality | 100% | 4.2% | 56.0 |
 | Balanced | 100% | 7.8% | 54.1 |
-| Light | 99% | 8.6% | 48.6 |
+| Processor | 99% | 12.6% | 54.0 |
+| Light | 99% | 12.8% | 49.5 |
+
+The word-error column rests on only 12 English clips, so one bad clip moves it by four points;
+the translation column rests on 120 clips and is the steadier guide.
 
 Translation **into languages other than English** takes two steps (write down what was said, then
 translate the text with [M2M-100](https://huggingface.co/facebook/m2m100_418M)) and is weaker:
@@ -134,7 +146,8 @@ Into **French**, the same test (124 clips, 11 languages) gave:
 |---|---|---|---|---|---|
 | Quality | 99% | 73.3 | 53.1 | about 6 s of GPU time | about 3.8 GB |
 | Balanced | 99% | 67.2 | 50.5 | about 2.5 s of GPU time | about 1.8 GB |
-| Light | 99% | 67.3 | 48.2 | about 67 s of CPU time (2.3 s per sentence) | none |
+| Processor | 100% | 68.8 | 50.2 | about 78 s of CPU time (3.1 s per sentence) | none |
+| Light | 100% | 69.5 | 48.8 | about 38 s of CPU time (1.4 s per sentence) | none |
 
 English into French is the strongest pair measured so far; Chinese, Korean and Hindi into French
 are the weakest (40–45). The same kind of detail slips appear ("Javanese" became "Japanese" here too).
@@ -145,8 +158,10 @@ Treat the subtitles as a strong hint, not a certified translation.
 
 ## Limits
 
-- Light mode takes about 2 seconds per sentence and is clearly weaker on Chinese, Japanese and
-  Arabic (Mandarin into English scored 35 against 45 in Quality mode).
+- The processor modes show a subtitle later than the NVIDIA ones: about 1 second after a sentence
+  in Light and 2 in Processor on a fast processor, more on an older one, and now and then several
+  seconds for a long sentence. Light is clearly weaker on Chinese, Japanese and Arabic (Mandarin
+  into English scored 38, against 42 in Processor and 45 in Quality).
 - No speaker names: it hears one mixed stream of everyone's voices. Speakers are told apart by voice and marked
   A, B, C… in different colours. In testing, sentences of 4 seconds matched their speaker 98% of
   the time and 1.5-second ones about 75%, so very short remarks are left unmarked instead of guessed.

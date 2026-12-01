@@ -46,6 +46,10 @@ DEFAULTS = {
     "model": "large-v3", "device": "auto", "cpu_threads": 4,
     "my_language": "en", "languages": "zh", "translate": True, "live_preview": True,
     "preview_interval": 2.5,
+    # On the processor the speech model is handed the sentence plus window_pad_s of silence,
+    # window_s at least, instead of its usual 30 seconds: a third of the work for the same text.
+    # window_s 0 = always the full 30. On a graphics card it keeps the 30 unless window_on_gpu.
+    "window_s": 10, "window_pad_s": 3, "window_on_gpu": False,
     "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cpu",
     # game vocabulary: empty unless the user picks a game (see vocab.py)
     "hints": "",

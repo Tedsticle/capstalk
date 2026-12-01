@@ -43,6 +43,8 @@ def strings_in_code():
             elif isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "TIER_LABELS":
                 for value in node.value.values:
                     add(value)
+            elif isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "TIER_NOTE":
+                add(node.value)
             elif isinstance(node, ast.Tuple) and len(node.elts) == 2 and isinstance(node.elts[0], ast.Attribute) \
                     and node.elts[0].attr.endswith("_tab"):
                 add(node.elts[1])  # settings tab titles

@@ -3,11 +3,11 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QGridLayout, QLabel, QPushButton,
                                QVBoxLayout, QWidget)
 
-from . import i18n
+from . import hardware, i18n
 from .appinfo import APP_NAME
 from .i18n import tr
 from .languages import LANGUAGES, base, label as lang_label, name_for, system_language
-from .tiers import TIER_LABELS, TIERS, gpu_memory_mb, has_nvidia_gpu, recommended_tier
+from .tiers import TIER_LABELS, TIER_NOTE, TIERS
 
 COMMON = ["en", "zh", "es", "fr", "de", "pt", "ru", "ja", "ko", "it", "tr", "pl", "ar", "hi", "vi", "th"]
 
@@ -17,9 +17,9 @@ class SetupDialog(QDialog):
         super().__init__()
         self.cfg = cfg
         self.setMinimumWidth(520)
-        self._has_gpu = has_nvidia_gpu()
-        self._gpu_mb = gpu_memory_mb() if self._has_gpu else 0
-        self._recommended = recommended_tier()
+        # Look at the graphics card once and suggest the mode that suits it.
+        self._found = hardware.detect()
+        self._recommended = hardware.recommend(self._found)
         self._root = QVBoxLayout(self)
         self._body = None
         self._language = system_language()
@@ -80,7 +80,7 @@ class SetupDialog(QDialog):
         heading("Performance mode")
         tier = QComboBox()
         for name in TIERS:
-            if name != "light" and not self._has_gpu:
+            if TIERS[name]["device"] == "cuda" and not self._found["cuda"]:
                 continue
             text = tr(TIER_LABELS[name])
             if name == self._recommended:
@@ -89,12 +89,8 @@ class SetupDialog(QDialog):
         tier.setCurrentIndex(max(0, tier.findData(self._tier)))
         tier.currentIndexChanged.connect(lambda _i: setattr(self, "_tier", tier.currentData()))
         box.addWidget(tier)
-        if self._has_gpu:
-            note(tr("NVIDIA graphics card found: {}").format(f"{self._gpu_mb / 1024:.0f} GB"))
-        else:
-            note(tr("No NVIDIA graphics card found. The app will use the processor."))
-        note(tr("Quality: most accurate, for strong NVIDIA cards. Balanced: about a third of the GPU work, "
-                "slightly less accurate. Light: runs on the processor only, least accurate."))
+        note(hardware.why(self._found, self._recommended))
+        note(tr(TIER_NOTE))
 
         box.addSpacing(8)
         log = QCheckBox(tr("Save transcripts of conversations to a file"))

@@ -37,6 +37,41 @@ JUNK = ("thanks for watching", "thank you for watching", "subtitles by", "amara.
 
 RETRY_S = 20  # how often a failed download is tried again
 
+# How much sound the speech model is handed for one sentence. Whisper pads whatever it gets to
+# 30 seconds, and most of its work goes into listening to that padding. Handing it the sentence
+# plus a second instead gives the same text for a fraction of the work (tests/results, the
+# "window" runs). 0 frames = leave the model's own 30 seconds alone.
+FRAMES_PER_S = 100
+_window = {"min_frames": 0, "pad_frames": 0}
+
+
+def fit_window(seconds, pad_seconds=3.0):
+    """Hand the speech model each sentence plus `pad_seconds` of silence, `seconds` at least.
+
+    The silence matters: without a little of it after the last word the model does not notice
+    the sentence has ended and says it again.
+    """
+    _window["min_frames"] = int(max(0.0, float(seconds)) * FRAMES_PER_S)
+    _window["pad_frames"] = int(max(0.0, float(pad_seconds)) * FRAMES_PER_S)
+    try:
+        import faster_whisper.transcribe as fwt
+        if getattr(fwt.pad_or_trim, "fitted", False):
+            return True
+        full = fwt.pad_or_trim
+
+        def pad_or_trim(array, length=3000, *, axis=-1):
+            low = _window["min_frames"]
+            if low and length == 3000:
+                have = array.shape[axis]
+                length = min(3000, max(low, -(-have // FRAMES_PER_S) * FRAMES_PER_S + _window["pad_frames"]))
+            return full(array, length, axis=axis)
+
+        pad_or_trim.fitted = True
+        fwt.pad_or_trim = pad_or_trim
+        return True
+    except Exception:  # noqa: BLE001
+        return False  # a different version of the speech library: it keeps its 30 seconds
+
 
 def _add_cuda_dll_dirs():
     from . import gpu_runtime
@@ -64,6 +99,13 @@ def _cuda_available():
         return False
 
 
+def says_it_twice(text):
+    """True when a stretch of the text comes back word for word: the model looping, not a person."""
+    text = " ".join(text.lower().split())
+    span = 25 if text.isascii() else 12  # one character says more in Chinese, Japanese or Korean
+    return any(text.find(text[i:i + span], i + span) >= 0 for i in range(0, len(text) - 2 * span + 1, 3))
+
+
 def allowed_languages(cfg):
     """Languages detection may choose from. Empty list = any language.
 
@@ -87,6 +129,8 @@ class Transcriber:
         self.model = None
         self.on_cpu = False
         self.retryable = False  # the last failure was a download problem worth trying again
+        self.gpu_failed = False  # the graphics card was asked for and could not be used
+        self.redone = 0  # sentences decoded a second time because the first try repeated itself
         self._key = None
         self._translator = None
         self._opencc = {}
@@ -95,8 +139,10 @@ class Transcriber:
         cfg = self.cfg
         key = (cfg["model"], cfg["device"], cfg["cpu_threads"])
         if self.model is not None and self._key == key:
+            self._set_window()
             return True
         self.model = None
+        self.gpu_failed = False
         from faster_whisper import WhisperModel
 
         attempts = []
@@ -122,6 +168,7 @@ class Transcriber:
                 list(model.transcribe(np.zeros(SAMPLE_RATE, dtype=np.float32), language="en")[0])
                 self.model, self._key = model, key
                 self.on_cpu = device == "cpu"
+                self._set_window()
                 # On CPU, run below normal priority so the game always gets the cores first.
                 winsys.set_own_priority(below_normal=self.on_cpu)
                 self.on_status(tr("Speech model ready on CPU (slower)") if self.on_cpu
@@ -131,8 +178,17 @@ class Transcriber:
                 error = e
         # No internet or a full disk can be put right by the user: the engine keeps retrying those.
         self.retryable = bool(downloads.kind_of(error))
+        # The card itself (driver, memory) said no: the main window offers the processor instead.
+        self.gpu_failed = not self.retryable and bool(attempts) and attempts[-1][0] == "cuda"
         self.on_status(tr("Could not load the speech model: {}").format(downloads.explain(error)), "error")
         return False
+
+    def _set_window(self):
+        """On the processor the model is handed a window fitted to the sentence: a third of the work
+        for the same text. On a graphics card the work is small either way and the full 30 seconds
+        were slightly more accurate, so it keeps them (tests/results, the "window" runs)."""
+        cfg = self.cfg
+        fit_window(cfg["window_s"] if (self.on_cpu or cfg["window_on_gpu"]) else 0, cfg["window_pad_s"])
 
     # ---- language ----------------------------------------------------------
     @staticmethod
@@ -236,6 +292,19 @@ class Transcriber:
             return text
 
     def _decode(self, audio, lang, task, final):
+        text, info = self._decode_once(audio, lang, task, final)
+        if final and _window["min_frames"] and says_it_twice(text):
+            # Rarely, a fitted window makes the model repeat itself. Its own 30 seconds settle it.
+            fitted = _window["min_frames"]
+            _window["min_frames"] = 0
+            try:
+                text, info = self._decode_once(audio, lang, task, final)
+            finally:
+                _window["min_frames"] = fitted
+            self.redone += 1
+        return text, info
+
+    def _decode_once(self, audio, lang, task, final):
         # Hints are English vocabulary; they only help when the output is English.
         hints = self.cfg["hints"].strip() if (task == "translate" or lang == "en") else ""
         segments, info = self.model.transcribe(

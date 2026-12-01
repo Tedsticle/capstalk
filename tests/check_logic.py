@@ -206,5 +206,73 @@ check("the Hunt list is recognised", vocab.preset_of(vocab.PRESETS["Hunt: Showdo
 check("own words are custom", vocab.preset_of("Tarkov, Scav") == "custom")
 check("new installs start with no vocabulary", DEFAULTS["hints"] == "")
 
+# ---- graphics card detector -------------------------------------------------------
+from dtx import hardware, tiers  # noqa: E402
+
+
+def card(name, maker, gb):
+    return {"name": name, "maker": maker, "memory_mb": int(gb * 1024)}
+
+
+def on_processor(mode):
+    return tiers.TIERS[mode]["device"] == "cpu"
+
+
+real = hardware.cards()
+check("this PC's graphics cards can be read", isinstance(real, list) and all(c["maker"] for c in real))
+check("pretend cards from screen-sharing tools are left out",
+      not any("virtual" in c["name"].lower() or "spacedesk" in c["name"].lower() for c in real))
+found = hardware.detect()
+check("the detector agrees with the speech engine about NVIDIA", found["cuda"] == tiers.has_nvidia_gpu())
+big = hardware.detect([card("Intel UHD", "intel", 0.5), card("NVIDIA RTX 4080", "nvidia", 16)], cuda=True)
+check("a strong NVIDIA card gets Quality", big["maker"] == "nvidia" and hardware.recommend(big, 8) == "quality")
+mid = hardware.detect([card("NVIDIA RTX 3060 Ti", "nvidia", 8)], cuda=True)
+check("a mid NVIDIA card gets Balanced", hardware.recommend(mid, 8) == "balanced")
+six = hardware.detect([card("NVIDIA GTX 1660", "nvidia", 5.86)], cuda=True)
+check("a card sold as 6 GB still gets Balanced", hardware.recommend(six, 8) == "balanced")
+small = hardware.detect([card("NVIDIA GTX 1650", "nvidia", 4)], cuda=True)
+check("a small NVIDIA card is left to the game",
+      on_processor(hardware.recommend(small, 8)) and "memory" in hardware.why(small, hardware.recommend(small, 8)))
+broken = hardware.detect([card("NVIDIA RTX 3060", "nvidia", 12)], cuda=False)
+check("an NVIDIA card with a broken driver falls back to the processor",
+      on_processor(hardware.recommend(broken, 8)) and "driver" in hardware.why(broken, "light"))
+amd = hardware.detect([card("AMD Radeon(TM) Graphics", "amd", 0.5), card("AMD Radeon RX 7800 XT", "amd", 16)],
+                      cuda=False)
+check("the stronger of two AMD cards is the one named", amd["name"] == "AMD Radeon RX 7800 XT")
+check("an AMD card uses the processor and says why",
+      on_processor(hardware.recommend(amd, 8)) and "NVIDIA" in hardware.why(amd, "light") and "16 GB" in hardware.why(amd, "light"))
+nothing = hardware.detect([], cuda=False)
+check("no card at all still gets a mode", on_processor(hardware.recommend(nothing, 4)))
+unknown = hardware.detect([], cuda=True)
+check("an NVIDIA card Windows says nothing about still works",
+      unknown["maker"] == "nvidia" and hardware.recommend(unknown, 8) in ("balanced", "quality"))
+check("every mode the detector can pick exists",
+      all(tiers.processor_tier(n) in tiers.TIERS for n in (1, 2, 4, 8, 16, 32)))
+check("every mode has a name", set(tiers.TIERS) == set(tiers.TIER_LABELS))
+
+# ---- listening window fitted to the sentence ---------------------------------------
+import numpy as np  # noqa: E402
+
+from dtx import engine  # noqa: E402
+
+check("the speech library accepts a fitted listening window", engine.fit_window(10) is True)
+import faster_whisper.transcribe as fwt  # noqa: E402
+
+
+def window(frames):
+    return fwt.pad_or_trim(np.zeros((80, frames), dtype=np.float32)).shape[-1]
+
+
+check("a short sentence gets the minimum window", window(420) == 1000)
+check("a longer sentence gets its own length plus three seconds of silence", window(1234) == 1600)
+check("nothing is ever cut off or made longer than 30 s", window(2950) == 3000 and window(3600) == 3000)
+engine.fit_window(0)
+check("the window can be switched back to the full 30 s", window(420) == 3000)
+check("a sentence said twice by the model is noticed",
+      engine.says_it_twice("It celebrates the birth of Jesus. It celebrates the birth of Jesus."))
+check("a person repeating a few words is left alone", not engine.says_it_twice("On me, on me, on me! He is at the tower."))
+check("a strong processor gets the more accurate processor mode", tiers.processor_tier(16) == "processor")
+check("a small processor gets the lightest mode", tiers.processor_tier(8) == "light")
+
 print("\n" + (f"{len(failures)} FAILED: {failures}" if failures else "all checks passed"))
 sys.exit(1 if failures else 0)

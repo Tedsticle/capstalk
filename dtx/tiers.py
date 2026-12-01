@@ -12,7 +12,12 @@ TIERS = {
     "balanced": {"model": "large-v3-turbo", "device": "cuda",
                  "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cuda",
                  "live_preview": False, "pause_ms": 600, "max_segment_s": 14},
-    # No NVIDIA card: small model on a few low-priority CPU threads.
+    # No usable NVIDIA card, a processor with cores to spare: about as accurate as Balanced,
+    # a second or two later on screen. Low-priority threads, so the game gets the cores first.
+    "processor": {"model": "medium", "device": "cpu", "cpu_threads": 4,
+                  "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cpu",
+                  "live_preview": False, "pause_ms": 800, "max_segment_s": 20},
+    # Any PC: small model, about 40% of the processor work of the mode above, least accurate.
     "light": {"model": "small", "device": "cpu", "cpu_threads": 4,
               "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cpu",
               "live_preview": False, "pause_ms": 800, "max_segment_s": 20},
@@ -21,8 +26,18 @@ TIERS = {
 TIER_LABELS = {
     "quality": "Quality",
     "balanced": "Balanced",
+    "processor": "Processor (no GPU)",
     "light": "Light (no GPU)",
 }
+
+# What each mode is, in one line; shown wherever a mode is chosen.
+TIER_NOTE = ("Quality: most accurate, for strong NVIDIA cards. Balanced: about a third of the GPU work, "
+             "slightly less accurate. Processor: needs no graphics card, about as accurate as Balanced, "
+             "subtitles appear a little later. Light: the least work for the processor, least accurate.")
+
+# Logical processors a PC needs before the heavier processor mode is suggested (6 cores with
+# two threads each). Chosen by judgement from one very fast processor; not measured on slow ones.
+PROCESSOR_THREADS = 12
 
 
 def has_nvidia_gpu():
@@ -50,10 +65,11 @@ def gpu_memory_mb():
         return 0
 
 
-def recommended_tier():
-    if not has_nvidia_gpu():
-        return "light"
-    return "quality" if gpu_memory_mb() >= 10000 else "balanced"
+def processor_tier(threads=None):
+    """The mode for a PC whose graphics card cannot be used."""
+    import os
+    threads = (os.cpu_count() or 4) if threads is None else threads
+    return "processor" if threads >= PROCESSOR_THREADS else "light"
 
 
 def current_tier(cfg):

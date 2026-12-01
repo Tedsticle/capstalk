@@ -221,6 +221,7 @@ def main():
         "worst_s_per_sentence": round(worst, 2),
         "cpu_s_per_audio_min": round(60 * cpu_used / audio_s, 1),
         "vram_mb": (vram_after - vram_before) if vram_before is not None and not tr.on_cpu else 0,
+        "redone": tr.redone,
     }
     print(json.dumps(summary))
     os.makedirs(RESULTS, exist_ok=True)
