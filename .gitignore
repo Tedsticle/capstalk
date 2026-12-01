@@ -10,3 +10,4 @@ dist/
 *.spec
 app.log*
 tests/samples/
+models/

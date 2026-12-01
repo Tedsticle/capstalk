@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDoubleSpinBo
                                QWidget)
 
 from .i18n import tr
-from .languages import LANGUAGES, label as lang_label
+from .languages import LANGUAGES, label as lang_label, name_for
 from .tiers import TIER_LABELS, TIERS
 
 
@@ -119,6 +119,25 @@ class SettingsWindow(QWidget):
         w.clicked.connect(pick)
         return w
 
+    def _languages_button(self):
+        from .home_window import LanguagePicker, heard_codes
+        w = QPushButton()
+
+        def paint(_value=None):
+            names = [name_for(c, self.cfg["my_language"]) for c in heard_codes(self.cfg)]
+            w.setText(", ".join(names) if names else tr("Any language (click to choose)"))
+
+        def pick():
+            dialog = LanguagePicker(self.cfg, self)
+            if dialog.exec():
+                self._set("languages", dialog.selected())
+                paint()
+
+        paint()
+        w.clicked.connect(pick)
+        self._register("languages", w, paint)
+        return w
+
     def _hotkey(self, key):
         w = QKeySequenceEdit(QKeySequence(self.cfg[key]))
         w.setMaximumSequenceLength(1)
@@ -191,10 +210,9 @@ class SettingsWindow(QWidget):
             "my_language", [(lang_label(code), code) for code in LANGUAGES], translate=False))
         self._add(form, "", self._note("Everything else is translated into this language. The app's "
                                        "menus switch to it after a restart, where a translation exists."))
-        self._add(form, "Other languages I hear", self._line("languages"))
-        self._add(form, "", self._note("Optional. Comma-separated codes, e.g. “zh, fr” (zh = Mandarin, "
-                                       "ja, ko, es…). Listing them stops short phrases being mistaken "
-                                       "for another language. Leave empty to allow any language."))
+        self._add(form, "Other languages I hear", self._languages_button())
+        self._add(form, "", self._note("Optional. Ticking them stops short phrases being mistaken for "
+                                       "another language."))
         self._add(form, "", self._check("translate", "Translate other languages into my language"))
         presets = QHBoxLayout()
         for name, values in TIERS.items():
@@ -249,6 +267,10 @@ class SettingsWindow(QWidget):
         return page
 
     # ---- updates from the app -------------------------------------------
+    def refresh_all(self):
+        for refresh in self._refreshers:
+            refresh()
+
     def refresh_geometry(self):
         for key, spin in self._geo.items():
             spin.blockSignals(True)

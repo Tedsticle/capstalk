@@ -15,6 +15,7 @@ import numpy as np
 import psutil
 from PySide6.QtCore import QObject, Signal
 
+from . import downloads
 from .audio_capture import SAMPLE_RATE, AudioCapture
 from .i18n import tr
 from .languages import base
@@ -23,6 +24,11 @@ FRAME = 512  # 32 ms, the frame size the voice detector expects
 FRAME_S = FRAME / SAMPLE_RATE
 PREROLL_FRAMES = 10
 MIN_VOICED_S = 0.25
+
+WHISPER_REPOS = {"small": "Systran/faster-whisper-small", "medium": "Systran/faster-whisper-medium",
+                 "large-v3": "Systran/faster-whisper-large-v3",
+                 "large-v3-turbo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo"}
+WHISPER_FILES = ["config.json", "preprocessor_config.json", "model.bin", "tokenizer.json", "vocabulary.*"]
 
 # Things Whisper likes to invent when handed noise or near-silence.
 JUNK = ("thanks for watching", "thank you for watching", "subtitles by", "amara.org",
@@ -51,9 +57,10 @@ def allowed_languages(cfg):
 class Transcriber:
     """Whisper model plus the transcribe/translate decision. No Qt, no threads."""
 
-    def __init__(self, cfg, on_status=lambda text: None):
+    def __init__(self, cfg, on_status=lambda text, kind=None: None, on_progress=None):
         self.cfg = cfg
         self.on_status = on_status
+        self.on_progress = on_progress
         self.model = None
         self.on_cpu = False
         self._key = None
@@ -75,15 +82,18 @@ class Transcriber:
             attempts.append(("cuda", "int8_float16"))
         if cfg["device"] in ("auto", "cpu"):
             attempts.append(("cpu", "int8"))
-        self.on_status(tr("Loading speech model “{}”… (the first run downloads it)").format(cfg["model"]))
+        self.on_status(tr("Loading speech model “{}”… (the first run downloads it)").format(cfg["model"]),
+                       "loading")
         error = None
         for device, compute in attempts:
             try:
                 if device == "cuda":
                     from . import gpu_runtime
-                    if not gpu_runtime.ensure(self.on_status):
+                    if not gpu_runtime.ensure(self.on_status, self.on_progress):
                         raise RuntimeError("GPU libraries are not available")
-                model = WhisperModel(cfg["model"], device=device, compute_type=compute,
+                path = downloads.model_dir(WHISPER_REPOS.get(cfg["model"], cfg["model"]), WHISPER_FILES,
+                                           ["model.bin"], tr("speech model"), self.on_progress)
+                model = WhisperModel(path, device=device, compute_type=compute,
                                      cpu_threads=int(cfg["cpu_threads"]))
                 # Warm up; this is also where missing GPU libraries would surface.
                 list(model.transcribe(np.zeros(SAMPLE_RATE, dtype=np.float32), language="en")[0])
@@ -97,7 +107,7 @@ class Transcriber:
                 return True
             except Exception as e:  # noqa: BLE001
                 error = e
-        self.on_status(tr("Could not load the speech model: {}").format(error))
+        self.on_status(tr("Could not load the speech model: {}").format(error), "error")
         return False
 
     # ---- language ----------------------------------------------------------
@@ -111,7 +121,7 @@ class Transcriber:
     def _text_translator(self):
         if self._translator is None:
             from .translate import TextTranslator
-            self._translator = TextTranslator(self.cfg, self.on_status)
+            self._translator = TextTranslator(self.cfg, self.on_status, self.on_progress)
         return self._translator
 
     def needs_text_translation(self):
@@ -348,12 +358,15 @@ class Engine(QObject):
     final = Signal(int, dict)         # id, {text, original, lang, translated, tag}
     dropped = Signal(int)             # a previewed utterance turned out to be nothing
     level = Signal(float)             # input level in dBFS, for the settings meter
+    progress = Signal(str, int, int)  # download label, MB done, MB total (0 total = finished)
+    heard = Signal()                  # speech was detected (even if nothing was shown)
+    state = Signal(str, str)          # loading / listening / waiting / error, with its message
 
     def __init__(self, cfg):
         super().__init__()
         self.cfg = cfg
         self.paused = False
-        self.transcriber = Transcriber(cfg, self.status.emit)
+        self.transcriber = Transcriber(cfg, self._status, self._on_progress)
         self.speakers = None
         self._stop = threading.Event()
         self._thread = None
@@ -374,6 +387,14 @@ class Engine(QObject):
             self._thread.join(timeout=20)
             self._thread = None
 
+    def _status(self, text, kind=None):
+        self.status.emit(text)
+        if kind:
+            self.state.emit(kind, text)
+
+    def _on_progress(self, label, done, total):
+        self.progress.emit(label, done >> 20, (total + (1 << 20) - 1) >> 20)
+
     def reset_speakers(self):
         if self.speakers:
             self.speakers.reset()
@@ -384,7 +405,7 @@ class Engine(QObject):
         try:
             if self.speakers is None:
                 from .speakers import SpeakerTracker
-                self.speakers = SpeakerTracker()
+                self.speakers = SpeakerTracker(on_progress=self._on_progress)
             return self.speakers.identify(audio)
         except Exception as e:  # noqa: BLE001
             self.status.emit(tr("Transcription error: {}").format(e))
@@ -399,7 +420,7 @@ class Engine(QObject):
             return
         self.transcriber.preload()
         cfg = self.cfg
-        self._capture = AudioCapture(q.put, self.status.emit,
+        self._capture = AudioCapture(q.put, self._status,
                                      exe_name=cfg["source_exe"], capture_all=cfg["capture_all"])
         self._capture.start()
         seg = Segmenter(cfg)
@@ -429,6 +450,7 @@ class Engine(QObject):
                 previewed.discard(seg_id)
             if seg.active and not was_active:
                 preview_at = 0
+                self.heard.emit()
             now = time.monotonic()
             if now - last_level > 0.1:
                 last_level = now

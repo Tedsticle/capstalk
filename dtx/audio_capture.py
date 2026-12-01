@@ -196,7 +196,7 @@ class AudioCapture:
                     pid, exclude, label = find_root_pid(self.exe_name), False, self.exe_name
                 if pid is None:
                     if not waiting_reported:
-                        self.on_status(tr("Waiting for {} to start…").format(self.exe_name))
+                        self.on_status(tr("Waiting for {} to start…").format(self.exe_name), "waiting")
                         waiting_reported = True
                     self._stop.wait(2)
                     continue
@@ -204,7 +204,7 @@ class AudioCapture:
                 try:
                     self._capture(pid, exclude, label)
                 except Exception as e:  # noqa: BLE001 - report and retry
-                    self.on_status(tr("Audio capture error: {}").format(e))
+                    self.on_status(tr("Audio capture error: {}").format(e), "error")
                     self._stop.wait(3)
         finally:
             comtypes.CoUninitialize()
@@ -234,7 +234,7 @@ class AudioCapture:
             cap = POINTER(IAudioCaptureClient)()
             client.GetService(byref(IAudioCaptureClient._iid_), byref(cap))
             client.Start()
-            self.on_status(tr("Listening to {}").format(label))
+            self.on_status(tr("Listening to {}").format(label), "listening")
             rate, channels = fmt.nSamplesPerSec, fmt.nChannels
             last_alive_check = time.monotonic()
             while not self._stop.is_set():
@@ -247,7 +247,7 @@ class AudioCapture:
                 if not exclude and now - last_alive_check > 3:
                     last_alive_check = now
                     if not psutil.pid_exists(pid):
-                        self.on_status(tr("{} closed").format(label))
+                        self.on_status(tr("{} closed").format(label), "waiting")
                         return
             client.Stop()
         finally:

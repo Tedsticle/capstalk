@@ -160,7 +160,7 @@ def main():
 
     statuses = []
     vram_before = vram_used()
-    tr = Transcriber(cfg, statuses.append)
+    tr = Transcriber(cfg, lambda text, kind=None: statuses.append(text))
     if not tr.load():
         print("model failed to load:", statuses[-1])
         return 1

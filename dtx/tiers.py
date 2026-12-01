@@ -51,3 +51,11 @@ def recommended_tier():
     if not has_nvidia_gpu():
         return "light"
     return "quality" if gpu_memory_mb() >= 10000 else "balanced"
+
+
+def current_tier(cfg):
+    """Name of the tier the current settings match, or 'custom'."""
+    for name, values in TIERS.items():
+        if all(cfg[k] == values[k] for k in ("model", "device")):
+            return name
+    return "custom"

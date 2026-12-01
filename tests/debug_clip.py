@@ -14,7 +14,7 @@ from run_eval import SAMPLES, load_wav  # noqa: E402
 lang = sys.argv[1]
 cfg = dict(DEFAULTS)
 cfg.update({"hints": "", "languages": sys.argv[2] if len(sys.argv) > 2 else ""})
-tr = Transcriber(cfg, print)
+tr = Transcriber(cfg, lambda text, kind=None: print(text))
 tr.load()
 manifest = json.load(open(os.path.join(SAMPLES, "manifest.json"), encoding="utf-8"))
 for m in [m for m in manifest if m["lang"] == lang][:int(sys.argv[3]) if len(sys.argv) > 3 else 12]:

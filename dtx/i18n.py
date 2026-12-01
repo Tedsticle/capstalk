@@ -100,6 +100,37 @@ ZH = {
     "The first start downloads the speech models (1–4 GB). This happens once.":
         "首次启动会下载语音模型（1–4 GB），只需下载一次。",
     "recommended": "推荐",
+    # main window
+    "Sound from Discord": "Discord 的声音",
+    "No speech heard yet. Join a voice channel and it will show up here.":
+        "还没有听到语音。加入语音频道后会显示在这里。",
+    "Show a test subtitle": "显示测试字幕", "Move / resize subtitles": "移动 / 调整字幕", "Pause": "暂停",
+    "Lock subtitles in place": "锁定字幕位置",
+    "Drag the dashed box to where you want subtitles, drag its edges to resize it, then click the button "
+    "again to lock it in place.": "把虚线框拖到你想显示字幕的位置，拖动边缘可调整大小，然后再点一次按钮锁定位置。",
+    "Subtitles stay for": "字幕停留时间", "Text size": "文字大小",
+    "Also show speech that is already in my language": "也显示本来就是我的语言的语音",
+    "Mark who is speaking with a coloured letter": "用彩色字母标出说话的人",
+    "Advanced settings…": "高级设置…", "Custom (set in Advanced)": "自定义（在高级设置中）",
+    "Any language (click to choose)": "任何语言（点击选择）",
+    "Good to know": "使用提示",
+    "• Set your game to Borderless or Windowed mode, or the subtitles stay hidden behind it.":
+        "• 请把游戏设为无边框或窗口模式，否则字幕会被游戏挡住。",
+    "• {} moves the subtitles, {} hides them, {} clears them, {} pauses.":
+        "• {} 移动字幕，{} 隐藏字幕，{} 清除字幕，{} 暂停。",
+    "• Closing this window keeps the app running. Find it again by the icon next to the clock.":
+        "• 关闭这个窗口后程序仍在运行，可以通过时钟旁边的图标重新打开。",
+    "Downloading {}: {} / {} MB": "正在下载{}：{} / {} MB",
+    "Speech heard at {}": "在 {} 听到语音", "Last subtitle ({}): {}": "最新字幕（{}）：{}",
+    "Tick the languages other people speak. Leave everything unticked to allow any language (slightly less "
+    "reliable on short phrases).": "勾选其他人说的语言。全部不勾选表示允许任何语言（短句的识别会略差一些）。",
+    "Open Discord Translator": "打开 Discord 翻译器",
+    "Still running. Click this icon to open it again, or right-click it to quit.":
+        "程序仍在运行。点击这个图标可以重新打开，右键点击可以退出。",
+    "This is a test subtitle. Real ones appear here when someone speaks.": "这是一条测试字幕。有人说话时，字幕会显示在这里。",
+    "speech model": "语音模型", "translation model": "翻译模型", "GPU libraries": "显卡运行库",
+    "Optional. Ticking them stops short phrases being mistaken for another language.":
+        "可选。勾选后可以避免短句被误判为别的语言。",
 }
 
 STRINGS = {"zh": ZH}

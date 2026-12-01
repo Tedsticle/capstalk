@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QGridLayout, QLabe
 
 from . import i18n
 from .i18n import tr
-from .languages import LANGUAGES, base, label as lang_label, system_language
+from .languages import LANGUAGES, base, label as lang_label, name_for, system_language
 from .tiers import TIER_LABELS, TIERS, gpu_memory_mb, has_nvidia_gpu, recommended_tier
 
 COMMON = ["en", "zh", "es", "fr", "de", "pt", "ru", "ja", "ko", "it", "tr", "pl", "ar", "hi", "vi", "th"]
@@ -68,7 +68,8 @@ class SetupDialog(QDialog):
         mine = base(self._language)
         shown = [c for c in COMMON if c != mine]
         for i, code in enumerate(shown):
-            cb = QCheckBox(LANGUAGES[code][1])
+            cb = QCheckBox(name_for(code, self._language))
+            cb.setToolTip(LANGUAGES[code][1])
             cb.setChecked(code in self._heard)
             cb.toggled.connect(lambda on, c=code: self._heard.add(c) if on else self._heard.discard(c))
             grid.addWidget(cb, i // 4, i % 4)

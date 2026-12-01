@@ -31,9 +31,10 @@ NLLB_CODES = {"en": "eng_Latn", "zh": "zho_Hans", "fr": "fra_Latn", "es": "spa_L
 
 
 class TextTranslator:
-    def __init__(self, cfg, on_status=lambda text: None):
+    def __init__(self, cfg, on_status=lambda text, kind=None: None, on_progress=None):
         self.cfg = cfg
         self.on_status = on_status
+        self.on_progress = on_progress
         self._translator = None
         self._sp = None
         self._key = None
@@ -46,10 +47,11 @@ class TextTranslator:
             return
         import ctranslate2
         import sentencepiece
-        from huggingface_hub import snapshot_download
+        from . import downloads
 
-        self.on_status(tr("Loading translation model… (the first run downloads it)"))
-        path = snapshot_download(cfg["mt_model"])
+        self.on_status(tr("Loading translation model… (the first run downloads it)"), "loading")
+        path = downloads.model_dir(cfg["mt_model"], ["*.bin", "*.json", "*.model", "*.txt"],
+                                   ["model.bin"], tr("translation model"), self.on_progress)
         device = cfg["mt_device"]
         if device == "cuda":
             from .engine import _add_cuda_dll_dirs

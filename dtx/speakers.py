@@ -50,7 +50,8 @@ class SpeakerTracker:
     # Measured on FLEURS (tests/eval_speakers.py): 4 s of speech matches its speaker 98% of the
     # time, 1.5 s only about 75%. So only longer sentences may found a new speaker; shorter
     # ones are matched to known voices or left unlabelled.
-    def __init__(self, threshold=0.40, max_speakers=12, min_seconds=2.5):
+    def __init__(self, threshold=0.40, max_speakers=12, min_seconds=2.5, on_progress=None):
+        self.on_progress = on_progress
         self.threshold = threshold
         self.max_speakers = max_speakers
         self.min_samples = int(min_seconds * SAMPLE_RATE)
@@ -64,8 +65,9 @@ class SpeakerTracker:
     def _load(self):
         if self._session is None:
             import onnxruntime
-            from huggingface_hub import hf_hub_download
-            path = hf_hub_download(MODEL_REPO, MODEL_FILE)
+            from . import downloads
+            path = os.path.join(downloads.model_dir(MODEL_REPO, [MODEL_FILE], [MODEL_FILE],
+                                                    "voice model", self.on_progress), MODEL_FILE)
             opts = onnxruntime.SessionOptions()
             opts.inter_op_num_threads = 1
             opts.intra_op_num_threads = 2

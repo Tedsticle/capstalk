@@ -6,20 +6,27 @@ Someone speaks Mandarin, French, Spanish, Japanese… and you read it in your la
 Pick any of 30+ languages as your own. Everything runs on your PC: no account, no subscription,
 nothing sent to a server.
 
-## Download and run (Windows 10/11)
+## Download and install (Windows 10/11)
 
-1. Download `DiscordTranslator.zip` from the [Releases](../../releases) page and unzip it anywhere.
-2. Run `DiscordTranslator.exe`.
-   Windows may show "Windows protected your PC" because the app is not code-signed:
-   click **More info → Run anyway**.
-3. Answer the three setup questions (your language, languages you hear, performance mode).
-4. Wait for the one-time downloads: the speech model (1–3 GB) and, with an NVIDIA card, the GPU
-   libraries (about 1.2 GB). The status line in the settings window shows progress.
-5. Join a Discord voice channel. Subtitles appear in the overlay.
+1. Download **`DiscordTranslatorSetup.exe`** from the [Releases](../../releases) page and run it.
+   Windows shows "Windows protected your PC" because the app is not code-signed:
+   click **More info**, then **Run anyway**.
+2. Click OK to install. It takes a few seconds, needs no administrator rights, and adds a Start menu
+   entry and a desktop shortcut.
+3. Answer the three setup questions: your language, the languages you hear, and a performance mode
+   (it recommends one for your hardware).
+4. Wait for the one-time downloads, shown with a progress bar: the speech model (1–3 GB) and, with
+   an NVIDIA card, the GPU libraries (about 1.2 GB).
+5. Drag the dashed box to where you want subtitles and click **Lock subtitles in place**.
+6. Join a Discord voice channel. The light in the main window turns green when it is listening.
 
 Put the game in **Borderless** or **Windowed** mode. Exclusive fullscreen hides every desktop
 window, including this one.
 
+Prefer not to install? `DiscordTranslator.zip` on the same page is a portable copy: unzip it
+completely first, then run `DiscordTranslator.exe` inside. To remove the installed version, use
+Windows Settings → Apps → Installed apps → Discord Translator → Uninstall (this also deletes the
+downloaded models).
 | Hotkey | Action |
 |---|---|
 | Ctrl+Alt+E | Move/resize the overlay (press again to lock) |
@@ -27,7 +34,8 @@ window, including this one.
 | Ctrl+Alt+C | Clear messages |
 | Ctrl+Alt+P | Pause/resume listening |
 
-The tray icon opens the settings: position, size, how long messages stay, fonts, colours, hotkeys.
+The main window has the everyday settings; **Advanced settings** has the rest (fonts, colours,
+hotkeys, model choice). Closing the window keeps the app running next to the clock.
 
 ## Performance modes
 
@@ -99,8 +107,7 @@ git clone https://github.com/Tedsticle/discord-translator.git
 ```
 
 Then double-click `setup.bat` (creates the environment, installs dependencies, adds a Start menu
-shortcut) and start it with `Start Translator.bat`. `build.bat` produces the downloadable app in
-`dist\DiscordTranslator`.
+shortcut) and start it with `Start Translator.bat`. `build.bat` produces the installer and the portable zip in `dist`.
 
 ### Code map
 
@@ -113,7 +120,10 @@ shortcut) and start it with `Start Translator.bat`. `build.bat` produces the dow
 | `dtx/gpu_runtime.py` | One-time download of the NVIDIA runtime libraries |
 | `dtx/speakers.py` | Groups sentences by voice (WeSpeaker ResNet34) |
 | `dtx/overlay.py` | Transparent click-through subtitle window |
-| `dtx/settings_window.py`, `dtx/setup_dialog.py` | Settings and first-run setup |
+| `dtx/home_window.py` | Main window: status, test button, everyday settings |
+| `dtx/settings_window.py`, `dtx/setup_dialog.py` | Advanced settings and first-run setup |
+| `dtx/downloads.py` | Model downloads with progress and resume |
+| `installer/setup_main.py` | The per-user installer |
 | `dtx/i18n.py`, `dtx/languages.py` | Interface translations and the language list |
 | `dtx/hotkeys.py`, `dtx/app.py` | Global hotkeys, tray icon, wiring |
 

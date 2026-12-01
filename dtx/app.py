@@ -14,7 +14,9 @@ from . import i18n
 from .config import DATA_DIR, LOG_DIR, Config
 from .i18n import tr
 from .engine import Engine
+from .home_window import HomeWindow
 from .hotkeys import Hotkeys
+from .languages import base
 from .overlay import OverlayWindow
 from .settings_window import SettingsWindow
 from .setup_dialog import SetupDialog
@@ -51,16 +53,19 @@ def _make_icon():
 
 
 class App:
-    def __init__(self, qt_app, cfg):
+    def __init__(self, qt_app, cfg, first_run=False):
         self.qt = qt_app
         self.cfg = cfg
         self.overlay = OverlayWindow(self.cfg)
+        self.home = HomeWindow(self.cfg)
         self.settings = SettingsWindow(self.cfg)
         self.engine = Engine(self.cfg)
         self.hotkeys = Hotkeys()
         qt_app.installNativeEventFilter(self.hotkeys)
         icon = _make_icon()
         qt_app.setWindowIcon(icon)
+        self._state = ("loading", tr("Starting…"))
+        self._tray_tip_shown = False
 
         # Saving is debounced so dragging a spin box doesn't hammer the disk.
         self._save_timer = QTimer()
@@ -70,20 +75,34 @@ class App:
         self._restart_timer.setSingleShot(True)
         self._restart_timer.timeout.connect(self.engine.restart)
 
-        e, o, s = self.engine, self.overlay, self.settings
+        e, o, s, h = self.engine, self.overlay, self.settings, self.home
         e.partial.connect(o.show_partial)
         e.final.connect(self._on_final)
         e.dropped.connect(o.drop)
         e.status.connect(self._on_status)
+        e.state.connect(self._on_state)
+        e.progress.connect(h.set_progress)
+        e.heard.connect(h.speech_heard)
         e.level.connect(s.set_level)
-        s.changed.connect(self._on_changed)
+        e.level.connect(h.set_level)
+        s.changed.connect(lambda key: (self._on_changed(key), h.refresh()))
         s.edit_toggled.connect(self.set_edit_mode)
         s.test_message.connect(self._test_message)
+        h.changed.connect(lambda key: (self._on_changed(key), s.refresh_all()))
+        h.preset_applied.connect(lambda: (self._on_changed("device"), s.refresh_all()))
+        h.edit_toggled.connect(self.set_edit_mode)
+        h.pause_toggled.connect(self.set_paused)
+        h.test_message.connect(self._test_message)
+        h.advanced_requested.connect(self.show_settings)
+        h.quit_requested.connect(self.quit)
+        h.hidden_to_tray.connect(self._on_hidden)
         o.geometry_edited.connect(self._on_geometry_edited)
 
         self.tray = QSystemTrayIcon(icon)
         self.tray.setToolTip("Discord Translator")
         menu = QMenu()
+        act_open = QAction(tr("Open Discord Translator"), menu)
+        act_open.triggered.connect(self.show_home)
         self.act_visible = QAction(tr("Show overlay"), checkable=True, checked=True)
         self.act_visible.toggled.connect(self.set_overlay_visible)
         self.act_edit = QAction(tr("Move / resize overlay"), checkable=True)
@@ -92,31 +111,39 @@ class App:
         self.act_pause.toggled.connect(self.set_paused)
         act_clear = QAction(tr("Clear messages"), menu)
         act_clear.triggered.connect(self.clear)
-        act_settings = QAction(tr("Settings…"), menu)
-        act_settings.triggered.connect(self.show_settings)
         act_logs = QAction(tr("Open transcripts folder"), menu)
         act_logs.triggered.connect(lambda: (os.makedirs(LOG_DIR, exist_ok=True), os.startfile(LOG_DIR)))
         act_quit = QAction(tr("Quit"), menu)
         act_quit.triggered.connect(self.quit)
+        menu.addAction(act_open)
+        menu.addSeparator()
         for a in (self.act_visible, self.act_edit, self.act_pause, act_clear):
             menu.addAction(a)
         menu.addSeparator()
-        menu.addAction(act_settings)
         menu.addAction(act_logs)
         menu.addSeparator()
         menu.addAction(act_quit)
         self.menu = menu
         self.tray.setContextMenu(menu)
         self.tray.activated.connect(
-            lambda reason: self.show_settings() if reason == QSystemTrayIcon.Trigger else None)
+            lambda reason: self.show_home() if reason in (QSystemTrayIcon.Trigger,
+                                                          QSystemTrayIcon.DoubleClick) else None)
         self.tray.show()
 
         self._register_hotkeys()
         o.show()
-        self.show_settings()
+        self.show_home()
+        if first_run:
+            # Let a new user see and place the subtitle box straight away.
+            self.set_edit_mode(True)
         e.start()
 
     # ---- actions ---------------------------------------------------------
+    def show_home(self):
+        self.home.show()
+        self.home.raise_()
+        self.home.activateWindow()
+
     def show_settings(self):
         self.settings.show()
         self.settings.raise_()
@@ -132,6 +159,7 @@ class App:
             self.set_overlay_visible(True)
         self.overlay.set_edit_mode(on)
         self.settings.set_edit_checked(on)
+        self.home.set_edit_checked(on)
         if self.act_edit.isChecked() != on:
             self.act_edit.setChecked(on)
 
@@ -139,7 +167,12 @@ class App:
         self.engine.paused = on
         if self.act_pause.isChecked() != on:
             self.act_pause.setChecked(on)
+        self.home.set_pause_checked(on)
         self._on_status(tr("Paused") if on else tr("Listening resumed"))
+        if on:
+            self.home.set_state("paused", tr("Paused"))
+        else:
+            self.home.set_state(*self._state)
 
     def clear(self):
         """Clear the overlay and forget the voices heard so far (speaker letters start again at A)."""
@@ -177,13 +210,28 @@ class App:
         self.settings.refresh_geometry()
         self._save_timer.start(400)
 
+    def _on_hidden(self):
+        if not self._tray_tip_shown:
+            self._tray_tip_shown = True
+            self.tray.showMessage(
+                "Discord Translator",
+                tr("Still running. Click this icon to open it again, or right-click it to quit."),
+                QSystemTrayIcon.Information, 6000)
+
     def _on_status(self, text):
         _log(text)
         self.settings.set_status(text)
+        self.home.set_detail(text)
         self.overlay.show_status(text)
+
+    def _on_state(self, kind, text):
+        self._state = (kind, text)
+        if not self.engine.paused:
+            self.home.set_state(kind, text)
 
     def _on_final(self, id_, payload):
         self.overlay.show_final(id_, payload)
+        self.home.show_last(payload["text"])
         if self.cfg["log_to_file"]:
             try:
                 os.makedirs(LOG_DIR, exist_ok=True)
@@ -197,10 +245,10 @@ class App:
                 pass
 
     def _test_message(self):
+        mine = base(self.cfg["my_language"]).upper()
         self.overlay.show_final(-int(time.time() * 1000) % 1_000_000 - 10, {
-            "text": "Test: two of them are pushing from the north, watch the window.",
-            "original": "测试：他们两个从北边压过来了，注意窗户。", "tag": "ZH→EN"})
-
+            "text": tr("This is a test subtitle. Real ones appear here when someone speaks."),
+            "original": "", "tag": mine, "speaker": 1})
 
 def main():
     # Only one copy at a time.
@@ -214,9 +262,9 @@ def main():
     qt_app.setQuitOnLastWindowClosed(False)
     qt_app.setWindowIcon(_make_icon())
     cfg = Config()
-    if not cfg["setup_done"]:
-        if not SetupDialog(cfg).exec():
-            return 0
+    first_run = not cfg["setup_done"]
+    if first_run and not SetupDialog(cfg).exec():
+        return 0
     i18n.set_language(cfg["my_language"])
-    app = App(qt_app, cfg)  # noqa: F841 - keep alive
+    app = App(qt_app, cfg, first_run)  # noqa: F841 - keep alive
     return qt_app.exec()

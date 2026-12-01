@@ -49,7 +49,7 @@ def add_dll_dirs():
     _added = True
 
 
-def ensure(on_status=lambda text: None):
+def ensure(on_status=lambda text, kind=None: None, on_progress=None):
     """Download the libraries if needed. Returns True when GPU libraries are available."""
     if libs_present():
         add_dll_dirs()
@@ -69,17 +69,20 @@ def ensure(on_status=lambda text: None):
                         break
                     out.write(block)
                     done += len(block)
-                    if done % (20 << 20) < (1 << 20):
-                        on_status(tr("Downloading GPU libraries (one time): {} / {} MB")
-                                  .format(done >> 20, total >> 20))
+                    if on_progress:
+                        on_progress(tr("GPU libraries"), done, total)
             with zipfile.ZipFile(tmp) as z:
                 for name in z.namelist():
                     if name.lower().endswith(".dll"):
                         with z.open(name) as src, open(os.path.join(GPU_DIR, os.path.basename(name)), "wb") as f:
                             shutil.copyfileobj(src, f)
             os.remove(tmp)
+            if on_progress:
+                on_progress("", 0, 0)
         add_dll_dirs()
         return libs_present()
     except Exception as e:  # noqa: BLE001
-        on_status(tr("Could not download GPU libraries: {}").format(e))
+        if on_progress:
+            on_progress("", 0, 0)
+        on_status(tr("Could not download GPU libraries: {}").format(e), "error")
         return False
