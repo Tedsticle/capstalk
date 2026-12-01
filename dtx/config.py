@@ -24,12 +24,14 @@ DEFAULTS = {
     "model": "large-v3", "device": "auto", "cpu_threads": 4,
     "my_language": "en", "languages": "zh", "translate": True, "live_preview": True,
     "preview_interval": 2.5,
+    "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cpu",
     "hints": "Hunt: Showdown, bounty, extraction, compound, boss lair, banish, clue, Butcher, Spider, Assassin, Scrapbeak, Rotjaw, Hellborn, Ursa Mortis, Meathead, Immolator, Hive, Armored, Grunt. Traits: Mithridatist, Whispersmith, Bulletgrubber, Packmule, Salveskin, Kiteskin, Hornskin, Blademancer, Beastface, Scopesmith, Necromancer, Quartermaster, Levering, Fanning, Bulwark, Greyhound, Lightfoot, Surefoot, Poltergeist, Magpie, Vulture, Serpent, Ghoul, Conduit, Catalyst, Physician, Dauntless, Martialist, Bloodless, Frontiersman, Gator Legs, Death Cheat, Corpse Seer, Blade Seer, Pitcher, Berserker, Assailant, Vigilant, Resilience, Relentless",
     # hotkeys
     "hotkey_toggle": "Ctrl+Alt+T", "hotkey_edit": "Ctrl+Alt+E",
     "hotkey_clear": "Ctrl+Alt+C", "hotkey_pause": "Ctrl+Alt+P",
     # misc
-    "log_to_file": True,
+    "log_to_file": False,
+    "config_version": 2, "setup_done": False, "ui_language": "en",
 }
 
 
@@ -41,8 +43,21 @@ class Config:
             with open(CONFIG_PATH, "r", encoding="utf-8") as f:
                 saved = json.load(f)
             self.data.update({k: v for k, v in saved.items() if k in DEFAULTS})
+            self._migrate(saved)
         except (OSError, ValueError):
             pass
+
+    def _migrate(self, saved):
+        """Bring settings saved by an older version up to date."""
+        if saved.get("config_version", 1) < 2:
+            # The loudness gate became a floor under a real voice detector.
+            self.data["gate_db"] = DEFAULTS["gate_db"]
+            # The user's own language is now a separate setting and always allowed.
+            listed = [s.strip() for s in str(saved.get("languages", "")).split(",") if s.strip()]
+            self.data["languages"] = ", ".join(code for code in listed if code != "en")
+            self.data["log_to_file"] = bool(saved.get("log_to_file", False))
+            self.data["setup_done"] = True  # existing users skip the first-run setup
+            self.data["config_version"] = 2
 
     def __getitem__(self, key):
         return self.data[key]

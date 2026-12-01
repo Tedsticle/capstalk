@@ -15,6 +15,8 @@ import numpy as np
 import psutil
 from comtypes import COMMETHOD, GUID, HRESULT, STDMETHOD, COMObject, IUnknown
 
+from .i18n import tr
+
 SAMPLE_RATE = 16000
 
 AUDCLNT_STREAMFLAGS_LOOPBACK = 0x00020000
@@ -189,12 +191,12 @@ class AudioCapture:
             waiting_reported = False
             while not self._stop.is_set():
                 if self.capture_all:
-                    pid, exclude, label = os.getpid(), True, "all system audio"
+                    pid, exclude, label = os.getpid(), True, tr("all system audio")
                 else:
                     pid, exclude, label = find_root_pid(self.exe_name), False, self.exe_name
                 if pid is None:
                     if not waiting_reported:
-                        self.on_status(f"Waiting for {self.exe_name} to start…")
+                        self.on_status(tr("Waiting for {} to start…").format(self.exe_name))
                         waiting_reported = True
                     self._stop.wait(2)
                     continue
@@ -202,7 +204,7 @@ class AudioCapture:
                 try:
                     self._capture(pid, exclude, label)
                 except Exception as e:  # noqa: BLE001 - report and retry
-                    self.on_status(f"Audio capture error: {e}")
+                    self.on_status(tr("Audio capture error: {}").format(e))
                     self._stop.wait(3)
         finally:
             comtypes.CoUninitialize()
@@ -232,7 +234,7 @@ class AudioCapture:
             cap = POINTER(IAudioCaptureClient)()
             client.GetService(byref(IAudioCaptureClient._iid_), byref(cap))
             client.Start()
-            self.on_status(f"Listening to {label}")
+            self.on_status(tr("Listening to {}").format(label))
             rate, channels = fmt.nSamplesPerSec, fmt.nChannels
             last_alive_check = time.monotonic()
             while not self._stop.is_set():
@@ -245,7 +247,7 @@ class AudioCapture:
                 if not exclude and now - last_alive_check > 3:
                     last_alive_check = now
                     if not psutil.pid_exists(pid):
-                        self.on_status(f"{label} closed")
+                        self.on_status(tr("{} closed").format(label))
                         return
             client.Stop()
         finally:

@@ -17,6 +17,8 @@ import psutil
 from PySide6.QtCore import QObject, Signal
 
 from .audio_capture import SAMPLE_RATE, AudioCapture
+from .i18n import tr
+from .languages import base
 
 FRAME = 512  # 32 ms, the frame size the voice detector expects
 FRAME_S = FRAME / SAMPLE_RATE
@@ -50,7 +52,7 @@ def allowed_languages(cfg):
     listed = [s.strip().lower() for s in str(cfg["languages"]).split(",") if s.strip()]
     if not listed:
         return []
-    mine = cfg["my_language"]
+    mine = base(cfg["my_language"])
     return [mine] + [code for code in listed if code != mine]
 
 
@@ -64,6 +66,7 @@ class Transcriber:
         self.on_cpu = False
         self._key = None
         self._translator = None
+        self._opencc = {}
 
     def load(self):
         cfg = self.cfg
@@ -80,7 +83,7 @@ class Transcriber:
             attempts.append(("cuda", "int8_float16"))
         if cfg["device"] in ("auto", "cpu"):
             attempts.append(("cpu", "int8"))
-        self.on_status(f"Loading speech model “{cfg['model']}”… (the first run downloads it)")
+        self.on_status(tr("Loading speech model “{}”… (the first run downloads it)").format(cfg["model"]))
         error = None
         for device, compute in attempts:
             try:
@@ -95,11 +98,12 @@ class Transcriber:
                 # On CPU, run below normal priority so the game always gets the cores first.
                 psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS if self.on_cpu
                                       else psutil.NORMAL_PRIORITY_CLASS)
-                self.on_status("Speech model ready on " + ("CPU (slower)" if self.on_cpu else "GPU"))
+                self.on_status(tr("Speech model ready on CPU (slower)") if self.on_cpu
+                               else tr("Speech model ready on GPU"))
                 return True
             except Exception as e:  # noqa: BLE001
                 error = e
-        self.on_status(f"Could not load the speech model: {error}")
+        self.on_status(tr("Could not load the speech model: {}").format(error))
         return False
 
     # ---- language ----------------------------------------------------------
@@ -120,13 +124,15 @@ class Transcriber:
     def process(self, audio, final=True):
         """Returns {text, original, lang, translated, tag} or None for nothing to show."""
         cfg = self.cfg
-        mine = cfg["my_language"]
+        mine = base(cfg["my_language"])
         try:
             allowed = allowed_languages(cfg)
             # CPU fast path: one pass instead of two. Asking Whisper to "translate"
             # English simply yields the English text, so no separate detection pass.
             # (When own-language speech is hidden we detect first, so it costs almost nothing.)
-            if (self.on_cpu and mine == "en" and cfg["translate"] and cfg["show_same_language"]
+            # The turbo model was never trained to translate, so it always takes the two-step path.
+            direct = mine == "en" and "turbo" not in cfg["model"]
+            if (self.on_cpu and direct and cfg["translate"] and cfg["show_same_language"]
                     and len(allowed) != 1):
                 text, info = self._decode(audio, None, "translate", final)
                 lang = self._pick(allowed, info.language, info.all_language_probs)
@@ -145,7 +151,7 @@ class Transcriber:
             if not foreign or not cfg["translate"]:
                 text, _ = self._decode(audio, lang, "transcribe", final)
                 return self._result(text, "", lang, False) if text else None
-            if mine == "en":
+            if direct:
                 text, _ = self._decode(audio, lang, "translate", final)
                 if not text:
                     return None
@@ -162,13 +168,27 @@ class Transcriber:
                 return self._result(original, "", lang, False)
             return self._result(text, original if cfg["show_original"] else "", lang, True)
         except Exception as e:  # noqa: BLE001
-            self.on_status(f"Transcription error: {e}")
+            self.on_status(tr("Transcription error: {}").format(e))
             return None
 
     def _result(self, text, original, lang, translated):
-        tag = lang.upper() + (f"→{self.cfg['my_language'].upper()}" if translated else "")
+        mine = self.cfg["my_language"]
+        if base(mine) == "zh" and (translated or lang == "zh"):
+            text = self._chinese_script(text, mine)
+        tag = lang.upper() + (f"→{base(mine).upper()}" if translated else "")
         return {"text": text, "original": original, "lang": lang,
                 "translated": translated, "tag": tag}
+
+    def _chinese_script(self, text, mine):
+        """Show Chinese in the script the user picked (Traditional for zh-TW)."""
+        try:
+            import opencc
+            kind = "s2twp" if mine == "zh-TW" else "t2s"
+            if kind not in self._opencc:
+                self._opencc[kind] = opencc.OpenCC(kind)
+            return self._opencc[kind].convert(text)
+        except Exception:  # noqa: BLE001
+            return text
 
     def _decode(self, audio, lang, task, final):
         # Hints are English vocabulary; they only help when the output is English.

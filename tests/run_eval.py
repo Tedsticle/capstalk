@@ -114,6 +114,7 @@ def main():
     ap.add_argument("--set", action="append", default=[], help="override any setting: key=value (JSON)")
     ap.add_argument("--name", default="", help="name for the results file")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--transcribe", action="store_true", help="no translation: score text in the spoken language")
     args = ap.parse_args()
 
     cfg = dict(DEFAULTS)
@@ -128,11 +129,13 @@ def main():
             continue
         if args.limit and per[m["lang"]] >= args.limit:
             continue
-        if m["id"] not in refs.get(args.my, {}):
+        if not args.transcribe and m["id"] not in refs.get(args.my, {}):
             continue
         per[m["lang"]] += 1
         clips.append(m)
     cfg["languages"] = ", ".join(sorted(per)) if args.langs is None else args.langs
+    if args.transcribe:
+        cfg["translate"] = False
     if args.model:
         cfg["model"] = args.model
     if args.device:
@@ -161,7 +164,7 @@ def main():
     if not tr.load():
         print("model failed to load:", statuses[-1])
         return 1
-    if args.my != "en":
+    if args.my != "en" and not args.transcribe:
         tr._text_translator().translate("hello", "en", args.my)  # load outside the timing
     vram_after = vram_used()
     seg = Segmenter(cfg)
@@ -190,7 +193,7 @@ def main():
         parts = outputs.get(idx, [])
         hyp = " ".join(r["text"] for _n, r in parts)
         detected = max(parts, key=lambda p: p[0])[1]["lang"] if parts else ""
-        ref = refs[args.my][c["id"]]
+        ref = c["text"] if args.transcribe else refs[args.my][c["id"]]
         row = {"lang": c["lang"], "id": c["id"], "detected": detected, "hyp": hyp, "ref": ref,
                "chrf": round(chrf(hyp, ref), 1), "segments": len(parts)}
         if c["lang"] == args.my and args.my not in ("zh", "ja", "ko", "th"):

@@ -8,13 +8,16 @@ from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtGui import QAction, QColor, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
+from . import i18n
 from .config import LOG_DIR, Config
+from .i18n import tr
 from .engine import Engine
 from .hotkeys import Hotkeys
 from .overlay import OverlayWindow
 from .settings_window import SettingsWindow
+from .setup_dialog import SetupDialog
 
-ENGINE_KEYS = {"model", "device", "cpu_threads","source_exe", "capture_all"}
+ENGINE_KEYS = {"model", "device", "cpu_threads", "mt_model", "mt_device", "source_exe", "capture_all"}
 
 
 def _make_icon():
@@ -34,9 +37,9 @@ def _make_icon():
 
 
 class App:
-    def __init__(self, qt_app):
+    def __init__(self, qt_app, cfg):
         self.qt = qt_app
-        self.cfg = Config()
+        self.cfg = cfg
         self.overlay = OverlayWindow(self.cfg)
         self.settings = SettingsWindow(self.cfg)
         self.engine = Engine(self.cfg)
@@ -67,19 +70,19 @@ class App:
         self.tray = QSystemTrayIcon(icon)
         self.tray.setToolTip("Discord Translator")
         menu = QMenu()
-        self.act_visible = QAction("Show overlay", checkable=True, checked=True)
+        self.act_visible = QAction(tr("Show overlay"), checkable=True, checked=True)
         self.act_visible.toggled.connect(self.set_overlay_visible)
-        self.act_edit = QAction("Move / resize overlay", checkable=True)
+        self.act_edit = QAction(tr("Move / resize overlay"), checkable=True)
         self.act_edit.toggled.connect(self.set_edit_mode)
-        self.act_pause = QAction("Pause listening", checkable=True)
+        self.act_pause = QAction(tr("Pause listening"), checkable=True)
         self.act_pause.toggled.connect(self.set_paused)
-        act_clear = QAction("Clear messages", menu)
+        act_clear = QAction(tr("Clear messages"), menu)
         act_clear.triggered.connect(o.clear)
-        act_settings = QAction("Settings…", menu)
+        act_settings = QAction(tr("Settings…"), menu)
         act_settings.triggered.connect(self.show_settings)
-        act_logs = QAction("Open transcripts folder", menu)
+        act_logs = QAction(tr("Open transcripts folder"), menu)
         act_logs.triggered.connect(lambda: (os.makedirs(LOG_DIR, exist_ok=True), os.startfile(LOG_DIR)))
-        act_quit = QAction("Quit", menu)
+        act_quit = QAction(tr("Quit"), menu)
         act_quit.triggered.connect(self.quit)
         for a in (self.act_visible, self.act_edit, self.act_pause, act_clear):
             menu.addAction(a)
@@ -122,7 +125,7 @@ class App:
         self.engine.paused = on
         if self.act_pause.isChecked() != on:
             self.act_pause.setChecked(on)
-        self._on_status("Paused" if on else "Listening resumed")
+        self._on_status(tr("Paused") if on else tr("Listening resumed"))
 
     def quit(self):
         self.hotkeys.unregister_all()
@@ -185,5 +188,11 @@ def main():
         return 0
     qt_app = QApplication(sys.argv)
     qt_app.setQuitOnLastWindowClosed(False)
-    app = App(qt_app)  # noqa: F841 - keep alive
+    qt_app.setWindowIcon(_make_icon())
+    cfg = Config()
+    if not cfg["setup_done"]:
+        if not SetupDialog(cfg).exec():
+            return 0
+    i18n.set_language(cfg["my_language"])
+    app = App(qt_app, cfg)  # noqa: F841 - keep alive
     return qt_app.exec()

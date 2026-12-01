@@ -13,6 +13,8 @@ from PySide6.QtGui import (QColor, QFont, QGuiApplication, QPainter, QPen, QText
                            QTextLayout, QTextOption)
 from PySide6.QtWidgets import QWidget
 
+from .i18n import tr
+
 GWL_EXSTYLE = -20
 WS_EX_TRANSPARENT = 0x20
 WS_EX_TOOLWINDOW = 0x80
@@ -107,7 +109,7 @@ class OverlayWindow(QWidget):
         self.setGeometry(QRect(int(c["x"]), int(c["y"]), int(c["w"]), int(c["h"])))
         self._font = QFont(c["font_family"], int(c["font_size"]))
         self._font.setBold(bool(c["bold"]))
-        for m in self.messages + SAMPLES:
+        for m in self.messages + self._samples():
             m.cache = None
         self.update()
 
@@ -190,6 +192,15 @@ class OverlayWindow(QWidget):
         elif any(o < 1 for o in ops):
             self.update()
 
+    def _samples(self):
+        if not getattr(self, "_sample_cache", None):
+            self._sample_cache = [
+                Message(-1, tr("This is where subtitles will appear."), "EN"),
+                SAMPLES[1],
+                Message(-3, tr("Drag to move, drag an edge to resize."), kind="status"),
+            ]
+        return self._sample_cache
+
     # ---- painting --------------------------------------------------------
     def _layout(self, m, width):
         if m.cache and m.cache[0] == width:
@@ -250,7 +261,7 @@ class OverlayWindow(QWidget):
             p.setPen(pen)
             p.drawRect(QRectF(1, 1, W - 2, H - 2))
 
-        msgs = SAMPLES if self.edit_mode else self.messages
+        msgs = self._samples() if self.edit_mode else self.messages
         if not msgs:
             return
         now = time.monotonic()
@@ -344,6 +355,6 @@ class OverlayWindow(QWidget):
             g = self.geometry()
             c = self.cfg
             c["x"], c["y"], c["w"], c["h"] = g.x(), g.y(), g.width(), g.height()
-            for m in self.messages + SAMPLES:
+            for m in self.messages + self._samples():
                 m.cache = None
             self.geometry_edited.emit()
