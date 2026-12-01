@@ -11,3 +11,4 @@ dist/
 app.log*
 tests/samples/
 models/
+proofreading/
