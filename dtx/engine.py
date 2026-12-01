@@ -7,7 +7,6 @@ otherwise by transcribing and then translating the text (see translate.py).
 import glob
 import os
 import queue
-import site
 import threading
 import time
 from collections import deque
@@ -32,15 +31,8 @@ JUNK = ("thanks for watching", "thank you for watching", "subtitles by", "amara.
 
 
 def _add_cuda_dll_dirs():
-    """Make the pip-installed NVIDIA runtime DLLs findable by CTranslate2."""
-    for root in site.getsitepackages():
-        for d in glob.glob(os.path.join(root, "nvidia", "*", "bin")):
-            try:
-                os.add_dll_directory(d)
-            except OSError:
-                pass
-            if d not in os.environ["PATH"]:
-                os.environ["PATH"] = d + os.pathsep + os.environ["PATH"]
+    from . import gpu_runtime
+    gpu_runtime.add_dll_dirs()
 
 
 def allowed_languages(cfg):
@@ -88,7 +80,9 @@ class Transcriber:
         for device, compute in attempts:
             try:
                 if device == "cuda":
-                    _add_cuda_dll_dirs()
+                    from . import gpu_runtime
+                    if not gpu_runtime.ensure(self.on_status):
+                        raise RuntimeError("GPU libraries are not available")
                 model = WhisperModel(cfg["model"], device=device, compute_type=compute,
                                      cpu_threads=int(cfg["cpu_threads"]))
                 # Warm up; this is also where missing GPU libraries would surface.

@@ -4,6 +4,8 @@ PySide6-Essentials==6.12.0
 comtypes==1.5.0
 psutil==7.2.2
 numpy
+sentencepiece==0.2.3
+opencc-python-reimplemented==0.1.7
 # NVIDIA runtime libraries for GPU mode (harmless on a PC without an NVIDIA card)
 nvidia-cublas-cu12==12.9.2.10
 nvidia-cudnn-cu12==9.28.1.4

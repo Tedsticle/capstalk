@@ -5,13 +5,16 @@ The numbers behind these choices come from tests/run_eval.py and tests/bench_mt.
 
 TIERS = {
     # Strong NVIDIA card: most accurate speech model.
-    "quality": {"model": "large-v3", "device": "cuda", "mt_device": "cpu",
+    "quality": {"model": "large-v3", "device": "cuda",
+                "mt_model": "jncraton/m2m100_1.2B-ct2-int8", "mt_device": "cuda",
                 "live_preview": False, "pause_ms": 600, "max_segment_s": 14},
     # Any NVIDIA card: about a third of the GPU work and 60% of the VRAM of Quality.
-    "balanced": {"model": "large-v3-turbo", "device": "cuda", "mt_device": "cpu",
+    "balanced": {"model": "large-v3-turbo", "device": "cuda",
+                 "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cuda",
                  "live_preview": False, "pause_ms": 600, "max_segment_s": 14},
     # No NVIDIA card: small model on a few low-priority CPU threads.
-    "light": {"model": "small", "device": "cpu", "mt_device": "cpu", "cpu_threads": 4,
+    "light": {"model": "small", "device": "cpu", "cpu_threads": 4,
+              "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cpu",
               "live_preview": False, "pause_ms": 800, "max_segment_s": 20},
 }
 

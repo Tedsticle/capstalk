@@ -1,11 +1,16 @@
 """Settings stored as JSON next to the app."""
 import json
 import os
+import sys
 import threading
 
 APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIG_PATH = os.path.join(APP_DIR, "config.json")
-LOG_DIR = os.path.join(APP_DIR, "transcripts")
+# Running from source keeps settings next to the code; the packaged app uses the user profile.
+DATA_DIR = (os.path.join(os.environ.get("APPDATA", APP_DIR), "DiscordTranslator")
+            if getattr(sys, "frozen", False) else APP_DIR)
+os.makedirs(DATA_DIR, exist_ok=True)
+CONFIG_PATH = os.path.join(DATA_DIR, "config.json")
+LOG_DIR = os.path.join(DATA_DIR, "transcripts")
 
 DEFAULTS = {
     # overlay window
@@ -58,6 +63,7 @@ class Config:
             self.data["log_to_file"] = bool(saved.get("log_to_file", False))
             self.data["setup_done"] = True  # existing users skip the first-run setup
             self.data["config_version"] = 2
+            self.save()
 
     def __getitem__(self, key):
         return self.data[key]

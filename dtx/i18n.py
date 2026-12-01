@@ -75,6 +75,8 @@ ZH = {
     "Could not load the speech model: {}": "无法加载语音模型：{}",
     "Loading translation model… (the first run downloads it)": "正在加载翻译模型…（首次运行需要下载）",
     "Translation model ready": "翻译模型已就绪",
+    "Downloading GPU libraries (one time): {} / {} MB": "正在下载显卡运行库（仅一次）：{} / {} MB",
+    "Could not download GPU libraries: {}": "无法下载显卡运行库：{}",
     "Waiting for {} to start…": "正在等待 {} 启动…", "Listening to {}": "正在监听 {}",
     "all system audio": "所有系统声音", "{} closed": "{} 已关闭",
     "Audio capture error: {}": "音频采集出错：{}", "Transcription error: {}": "转写出错：{}",

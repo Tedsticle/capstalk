@@ -2,14 +2,16 @@
 import ctypes
 import os
 import sys
+import threading
 import time
+import traceback
 
 from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtGui import QAction, QColor, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from . import i18n
-from .config import LOG_DIR, Config
+from .config import DATA_DIR, LOG_DIR, Config
 from .i18n import tr
 from .engine import Engine
 from .hotkeys import Hotkeys
@@ -18,6 +20,18 @@ from .settings_window import SettingsWindow
 from .setup_dialog import SetupDialog
 
 ENGINE_KEYS = {"model", "device", "cpu_threads", "mt_model", "mt_device", "source_exe", "capture_all"}
+
+
+def _log(text):
+    """Append a line to app.log in the data folder (kept small)."""
+    try:
+        path = os.path.join(DATA_DIR, "app.log")
+        if os.path.exists(path) and os.path.getsize(path) > 500_000:
+            os.replace(path, path + ".old")
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + str(text) + "\n")
+    except OSError:
+        pass
 
 
 def _make_icon():
@@ -159,6 +173,7 @@ class App:
         self._save_timer.start(400)
 
     def _on_status(self, text):
+        _log(text)
         self.settings.set_status(text)
         self.overlay.show_status(text)
 
@@ -186,6 +201,9 @@ def main():
     ctypes.windll.kernel32.CreateMutexW(None, False, "DiscordTranslatorOverlaySingleton")
     if ctypes.windll.kernel32.GetLastError() == 183:
         return 0
+    sys.excepthook = lambda kind, value, tb: _log("ERROR " + "".join(traceback.format_exception(kind, value, tb)))
+    threading.excepthook = lambda a: _log("ERROR " + "".join(traceback.format_exception(a.exc_type, a.exc_value, a.exc_traceback)))
+    _log("--- started")
     qt_app = QApplication(sys.argv)
     qt_app.setQuitOnLastWindowClosed(False)
     qt_app.setWindowIcon(_make_icon())
