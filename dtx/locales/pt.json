@@ -53,6 +53,8 @@
   "Good to know": "Bom saber",
   "Graphics card: {}": "Placa de vídeo: {}",
   "Hide this notice": "Ocultar este aviso",
+  "Hide unclear sounds": "Ocultar sons pouco claros",
+  "Hides a sound when the app cannot tell what language it is: mostly gunfire, music and mumbling, sometimes a very short remark.": "Oculta um som quando o aplicativo não consegue reconhecer o idioma: principalmente tiros, música e resmungos, às vezes uma fala muito curta.",
   "Hotkeys": "Atalhos",
   "Hotkeys work while the game is focused.": "Os atalhos funcionam mesmo com o jogo em primeiro plano.",
   "Ignore audio quieter than": "Ignorar áudio mais baixo que",

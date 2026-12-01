@@ -53,6 +53,8 @@
   "Good to know": "知っておきたいこと",
   "Graphics card: {}": "グラフィックボード：{}",
   "Hide this notice": "この通知を非表示にする",
+  "Hide unclear sounds": "不明瞭な音を表示しない",
+  "Hides a sound when the app cannot tell what language it is: mostly gunfire, music and mumbling, sometimes a very short remark.": "アプリが言語を判別できない音を表示しません。主に銃声、音楽、つぶやきですが、ごく短い発言が消えることもあります。",
   "Hotkeys": "ホットキー",
   "Hotkeys work while the game is focused.": "ホットキーはゲームの操作中でも使えます。",
   "Ignore audio quieter than": "この音量より小さい音を無視",

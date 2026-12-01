@@ -53,6 +53,8 @@
   "Good to know": "Полезно знать",
   "Graphics card: {}": "Видеокарта: {}",
   "Hide this notice": "Скрыть это уведомление",
+  "Hide unclear sounds": "Скрывать неразборчивые звуки",
+  "Hides a sound when the app cannot tell what language it is: mostly gunfire, music and mumbling, sometimes a very short remark.": "Скрывает звук, если приложение не может определить язык: в основном это выстрелы, музыка и бормотание, иногда очень короткая реплика.",
   "Hotkeys": "Горячие клавиши",
   "Hotkeys work while the game is focused.": "Горячие клавиши работают, когда активно окно игры.",
   "Ignore audio quieter than": "Игнорировать звук тише",

@@ -82,6 +82,7 @@ def compose(cfg, description, status=""):
         f"- Translating into {base(cfg['my_language'])}: {'on' if cfg['translate'] else 'off'}, "
         f"live preview: {'on' if cfg['live_preview'] else 'off'}, "
         f"speaker letters: {'on' if cfg['speaker_labels'] else 'off'}, "
+        f"hide unclear sounds: {'on' if cfg['hide_unclear'] else 'off'}, "
         f"game vocabulary: {'yes' if str(cfg['hints']).strip() else 'none'}",
         f"- Listening to: {source}",
         f"- Status when reported: {status or 'unknown'}",

@@ -53,6 +53,8 @@
   "Good to know": "Bilmende fayda var",
   "Graphics card: {}": "Ekran kartı: {}",
   "Hide this notice": "Bu bildirimi gizle",
+  "Hide unclear sounds": "Belirsiz sesleri gizle",
+  "Hides a sound when the app cannot tell what language it is: mostly gunfire, music and mumbling, sometimes a very short remark.": "Uygulama dilini anlayamadığında sesi gizler: çoğunlukla silah sesi, müzik ve mırıltı, bazen de çok kısa bir söz.",
   "Hotkeys": "Kısayol tuşları",
   "Hotkeys work while the game is focused.": "Kısayol tuşları oyun öndeyken de çalışır.",
   "Ignore audio quieter than": "Bu seviyenin altındaki sesleri yok say",

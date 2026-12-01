@@ -53,6 +53,8 @@
   "Good to know": "Bon à savoir",
   "Graphics card: {}": "Carte graphique : {}",
   "Hide this notice": "Masquer ce message",
+  "Hide unclear sounds": "Masquer les sons indistincts",
+  "Hides a sound when the app cannot tell what language it is: mostly gunfire, music and mumbling, sometimes a very short remark.": "Masque un son quand l’application n’arrive pas à reconnaître la langue : surtout des coups de feu, de la musique et des marmonnements, parfois une remarque très courte.",
   "Hotkeys": "Raccourcis",
   "Hotkeys work while the game is focused.": "Les raccourcis fonctionnent aussi quand le jeu est au premier plan.",
   "Ignore audio quieter than": "Ignorer les sons plus faibles que",

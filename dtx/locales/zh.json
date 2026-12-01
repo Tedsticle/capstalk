@@ -53,6 +53,8 @@
   "Good to know": "使用提示",
   "Graphics card: {}": "显卡：{}",
   "Hide this notice": "隐藏此提示",
+  "Hide unclear sounds": "隐藏听不清的声音",
+  "Hides a sound when the app cannot tell what language it is: mostly gunfire, music and mumbling, sometimes a very short remark.": "当程序无法判断是哪种语言时隐藏该声音：多为枪声、音乐和含糊的嘟囔，偶尔也会是很短的一句话。",
   "Hotkeys": "快捷键",
   "Hotkeys work while the game is focused.": "游戏在前台时快捷键也有效。",
   "Ignore audio quieter than": "忽略低于此音量的声音",

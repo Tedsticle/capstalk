@@ -271,6 +271,14 @@ check("the window can be switched back to the full 30 s", window(420) == 3000)
 check("a sentence said twice by the model is noticed",
       engine.says_it_twice("It celebrates the birth of Jesus. It celebrates the birth of Jesus."))
 check("a person repeating a few words is left alone", not engine.says_it_twice("On me, on me, on me! He is at the tower."))
+quiet = engine.Transcriber(dict(DEFAULTS))
+guess = [("de", 0.15), ("en", 0.22), ("sv", 0.28), ("pl", 0.1)]
+check("unclear sounds are shown unless the switch is on", not quiet._unsure(["en", "de"], guess))
+quiet.cfg["hide_unclear"] = True
+check("with the switch on, a sound of no clear language is hidden", quiet._unsure(["en", "de"], guess))
+check("with the switch on, clear speech is still shown", not quiet._unsure(["en", "de"], [("de", 0.92), ("en", 0.03)]))
+check("without expected languages the best guess decides",
+      quiet._unsure([], guess) and not quiet._unsure([], [("ko", 0.8), ("ja", 0.1)]))
 check("a stuck phrase is cut to three",
       engine.tidy_repeats("Behind us. I know, I know, I know, I know, I know, I know, I know.") == "Behind us. I know, I know, I know.")
 check("a whole sentence said twice is kept once",

@@ -249,7 +249,7 @@ class Transcriber:
         and whatever "translation" follows is made up. With expected languages set, their share of
         the guess is what counts; without, the single best guess.
         """
-        threshold = float(self.cfg["language_sure"])
+        threshold = float(self.cfg["language_sure"]) if self.cfg["hide_unclear"] else 0.0
         probs = dict(all_probs or [])
         if threshold <= 0 or not probs:
             return False

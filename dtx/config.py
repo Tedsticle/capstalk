@@ -54,9 +54,9 @@ DEFAULTS = {
     # twice. At 8 it stopped runaway repetition and recovered what was said after it, but it also
     # turned one real sentence of 1,500 into dots, for a reason not yet understood (see CLAUDE.md).
     "repeat_guard": 0,
-    # A sound is shown only if the model is at least this sure (0-1) that it is speech in a
-    # language the user expects. 0 = show everything.
-    "language_sure": 0.0,
+    # "Hide unclear sounds": when on, a sound is shown only if the model is at least
+    # language_sure (0-1) certain that it is speech in a language the user expects.
+    "hide_unclear": False, "language_sure": 0.5,
     "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cpu",
     # game vocabulary: empty unless the user picks a game (see vocab.py)
     "hints": "",

@@ -256,6 +256,11 @@ class HomeWindow(QWidget):
         self.speakers = QCheckBox(tr("Mark who is speaking with a coloured letter"))
         self.speakers.toggled.connect(lambda v: self._set("speaker_labels", v))
         form.addRow("", self.speakers)
+        self.unclear = QCheckBox(tr("Hide unclear sounds"))
+        self.unclear.setToolTip(tr("Hides a sound when the app cannot tell what language it is: mostly gunfire, "
+                                   "music and mumbling, sometimes a very short remark."))
+        self.unclear.toggled.connect(lambda v: self._set("hide_unclear", v))
+        form.addRow("", self.unclear)
         root.addLayout(form)
 
         root.addWidget(self._line())
@@ -303,7 +308,7 @@ class HomeWindow(QWidget):
     def refresh(self):
         """Show the current settings (they may have been changed in the advanced window)."""
         cfg = self.cfg
-        for w in (self.lang, self.tier, self.decay, self.size, self.same, self.speakers):
+        for w in (self.lang, self.tier, self.decay, self.size, self.same, self.speakers, self.unclear):
             w.blockSignals(True)
         self.lang.setCurrentIndex(max(0, self.lang.findData(cfg["my_language"])))
         self.tier.clear()
@@ -317,7 +322,8 @@ class HomeWindow(QWidget):
         self.size.setValue(int(cfg["font_size"]))
         self.same.setChecked(bool(cfg["show_same_language"]))
         self.speakers.setChecked(bool(cfg["speaker_labels"]))
-        for w in (self.lang, self.tier, self.decay, self.size, self.same, self.speakers):
+        self.unclear.setChecked(bool(cfg["hide_unclear"]))
+        for w in (self.lang, self.tier, self.decay, self.size, self.same, self.speakers, self.unclear):
             w.blockSignals(False)
         codes = [c for c in heard_codes(cfg) if c != base(cfg["my_language"])]
         names = [name_for(c, cfg["my_language"]) for c in codes]
