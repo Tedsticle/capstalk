@@ -88,8 +88,10 @@ class TextTranslator:
         else:
             tokens = [f"<2{target}>"] + pieces + ["</s>"]
         result = self._translator.translate_batch(
-            [tokens], target_prefix=prefix, beam_size=4, max_decoding_length=256,
-            repetition_penalty=1.1, no_repeat_ngram_size=4)
+            [tokens], target_prefix=prefix, max_decoding_length=256,
+            beam_size=int(os.environ.get("DTX_MT_BEAM", 4)),
+            repetition_penalty=float(os.environ.get("DTX_MT_REP", 1.1)),
+            no_repeat_ngram_size=int(os.environ.get("DTX_MT_NGRAM", 4)))
         out = result[0].hypotheses[0]
         if prefix:
             out = out[1:]
