@@ -114,6 +114,8 @@
   "Quit": "終了",
   "Report a glitch": "不具合を報告",
   "Report a glitch…": "不具合を報告…",
+  "Restart now": "今すぐ再起動",
+  "Restart {} to see the menus in this language.": "メニューをこの言語で表示するには、{} を再起動してください。",
   "Run on": "実行デバイス",
   "Save a transcript to the “transcripts” folder": "文字起こしを「transcripts」フォルダーに保存する",
   "Save transcripts of conversations to a file": "会話の文字起こしをファイルに保存する",

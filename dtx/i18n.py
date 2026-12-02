@@ -67,13 +67,28 @@ def set_language(code):
     _current = code or "en"
 
 
-def tr(text):
-    if _current == "en" or not text:
+def interface_for(code):
+    """The language the interface is shown in when `code` is the chosen language: that language
+    where a translation exists, otherwise English."""
+    code = code or "en"
+    key = code.split("-")[0]
+    if key not in available():
+        return "en"
+    return code if code == "zh-TW" else key
+
+
+def tr_in(code, text):
+    """`text` in the given language, whatever language the interface is in right now."""
+    if code == "en" or not code or not text:
         return text
-    out = _table(_current)[0].get(text) or text
-    if _current == "zh-TW" and out is not text:
+    out = _table(code)[0].get(text) or text
+    if code == "zh-TW" and out is not text:
         out = _traditional(out)
     return out
+
+
+def tr(text):
+    return tr_in(_current, text)
 
 
 def language_name(code, reader):

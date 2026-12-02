@@ -7,7 +7,7 @@ import time
 import traceback
 from collections import deque
 
-from PySide6.QtCore import QObject, QPoint, Qt, QTimer, QUrl, Signal
+from PySide6.QtCore import QObject, QPoint, QProcess, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QColor, QDesktopServices, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
@@ -26,6 +26,8 @@ from .setup_dialog import SetupDialog
 
 ENGINE_KEYS = {"model", "device", "cpu_threads", "mt_model", "mt_device", "source_exe", "capture_all"}
 FULLSCREEN_CHECK_MS = 5000
+RESTART_FLAG = "--restarted"
+RESTART_WAIT_S = 30  # how long a restarted copy waits for the old one to finish closing
 
 
 def _log(text):
@@ -116,6 +118,7 @@ class App:
         h.report_requested.connect(self.report_glitch)
         h.retry_requested.connect(self.engine.restart)
         h.open_url.connect(self._open_url)
+        h.restart_requested.connect(self.restart)
         h.quit_requested.connect(self.quit)
         h.hidden_to_tray.connect(self._on_hidden)
         o.geometry_edited.connect(self._on_geometry_edited)
@@ -216,7 +219,22 @@ class App:
         self.tray.hide()
         self.cfg.save()
         self.engine.stop()
-        self.qt.quit()
+        # Not qt.quit(): that first asks every window to close, and the main window answers "no,
+        # just hide me" (closing it keeps the app in the tray). Depending on the order Qt happened
+        # to ask in, the app then stayed alive with nothing on screen and blocked the next start.
+        for window in (self.home, self.settings, self.overlay):
+            window.hide()
+        self.qt.exit(0)
+
+    def restart(self):
+        """Start a fresh copy of this app, then close this one. The new copy waits for this one
+        to be gone (see main), so there are never two at work."""
+        self.cfg.save()
+        started = QProcess.startDetached(*restart_command(), os.getcwd())
+        if started[0] if isinstance(started, tuple) else started:
+            self.quit()
+        else:
+            _log("Could not start a new copy; still running the old one")
 
     # ---- events ----------------------------------------------------------
     def _register_hotkeys(self):
@@ -313,10 +331,35 @@ class App:
         QDesktopServices.openUrl(QUrl(url))
 
 
+def restart_command():
+    """(program, arguments) that start this app again, marked as a restart."""
+    if getattr(sys, "frozen", False):
+        return sys.executable, [RESTART_FLAG]
+    return sys.executable, [os.path.abspath(sys.argv[0]), RESTART_FLAG]
+
+
+def only_copy(name, wait_s=0.0):
+    """True when this is the only running copy. A named Windows mutex marks the running one; after
+    "Restart now" the old copy is still closing, so the new one waits up to `wait_s` for it."""
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateMutexW.restype = ctypes.c_void_p
+    kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_wchar_p]
+    kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+    deadline = time.monotonic() + wait_s
+    while True:
+        ctypes.set_last_error(0)
+        handle = kernel32.CreateMutexW(None, False, name)
+        if ctypes.get_last_error() != 183:  # 183: it already exists, so another copy is running
+            return True  # the mutex stays ours until this copy ends
+        kernel32.CloseHandle(handle)
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.25)
+
+
 def main():
     # Only one copy at a time.
-    ctypes.windll.kernel32.CreateMutexW(None, False, APP_ID + "OverlaySingleton")
-    if ctypes.windll.kernel32.GetLastError() == 183:
+    if not only_copy(APP_ID + "OverlaySingleton", RESTART_WAIT_S if RESTART_FLAG in sys.argv else 0):
         return 0
     sys.excepthook = lambda kind, value, tb: _log("ERROR " + "".join(traceback.format_exception(kind, value, tb)))
     threading.excepthook = lambda a: _log("ERROR " + "".join(traceback.format_exception(a.exc_type, a.exc_value, a.exc_traceback)))

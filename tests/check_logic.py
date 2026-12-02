@@ -291,5 +291,27 @@ check("stuck Chinese text is cut too", engine.tidy_repeats("知道知道知道�
 check("a strong processor gets the more accurate processor mode", tiers.processor_tier(16) == "processor")
 check("a small processor gets the lightest mode", tiers.processor_tier(8) == "light")
 
+# ---- restart notice after changing "My language" -----------------------------------
+import time  # noqa: E402
+
+from dtx import app as app_module, i18n  # noqa: E402
+
+check("a language with a translation gets its own menus", i18n.interface_for("fr") == "fr")
+check("Traditional and Simplified Chinese are different menus",
+      i18n.interface_for("zh-TW") == "zh-TW" and i18n.interface_for("zh") == "zh")
+check("a language without a translation keeps English menus", i18n.interface_for("th") == "en")
+i18n.set_language("en")
+check("the restart notice is written in the language just chosen",
+      i18n.tr_in("fr", "Restart {} to see the menus in this language.").startswith("Redémarrez")
+      and i18n.tr("Restart now") == "Restart now")
+check("the first copy of the app may run", app_module.only_copy("CapsTalkCheckLogicOnly"))
+check("a second copy is turned away", not app_module.only_copy("CapsTalkCheckLogicOnly"))
+began = time.monotonic()
+check("a restarted copy waits for the old one, then gives up",
+      not app_module.only_copy("CapsTalkCheckLogicOnly", 1.0) and time.monotonic() - began >= 1.0)
+program, arguments = app_module.restart_command()
+check("a restart starts this same program, marked as a restart",
+      program == sys.executable and arguments[-1] == app_module.RESTART_FLAG)
+
 print("\n" + (f"{len(failures)} FAILED: {failures}" if failures else "all checks passed"))
 sys.exit(1 if failures else 0)

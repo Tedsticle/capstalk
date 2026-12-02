@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 
 from . import vocab, winsys
 from .appinfo import APP_NAME, IS_BETA, version_label
-from .i18n import tr
+from .i18n import interface_for, tr, tr_in
 from .languages import LANGUAGES, base, label as lang_label, name_for
 from .tiers import TIER_LABELS, TIERS, current_tier, processor_tier
 
@@ -124,12 +124,14 @@ class HomeWindow(QWidget):
     report_requested = Signal()
     retry_requested = Signal()
     open_url = Signal(str)
+    restart_requested = Signal()
     quit_requested = Signal()
     hidden_to_tray = Signal()
 
     def __init__(self, cfg):
         super().__init__()
         self.cfg = cfg
+        self._shown_in = interface_for(cfg["my_language"])  # the language this window was built in
         self._state_text, self._state_rest = "", ""
         self.setWindowTitle(APP_NAME)
         self.setMinimumWidth(480)
@@ -175,6 +177,8 @@ class HomeWindow(QWidget):
         self.update_banner.closed.connect(self._update_dismissed)
         root.addWidget(self.update_banner)
         self._update_version = ""
+        self.language_banner = Banner("info")
+        root.addWidget(self.language_banner)
 
         self.checklist = QLabel()
         self.checklist.setTextFormat(Qt.RichText)
@@ -227,7 +231,7 @@ class HomeWindow(QWidget):
         self.lang = QComboBox()
         for code in LANGUAGES:
             self.lang.addItem(lang_label(code), code)
-        self.lang.currentIndexChanged.connect(lambda _i: self._set("my_language", self.lang.currentData()))
+        self.lang.currentIndexChanged.connect(self._on_language)
         form.addRow(tr("My language"), self.lang)
         self.heard_btn = QPushButton()
         self.heard_btn.clicked.connect(self._pick_languages)
@@ -328,6 +332,7 @@ class HomeWindow(QWidget):
         codes = [c for c in heard_codes(cfg) if c != base(cfg["my_language"])]
         names = [name_for(c, cfg["my_language"]) for c in codes]
         self.heard_btn.setText(", ".join(names) if names else tr("Any language (click to choose)"))
+        self.show_language_notice()
         self._fill_sources(running=False)
         self._fill_vocab()
         self._draw_checklist()
@@ -337,6 +342,10 @@ class HomeWindow(QWidget):
             + tr("• {} moves the subtitles, {} hides them, {} clears them, {} pauses.").format(
                 *(f"<b>{cfg[k] or '—'}</b>" for k in ("hotkey_edit", "hotkey_toggle", "hotkey_clear", "hotkey_pause")))
             + "<br>" + tr("• Closing this window keeps the app running. Find it again by the icon next to the clock."))
+
+    def _on_language(self, _index):
+        self._set("my_language", self.lang.currentData())
+        self.refresh()  # the names of the other languages, and the restart notice
 
     def _pick_languages(self):
         dialog = LanguagePicker(self.cfg, self)
@@ -456,6 +465,17 @@ class HomeWindow(QWidget):
 
     def _update_dismissed(self):
         self._set("update_dismissed", self._update_version)
+
+    def show_language_notice(self, always=False):
+        """Subtitles follow a new "My language" at once; the windows were built in the old one and
+        only change with a restart. Say so in the language just chosen, and offer the restart."""
+        code = self.cfg["my_language"]
+        if not always and interface_for(code) == self._shown_in:
+            self.language_banner.hide()
+            return
+        self.language_banner.show_text(
+            tr_in(code, N_("Restart {} to see the menus in this language.")).format(APP_NAME),
+            tr_in(code, N_("Restart now")), self.restart_requested.emit)
 
     def _on_edit(self, on):
         self.edit_btn.setText(tr("Lock subtitles in place") if on else tr("Move / resize subtitles"))

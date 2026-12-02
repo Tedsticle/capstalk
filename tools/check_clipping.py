@@ -55,12 +55,13 @@ def main():
         home = HomeWindow(cfg)
         home.set_edit_checked(True)
         home.set_progress(i18n.tr("speech model"), 512, 1547)
-        # Everything that can appear at once: all the one-click fixes, both notices, the checklist.
+        # Everything that can appear at once: all the one-click fixes, the three notices, the checklist.
         home.set_state("error", i18n.tr("Could not load the speech model: {}").format(
             downloads.explain(urllib.error.URLError("offline"))), gpu_failed=True)
         home.switch_btn.show()
         home.show_fullscreen_warning()
         home.show_update("9.9.9-beta.9", "")
+        home.show_language_notice(always=True)
         picker = LanguagePicker(cfg)
         report = ReportDialog(cfg, i18n.tr("Listening to {}").format("Discord"))
         settings = SettingsWindow(cfg)
