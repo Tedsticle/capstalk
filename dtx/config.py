@@ -52,7 +52,7 @@ DEFAULTS = {
     "window_s": 10, "window_pad_s": 3, "window_on_gpu": False,
     # Experimental, off: forbid the speech model from saying the same run of this many word pieces
     # twice. At 8 it stopped runaway repetition and recovered what was said after it, but it also
-    # turned one real sentence of 1,500 into dots, for a reason not yet understood (see CLAUDE.md).
+    # turned one real sentence of 1,500 into dots, for a reason not yet understood.
     "repeat_guard": 0,
     # "Hide unclear sounds": when on, a sound is shown only if the model is at least
     # language_sure (0-1) certain that it is speech in a language the user expects.
