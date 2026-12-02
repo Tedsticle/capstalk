@@ -285,10 +285,11 @@ Sending a report needs a GitHub key, which is never stored in this repository. S
 button offers **Copy report** instead.
 
 Anyone determined can extract the key from a build, and whoever has it can post and edit issues
-as the account it belongs to. So the key should come from a **separate GitHub account made only
-for this** (one that owns nothing and has no other access), not from the maintainer's own
-account: a fine-grained token limited to this repository with only **Issues: Read and write**.
-Give it an expiry date and replace it with each release.
+in this project as the account it belongs to. So the key must be able to do nothing else: a
+**fine-grained token limited to this one repository with only "Issues: Read and write"**. GitHub
+only lets such a token write to repositories its own account owns, so it has to come from the
+maintainer's account. Give it an expiry date, replace it with each release, and revoke it at
+once if it is misused.
 
 ## Credits and licences
 
