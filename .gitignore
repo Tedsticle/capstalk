@@ -13,7 +13,7 @@ tests/samples/
 models/
 proofreading/
 # the key for "Report a glitch": only ever inside builds
-report_key.txt
+report_key.txt*
 dtx/_report_key.py
 # Claude's working notes: kept on this PC only
 CLAUDE.md
