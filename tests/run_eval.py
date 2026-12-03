@@ -178,7 +178,8 @@ def main():
             if audio is None:
                 continue
             t = time.perf_counter()
-            result = tr.process(audio, final=True)
+            # --set test_rushed=true: every sentence the way the app does it when it is behind
+            result = tr.process(audio, final=True, rushed=bool(cfg.get("test_rushed")))
             took = time.perf_counter() - t
             work_s += took
             worst = max(worst, took)

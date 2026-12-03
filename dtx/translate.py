@@ -74,8 +74,9 @@ class TextTranslator:
             return lang in NLLB_CODES
         return True
 
-    def translate(self, text, source, target):
-        """Returns translated text, or '' if this language pair is not supported."""
+    def translate(self, text, source, target, beam=None):
+        """Returns translated text, or '' if this language pair is not supported.
+        `beam`: how many candidate translations are followed (fewer is faster and a little worse)."""
         if not text.strip() or not (self.supports(source) and self.supports(target)):
             return ""
         self._load()
@@ -91,7 +92,7 @@ class TextTranslator:
             tokens = [f"<2{target}>"] + pieces + ["</s>"]
         result = self._translator.translate_batch(
             [tokens], target_prefix=prefix, max_decoding_length=256,
-            beam_size=int(os.environ.get("DTX_MT_BEAM", 4)),
+            beam_size=int(beam or os.environ.get("DTX_MT_BEAM", 4)),
             repetition_penalty=float(os.environ.get("DTX_MT_REP", 1.1)),
             no_repeat_ngram_size=int(os.environ.get("DTX_MT_NGRAM", 4)))
         out = result[0].hypotheses[0]

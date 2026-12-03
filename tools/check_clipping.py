@@ -247,6 +247,27 @@ def behaviour(app):
         wrong.append(f"the wheel changed a setting it only passed over (list {combo.currentIndex()}, number {spin.value()})")
     app.removeEventFilter(guard)
     page.hide()
+
+    # "Show how late each subtitle is": the seconds stand after the language tag, only when asked for.
+    from dtx.overlay import OverlayWindow
+    overlay = OverlayWindow(cfg)  # never shown
+    line = {"text": "Behind you.", "original": "", "tag": "FR→EN", "speaker": 0, "late_s": 2.44}
+
+    def written(**settings):
+        cfg.data.update({"show_tag": True, "show_delay": False, "speaker_labels": False})
+        cfg.data.update(settings)
+        overlay.messages = []
+        overlay.show_final(1, dict(line))
+        return overlay._layout(overlay.messages[0], 600)[1].text()
+
+    for settings, expected in (({}, "FR→EN  Behind you."),
+                               ({"show_delay": True}, "FR→EN · 2.4 s  Behind you."),
+                               ({"show_delay": True, "show_tag": False}, "2.4 s  Behind you.")):
+        if written(**settings) != expected:
+            wrong.append(f"subtitle with {settings}: {written(**settings)!r}, expected {expected!r}")
+    line["late_s"] = 14.6
+    if written(show_delay=True) != "FR→EN · 15 s  Behind you.":
+        wrong.append(f"a long delay is written as {written(show_delay=True)!r}")
     return wrong
 
 

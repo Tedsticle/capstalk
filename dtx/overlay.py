@@ -40,7 +40,7 @@ SPEAKER_COLORS = ["#FFC107", "#7EE081", "#FF6FA8", "#C792EA", "#FF7A45", "#E6EE6
 
 
 class Message:
-    __slots__ = ("id", "text", "original", "tag", "kind", "final", "born", "cache", "speaker")
+    __slots__ = ("id", "text", "original", "tag", "kind", "final", "born", "cache", "speaker", "late")
 
     def __init__(self, id_, text, tag="", kind="speech", final=True, original=""):
         self.id, self.text, self.tag, self.kind = id_, text, tag, kind
@@ -48,6 +48,7 @@ class Message:
         self.born = time.monotonic()
         self.cache = None
         self.speaker = 0
+        self.late = None
 
 
 SAMPLES = [
@@ -148,6 +149,7 @@ class OverlayWindow(QWidget):
             self.messages.append(m)
         m.text, m.tag, m.original = payload["text"], payload["tag"], payload["original"]
         m.speaker = payload.get("speaker", 0)
+        m.late = payload.get("late_s")  # seconds between the end of the sentence and this subtitle
         m.final, m.born, m.cache = True, time.monotonic(), None
         self._trim()
 
@@ -224,8 +226,12 @@ class OverlayWindow(QWidget):
             r.start, r.length, r.format = 0, len(name), fmt
             ranges.append(r)
             text += name
-        if show_tag:
-            prefix = f"{m.tag}  "
+        # "Show how late each subtitle is": the seconds go after the language tag (FR→EN · 2.4 s)
+        delay = ""
+        if c["show_delay"] and m.kind == "speech" and m.final and m.late is not None:
+            delay = f"{m.late:.1f} s" if m.late < 10 else f"{m.late:.0f} s"
+        if show_tag or delay:
+            prefix = " · ".join(part for part in (m.tag if show_tag else "", delay) if part) + "  "
             fmt = QTextCharFormat()
             fmt.setForeground(QColor(c["accent_color"]))
             r = QTextLayout.FormatRange()

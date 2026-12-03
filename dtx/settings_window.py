@@ -205,6 +205,8 @@ class SettingsWindow(QWidget):
                                         "Show speech in my language too (untick = only show translated speech)"))
         self._add(form, "", self._check("show_original", "Show the original-language text under the translation"))
         self._add(form, "", self._check("show_tag", "Show language tag (e.g. ZH→EN)"))
+        self._add(form, "", self._check("show_delay", "Show how late each subtitle is (seconds after the "
+                                                      "sentence ended)"))
         self._add(form, "", self._check("speaker_labels", "Mark who is speaking with a coloured letter"))
         self._add(form, "", self._note("Works best on sentences of a few seconds. Very short remarks may get no "
                                        "letter. “Clear messages” starts the letters again from A."))
@@ -242,6 +244,14 @@ class SettingsWindow(QWidget):
         self._add(form, "CPU threads", self._spin("cpu_threads", 1, 16))
         self._add(form, "", self._check("live_preview", "Live preview while someone is still talking"))
         self._add(form, "Preview refresh every", self._dspin("preview_interval", 0.5, 10, " s"))
+        self._add(form, "When this PC cannot keep up", self._check(
+            "rush_when_behind", "Work faster and a little less carefully until it has caught up"))
+        self._add(form, "", self._check("drop_short_when_behind",
+                                        "Leave out very short sounds first (single words, noises)"))
+        self._add(form, "Skip a sentence older than", self._spin("max_late_s", 0, 120, " s"))
+        self._add(form, "", self._note("0 = never skip: every sentence is shown, however late. These three only "
+                                       "act while the PC is behind the conversation, for example when a game "
+                                       "uses every processor core."))
         game, words = self._vocab_controls()
         self._add(form, "Game vocabulary", game)
         self._add(form, "Vocabulary words", words)

@@ -104,6 +104,7 @@ class App:
         e.progress.connect(h.set_progress)
         e.heard.connect(self._on_heard)
         e.behind.connect(self._on_behind)
+        e.hurried.connect(self._on_hurried)
         e.level.connect(s.set_level)
         e.level.connect(h.set_level)
         s.changed.connect(lambda key: (self._on_changed(key), h.refresh()))
@@ -300,6 +301,13 @@ class App:
             _log(f"Not keeping up: {skipped} sentence(s) skipped so far (more than "
                  f"{self.cfg['max_late_s']} s late)")
         self.home.show_behind()
+
+    def _on_hurried(self, rushed, left_out):
+        # The first time and then every 25th: how often, never what was said.
+        total = rushed + left_out
+        if total == 1 or total % 25 == 0:
+            _log(f"Behind the conversation: {rushed} sentence(s) done the fast way, "
+                 f"{left_out} very short sound(s) left out so far")
 
     def _on_heard(self):
         self.home.speech_heard()

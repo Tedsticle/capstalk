@@ -60,9 +60,17 @@ DEFAULTS = {
     # "Hide unclear sounds": when on, a sound is shown only if the model is at least
     # language_sure (0-1) certain that it is speech in a language the user expects.
     "hide_unclear": False, "language_sure": 0.5,
-    # A sentence the PC only gets to this many seconds after it ended is skipped, so that a slow
-    # or busy PC shows fewer subtitles instead of ever older ones. 0 = never skip.
-    "max_late_s": 8,
+    # When the PC cannot keep up (a busy processor, a game using every core), in this order:
+    # once it is behind_after_s behind it works faster and a little less carefully
+    # (rush_when_behind) and leaves out sounds with less than short_sound_s of speech in them,
+    # single words and noises (drop_short_when_behind); a sentence it only gets to max_late_s
+    # after it ended is skipped. max_late_s 0 = never skip: everything is shown, however late.
+    "max_late_s": 20, "rush_when_behind": True, "drop_short_when_behind": True,
+    "behind_after_s": 3, "short_sound_s": 1.0,
+    # how the faster way works (see the "rush" runs in tests/results)
+    "rush_speech_beam": 1, "rush_text_beam": 1,
+    # overlay: after the language tag, how many seconds after the sentence its subtitle appeared
+    "show_delay": False,
     "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cpu",
     # game vocabulary: empty unless the user picks a game (see vocab.py)
     "hints": "",

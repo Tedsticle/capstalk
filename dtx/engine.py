@@ -178,6 +178,7 @@ class Transcriber:
         self._key = None
         self._translator = None
         self._opencc = {}
+        self._rushed = False
 
     def load(self):
         cfg = self.cfg
@@ -312,10 +313,12 @@ class Transcriber:
             return False
 
     # ---- main entry --------------------------------------------------------
-    def process(self, audio, final=True):
-        """Returns {text, original, lang, translated, tag} or None for nothing to show."""
+    def process(self, audio, final=True, rushed=False):
+        """Returns {text, original, lang, translated, tag} or None for nothing to show.
+        `rushed`: the PC is behind, so do it the faster, slightly less careful way."""
         cfg = self.cfg
         mine = base(cfg["my_language"])
+        self._rushed = bool(rushed)
         try:
             allowed = allowed_languages(cfg)
             # CPU fast path: one pass instead of two. Asking Whisper to "translate"
@@ -356,7 +359,8 @@ class Transcriber:
             original, _ = self._decode(audio, lang, "transcribe", final)
             if not original:
                 return None
-            text = self._text_translator().translate(original, lang, mine)
+            text = self._text_translator().translate(
+                original, lang, mine, beam=int(cfg["rush_text_beam"]) if self._rushed else None)
             if not text:
                 return self._result(original, "", lang, False)
             return self._result(text, original if cfg["show_original"] else "", lang, True)
@@ -395,7 +399,7 @@ class Transcriber:
         hints = self.cfg["hints"].strip() if (task == "translate" or lang == "en") else ""
         segments, info = self.model.transcribe(
             audio, language=lang, task=task,
-            beam_size=5 if final else 1,
+            beam_size=(int(self.cfg["rush_speech_beam"]) if self._rushed else 5) if final else 1,
             temperature=(0.0, 0.4) if final else 0.0,
             condition_on_previous_text=False,
             # 0 unless the experimental repeat guard is switched on (see config.py).
@@ -463,6 +467,17 @@ class VoiceDetector:
         out, self._h, self._c = self._session.run(
             None, {"input": np.concatenate((context, scaled), axis=1), "h": self._h, "c": self._c})
         return out.reshape(-1)
+
+
+def pause_s(cfg):
+    """The silence that ends a sentence, in seconds (it is part of every finished sentence)."""
+    return float(cfg["pause_ms"]) / 1000
+
+
+def spoken_s(audio, cfg):
+    """About how many seconds of a finished sentence are speech: its length without the lead-in
+    kept before the first word and the pause that ended it."""
+    return len(audio) / SAMPLE_RATE - PREROLL_FRAMES * FRAME_S - pause_s(cfg)
 
 
 class Segmenter:
@@ -547,6 +562,7 @@ class Engine(QObject):
     progress = Signal(str, int, int)  # download label, MB done, MB total (0 total = finished)
     heard = Signal()                  # speech was detected (even if nothing was shown)
     behind = Signal(int)              # sentences skipped so far because this PC could not keep up
+    hurried = Signal(int, int)        # while behind: sentences done the fast way, short sounds left out
     state = Signal(str, str)          # loading / listening / waiting / error, with its message
 
     def __init__(self, cfg):
@@ -643,7 +659,7 @@ class Engine(QObject):
         previewed = set()
         preview_at = 0
         last_level = 0.0
-        skipped = 0
+        skipped = rushed = left_out = 0
 
         while not stop.is_set():
             try:
@@ -659,17 +675,36 @@ class Engine(QObject):
             was_active = seg.active
             for seg_id, _start, audio in seg.feed(chunk):
                 # A PC that cannot keep up (a busy processor, a game using every core) used to
-                # fall further and further behind, to subtitles a minute old. A sentence that
-                # ended longer ago than max_late_s is now left out, which costs nothing and
-                # brings the next ones back to the present.
-                limit = float(cfg.get("max_late_s", 0))
-                if audio is not None and limit > 0 and time.monotonic() - arrived > limit:
+                # fall further and further behind, to subtitles a minute old. What it does about
+                # it now, mildest first (each can be switched off, see config.py):
+                late = time.monotonic() - arrived
+                limit = float(cfg["max_late_s"])
+                hurry = late > float(cfg["behind_after_s"])
+                if audio is None:
+                    pass
+                elif limit > 0 and late > limit:
+                    # too old to be worth showing: leaving it out costs nothing and brings the
+                    # next ones back to the present
                     audio = None
                     skipped += 1
                     self.behind.emit(skipped)
-                result = self.transcriber.process(audio, final=True) if audio is not None else None
+                elif hurry and cfg["drop_short_when_behind"] and spoken_s(audio, cfg) < float(cfg["short_sound_s"]):
+                    # a single word or a noise: the first thing to go
+                    audio = None
+                    left_out += 1
+                    self.hurried.emit(rushed, left_out)
+                elif hurry and cfg["rush_when_behind"]:
+                    rushed += 1
+                    self.hurried.emit(rushed, left_out)
+                result = None
+                if audio is not None:
+                    quick = hurry and bool(cfg["rush_when_behind"])
+                    result = (self.transcriber.process(audio, final=True, rushed=True) if quick
+                              else self.transcriber.process(audio, final=True))
                 if result:
                     result["speaker"] = self._speaker(audio)
+                    # how long after the sentence ended (the pause that ends it included)
+                    result["late_s"] = time.monotonic() - arrived + pause_s(cfg)
                     self.final.emit(seg_id, result)
                 elif seg_id in previewed:
                     self.dropped.emit(seg_id)

@@ -471,7 +471,8 @@ def slow_run(limit):
     engine.AudioCapture, engine.Segmenter = TalkingFor, OneSentencePerPiece
     try:
         cfg = dict(DEFAULTS)
-        cfg["max_late_s"] = limit
+        # only the skipping is looked at here; the milder measures have their own checks below
+        cfg.update({"max_late_s": limit, "rush_when_behind": False, "drop_short_when_behind": False})
         slow = engine.Engine(cfg)
         slow.transcriber = SlowPC()
         skipped = []
@@ -490,6 +491,79 @@ check("a PC that cannot keep up stays within the limit by skipping old sentences
       late and max(late) <= 0.6 and skipped > 10)
 late, skipped = slow_run(0)
 check("with the limit off nothing is skipped (and it falls behind, as before)", skipped == 0 and max(late) > 1.0)
+
+
+# --- before it skips: once behind, it hurries and leaves out very short sounds first ---
+class Hurrying:
+    """Takes 0.15 s per sentence; notes each one's length and whether it was asked to hurry."""
+    retryable = False
+    gpu_failed = False
+
+    def __init__(self):
+        self.seen = []
+
+    def load(self):
+        return True
+
+    def preload(self):
+        return True
+
+    def process(self, audio, final=True, rushed=False):
+        self.seen.append((len(audio) / engine.SAMPLE_RATE, rushed, time.monotonic()))
+        time.sleep(0.15)
+        return {"text": "x", "original": "", "lang": "fr", "translated": True, "tag": "FR→EN"}
+
+
+class LongAndShort(TalkingFor):
+    """A sentence every twentieth of a second, in turn a long one and a single word."""
+
+    def start(self):
+        def talk():
+            end, n = time.monotonic() + self.seconds, 0
+            while time.monotonic() < end:
+                n += 1
+                self.on_audio(np.zeros(int((4.0 if n % 2 else 1.5) * engine.SAMPLE_RATE), dtype=np.float32))
+                time.sleep(0.05)
+        threading.Thread(target=talk, daemon=True).start()
+
+
+def hurry_run(**settings):
+    real = engine.AudioCapture, engine.Segmenter
+    engine.AudioCapture, engine.Segmenter = LongAndShort, OneSentencePerPiece
+    try:
+        cfg = dict(DEFAULTS)
+        cfg.update({"max_late_s": 0, "behind_after_s": 0.5, "speaker_labels": False, "pause_ms": 600})
+        cfg.update(settings)
+        busy = engine.Engine(cfg)
+        busy.transcriber = Hurrying()
+        shown, counts = [], []
+        busy.final.connect(lambda _id, payload: shown.append(payload), Qt.DirectConnection)
+        busy.hurried.connect(lambda rushed, left_out: counts.append((rushed, left_out)), Qt.DirectConnection)
+        start = time.monotonic()
+        busy.start()
+        time.sleep(3.2)
+        busy.stop()
+        return [(length, rushed, at - start) for length, rushed, at in busy.transcriber.seen], shown, counts
+    finally:
+        engine.AudioCapture, engine.Segmenter = real
+
+
+seen, shown, counts = hurry_run()
+early = [s for s in seen if s[2] < 0.4]
+behind = [s for s in seen if s[2] > 1.2]
+check("until it is behind, every sentence is done with full care, single words included",
+      early and not any(rushed for _l, rushed, _t in early) and any(length < 2 for length, _r, _t in early))
+check("once behind, it hurries and leaves single words out",
+      behind and all(rushed and length > 2 for length, rushed, _t in behind) and counts and counts[-1][1] > 3,
+      f"{behind[:4]} {counts[-1:]}")
+check("a subtitle carries how late it is (the pause that ended the sentence included)",
+      shown and 0.6 <= shown[0]["late_s"] < 1.0 and shown[-1]["late_s"] > 1.5,
+      f"{shown[0].get('late_s') if shown else None}")
+seen, shown, counts = hurry_run(rush_when_behind=False, drop_short_when_behind=False)
+check("with both switched off it neither hurries nor leaves anything out",
+      not counts and not any(rushed for _l, rushed, _t in seen) and any(length < 2 for length, _r, _t in seen[-6:]))
+check("how much of a finished sentence is speech (lead-in and closing pause taken off)",
+      abs(engine.spoken_s(np.zeros(int(1.5 * engine.SAMPLE_RATE)), {"pause_ms": 600}) - 0.58) < 0.01)
 
 print("\n" + (f"{len(failures)} FAILED: {failures}" if failures else "all checks passed"))
 sys.exit(1 if failures else 0)

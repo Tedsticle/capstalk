@@ -1,0 +1,1217 @@
+{
+ "summary": {
+  "model": "small",
+  "device": "cpu",
+  "into": "fr",
+  "expected": "ar, de, en, es, fr, hi, ja, ko, pt, ru, zh",
+  "clips": 124,
+  "audio_s": 1406.9,
+  "lang_id_acc": 100.0,
+  "chrf_translated": 47.7,
+  "chrf_all": 51.8,
+  "work_s_per_audio_min": 7.3,
+  "avg_s_per_sentence": 1.25,
+  "worst_s_per_sentence": 8.96,
+  "cpu_s_per_audio_min": 27.7,
+  "vram_mb": 0,
+  "tidied": 0,
+  "unsure": 0
+ },
+ "settings": {
+  "x": null,
+  "y": null,
+  "w": 640,
+  "h": 300,
+  "font_family": "Segoe UI",
+  "font_size": 15,
+  "bold": true,
+  "text_color": "#FFFFFF",
+  "accent_color": "#7CD4FF",
+  "bg_opacity": 45,
+  "outline": true,
+  "anchor": "bottom",
+  "max_messages": 6,
+  "decay_seconds": 12.0,
+  "fade_seconds": 1.5,
+  "show_tag": true,
+  "show_original": false,
+  "show_same_language": true,
+  "show_status": true,
+  "source_exe": "Discord.exe",
+  "capture_all": false,
+  "gate_db": -70,
+  "pause_ms": 800,
+  "max_segment_s": 20,
+  "model": "small",
+  "device": "cpu",
+  "cpu_threads": 4,
+  "dml_adapter": -1,
+  "my_language": "fr",
+  "languages": "ar, de, en, es, fr, hi, ja, ko, pt, ru, zh",
+  "translate": true,
+  "live_preview": false,
+  "preview_interval": 2.5,
+  "window_s": 10,
+  "window_pad_s": 3,
+  "window_on_gpu": false,
+  "repeat_guard": 0,
+  "hide_unclear": false,
+  "language_sure": 0.5,
+  "max_late_s": 20,
+  "rush_when_behind": true,
+  "drop_short_when_behind": true,
+  "behind_after_s": 3,
+  "short_sound_s": 1.0,
+  "rush_speech_beam": 5,
+  "rush_text_beam": 1,
+  "show_delay": false,
+  "mt_model": "jncraton/m2m100_418M-ct2-int8",
+  "mt_device": "cpu",
+  "hints": "",
+  "hotkey_toggle": "Ctrl+Alt+T",
+  "hotkey_edit": "Ctrl+Alt+E",
+  "hotkey_clear": "Ctrl+Alt+C",
+  "hotkey_pause": "Ctrl+Alt+P",
+  "log_to_file": false,
+  "speaker_labels": true,
+  "config_version": 2,
+  "setup_done": false,
+  "ui_language": "en",
+  "checklist": [],
+  "checklist_hidden": false,
+  "check_updates": true,
+  "update_dismissed": "",
+  "theme": "system",
+  "test_rushed": true
+ },
+ "rows": [
+  {
+   "lang": "de",
+   "id": "1586",
+   "detected": "de",
+   "hyp": "Le premier était le slalom, où elle a reçu un Did not finish dans sa première course. 36 des 116 participants ont obtenu le même résultat dans cette randonnée.",
+   "ref": "Elle a d'abord participé au slalom, où elle a obtenu un « did not finish » (DNF) lors de sa première course. 36 des 116 concurrents ont obtenu le même résultat dans cette course.",
+   "chrf": 66.3,
+   "segments": 1
+  },
+  {
+   "lang": "pt",
+   "id": "1578",
+   "detected": "pt",
+   "hyp": "Laka Sing s'en alla pour chanter les Bajans.",
+   "ref": "Ensuite, Lakkha Singh a pris l'initiative de chanter les bhajans.",
+   "chrf": 34.2,
+   "segments": 1
+  },
+  {
+   "lang": "ar",
+   "id": "1595",
+   "detected": "ar",
+   "hyp": "Le bouddhisme est basé sur l'enseignement de la bouche, mais s'étend par le chemin du culte de l'amour et d'autres techniques de la langue indienne",
+   "ref": "Le bouddhisme tibétain est basé sur les enseignements de Bouddha, mais a été enrichi par le chemin de l'amour mahayana et par de nombreuses techniques du yoga indien.",
+   "chrf": 51.0,
+   "segments": 1
+  },
+  {
+   "lang": "ar",
+   "id": "1585",
+   "detected": "ar",
+   "hyp": "Avec le temps financier alors que la nouvelle maison commence à s'adapter à leur nouvel environnement qui ressemble à la dernière maison double",
+   "ref": "Au fil du temps, à mesure que la nouvelle population s'adapte à son nouvel environnement, elle commence à ressembler de moins en moins à l'autre population.",
+   "chrf": 47.0,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1601",
+   "detected": "hi",
+   "hyp": "Il croit que les lois de la terre sont déchirées et qu'ils mangent, en se souviennant, ils diront : « Je vais le faire sur la terre ».",
+   "ref": "Selon les scientifiques, les ocelots traquent et trouvent les animaux à manger (proies) par l'odorat, en reniflant leur trajet sur le sol.",
+   "chrf": 25.1,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1581",
+   "detected": "zh",
+   "hyp": "Le fleuve d'Amazonie est le plus large de la planète, avec une largeur de 6 km.",
+   "ref": "L'Amazone est également le fleuve le plus large de la planète, atteignant parfois 10 km de large.",
+   "chrf": 50.8,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1577",
+   "detected": "de",
+   "hyp": "Cela ne me paraissait pas sensé, c’était certainement pas juste.",
+   "ref": "Cela ne me semblait pas logique ; ce n'était certainement pas juste.",
+   "chrf": 63.6,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1616",
+   "detected": "fr",
+   "hyp": "La science montre désormais que cette économie massivement basée sur le carbone a délogé la biosphère de son état de stabilité qui a soutenu l'évolution humaine pendant 2 millions d'années.",
+   "ref": "La science montre désormais que cette économie massivement basée sur le carbone a délogé la biosphère de son état de stabilité qui a soutenu l'évolution humaine pendant deux millions d'années.",
+   "chrf": 96.2,
+   "segments": 1,
+   "wer": 3.1
+  },
+  {
+   "lang": "fr",
+   "id": "1553",
+   "detected": "fr",
+   "hyp": "Noël est l'une des fêtes les plus importantes de la chrétienté, elle célèbre la naissance de Jésus.",
+   "ref": "Noël est l'une des fêtes les plus importantes de la chrétienté, elle célèbre la naissance de Jésus.",
+   "chrf": 100.0,
+   "segments": 1,
+   "wer": 0.0
+  },
+  {
+   "lang": "ru",
+   "id": "1647",
+   "detected": "ru",
+   "hyp": "Les opinions exprimées sont souvent superficielles, déployées et trop simplifiées par rapport à des informations plus détaillées disponibles partout.",
+   "ref": "Les opinions présentées sont souvent superficielles, générales et trop simplifiées par rapport aux informations plus détaillées disponibles ailleurs.",
+   "chrf": 76.8,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1560",
+   "detected": "en",
+   "hyp": "Dès que vous sortez de la courant, nager en arrière n'est pas plus difficile que d'habitude.",
+   "ref": "Dès que vous sortez du courant, le retour à la nage n'est pas plus difficile que d'habitude.",
+   "chrf": 75.3,
+   "segments": 1
+  },
+  {
+   "lang": "pt",
+   "id": "1561",
+   "detected": "pt",
+   "hyp": "La plupart des districts sont servi par les micro-buses côtières japonaises, qui sont confortables et résistants.",
+   "ref": "La plupart des districts sont desservis par de petits caboteurs japonais, qui sont confortables et robustes.",
+   "chrf": 65.6,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1578",
+   "detected": "en",
+   "hyp": "Puis Laka chante au lead et chante le bashan.",
+   "ref": "Ensuite, Lakkha Singh a pris l'initiative de chanter les bhajans.",
+   "chrf": 21.9,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1588",
+   "detected": "zh",
+   "hyp": "Aller à la police. Le conducteur de train qui a frappé le photographe ne sera pas nécessairement confronté à une accusation formelle",
+   "ref": "Selon la police, il est peu probable que le conducteur du véhicule ayant heurté le photographe fasse l'objet de poursuites pénales.",
+   "chrf": 37.8,
+   "segments": 2
+  },
+  {
+   "lang": "fr",
+   "id": "1524",
+   "detected": "fr",
+   "hyp": "Il y a de nombreuses répercussions sociales et politiques telles que l'utilisation du système métrique, le passage de l'absolutisme au républicanisme, le nationalisme et la conviction que le pays appartient au peuple et non à un seul dirigeant.",
+   "ref": "Il y a de nombreuses répercussions sociales et politiques telles que l'utilisation du système métrique, le passage de l'absolutisme au républicanisme, le nationalisme et la conviction que le pays appartient au peuple et non à un seul dirigeant.",
+   "chrf": 100.0,
+   "segments": 1,
+   "wer": 0.0
+  },
+  {
+   "lang": "ru",
+   "id": "1615",
+   "detected": "ru",
+   "hyp": "Il y a mille ans, un homme nommé Resterch a dit que le système solaire tournait autour du soleil.",
+   "ref": "Il y a quelques milliers d’années, un homme appelé Aristarque a affirmé que le système solaire se déplaçait autour du Soleil.",
+   "chrf": 46.1,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1516",
+   "detected": "ru",
+   "hyp": "Veuillez traiter ce lieu avec toute la dignité, la série et le respect qu'il mérite. Ne vous plaisez pas de l'Holocauste et des nazis.",
+   "ref": "Veuillez traiter le site avec toute la dignité, la solennité et le respect qu'il mérite. Ne faites pas de blagues sur l'Holocauste ou les nazis.",
+   "chrf": 63.8,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1620",
+   "detected": "fr",
+   "hyp": "Maintenant, largement disponible dans tout l'archipel, la cuisine javanaises propose un éventail de plats simplement assaisonnés. Des saveurs prédominantes que le javanais privilégie étant les cacahuètes, les piments, le sucre en particulier le sucre de coco javanais et diverses épices aromatiques.",
+   "ref": "Maintenant, largement disponible dans tout l’archipel, la cuisine javanaise propose un éventail de plats simplement assaisonnés, les saveurs prédominantes que les Javanais privilégient étant les cacahuètes, les piments, le sucre (en particulier le sucre de coco javanais) et diverses épices aromatiques.",
+   "chrf": 94.7,
+   "segments": 1,
+   "wer": 9.5
+  },
+  {
+   "lang": "hi",
+   "id": "1591",
+   "detected": "hi",
+   "hyp": "Ex-Hans Speaker Nott Grinkitch Taksas de Gouverneur Rick Parry et Kongers Vomen Mishel Bage J'ai fait la chasse à Chotha Pachvan et Chata Isthan",
+   "ref": "Newt Gingrich, l’ancien président de la Chambre des représentants, Rick Perry, le gouverneur du Texas, et la sénatrice Michele Bachmann ont terminé respectivement à la quatrième, cinquième et sixième place.",
+   "chrf": 21.3,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1515",
+   "detected": "es",
+   "hyp": "En quatre ans, c’est le cinquième sep de Martesi.",
+   "ref": "C’est le cinquième PEC de Martelly en quatre ans.",
+   "chrf": 71.0,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1652",
+   "detected": "en",
+   "hyp": "La religion en Moldavie est chrétien orthodoxe.",
+   "ref": "La principale religion en Moldavie est le christianisme orthodoxe.",
+   "chrf": 53.1,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1554",
+   "detected": "zh",
+   "hyp": "Il a dit qu'il avait fait un son de porte WiFi.",
+   "ref": "Il dit avoir conçu une sonnette de porte Wi-Fi.",
+   "chrf": 36.3,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1510",
+   "detected": "en",
+   "hyp": "L’ONU espère également finaliser un fonds pour aider les pays touchés par le réchauffement climatique à faire face aux impacts.",
+   "ref": "L'ONU espère également finaliser un fonds pour aider les pays touchés par le réchauffement climatique à faire face aux impacts.",
+   "chrf": 100.0,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1537",
+   "detected": "ko",
+   "hyp": "Vous pouvez voir les pyramides dans le noir et les pyramids dans la cage avant que l'événement ne commence.",
+   "ref": "Vous pouvez voir les pyramides dans l'obscurité et vous pouvez les voir en silence avant le début du spectacle.",
+   "chrf": 47.6,
+   "segments": 1
+  },
+  {
+   "lang": "ar",
+   "id": "1592",
+   "detected": "ar",
+   "hyp": "Quand je voyageai au début à l'excellence, les gens étaient peut-être patient et compréhensible en sachant que les voyageurs dans un nouveau pays ont besoin d'une adaptation",
+   "ref": "Au début, lorsque vous vous rendiez à l'étranger, les gens étaient probablement patients et compréhensifs, sachant que les voyageurs dans un nouveau pays doivent s'adapter.",
+   "chrf": 57.4,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1596",
+   "detected": "es",
+   "hyp": "Le focus des naturalisateurs et des philosophes a été mis sur les œuvres classiques, en particulier dans la version latine du texte biblique.",
+   "ref": "Les naturalistes et les philosophes se sont concentrés sur les textes anciens, et en particulier sur la Bible en latin.",
+   "chrf": 50.2,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1576",
+   "detected": "de",
+   "hyp": "Dans le cours, tous les problèmes abordés ici couvrent généralement beaucoup plus en détail. Voyage normal en combinaison avec l'expérience pratique.",
+   "ref": "Un cours couvrira normalement toutes les questions abordées ici de manière beaucoup plus détaillée, généralement avec une expérience pratique.",
+   "chrf": 52.9,
+   "segments": 2
+  },
+  {
+   "lang": "ko",
+   "id": "1525",
+   "detected": "ko",
+   "hyp": "Cette ville a plus d'atmosphère de l'Europe centrale que l'apparence turque authentique, mais la large est une bâtiment en verre à l'avant et des centres commerciaux modernes entre Tiyamtim authentique rouge et toit et le marché du XVIIIe siècle et les anciennes mosquées et monastères. Il y a des consultations.",
+   "ref": "Les larges boulevards, les bâtiments vitrés et les centres commerciaux modernes sont parsemés de toits traditionnels en tuiles rouges, du marché du XVIIIe siècle, et de vieilles mosquées et églises, bien que la ville ait une atmosphère qui rappelle plus l'Europe méditerranéenne que la Turquie traditionnelle.",
+   "chrf": 47.7,
+   "segments": 2
+  },
+  {
+   "lang": "hi",
+   "id": "1608",
+   "detected": "hi",
+   "hyp": "Il a dit qu'il avait perdu sa sœur et son ami. Deux personnes sur le chemin de la route. Ils se sont élevées et ils ont été déchirés.",
+   "ref": "J'ai perdu ma sœur et son amie, et sur mon chemin, il y avait deux personnes handicapées en fauteuil roulant, des gens qui ne faisaient que sauter et les pousser », a déclaré Armand Versace.",
+   "chrf": 33.6,
+   "segments": 3
+  },
+  {
+   "lang": "ru",
+   "id": "1554",
+   "detected": "ru",
+   "hyp": "Il a dit qu'il avait créé une porte qui fonctionnait à partir de Wi-Fi.",
+   "ref": "Il dit avoir conçu une sonnette de porte Wi-Fi.",
+   "chrf": 29.9,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1608",
+   "detected": "ja",
+   "hyp": "J’ai été en colère avec ma sœur et ses amis, mais il y avait deux personnes handicapées qui étaient sur une chaise de roulement dans la route, et des personnes qui se sont éteintes et se sont mises sur une chaîne de roulements, a déclaré le service d’Almanber.",
+   "ref": "J'ai perdu ma sœur et son amie, et sur mon chemin, il y avait deux personnes handicapées en fauteuil roulant, des gens qui ne faisaient que sauter et les pousser », a déclaré Armand Versace.",
+   "chrf": 46.8,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1631",
+   "detected": "ko",
+   "hyp": "Les anciens Etnis du Royaume-Uni étaient surpris de voir l'architecture mémorale des ancêtres et ce fut une architecture bien plus que mille ans, selon les critères de l'époque.",
+   "ref": "Les Égyptiens antiques du Nouvel Empire étaient émerveillés par les monuments de leurs prédécesseurs, qui avaient alors bien plus de mille ans.",
+   "chrf": 33.5,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1602",
+   "detected": "hi",
+   "hyp": "Le maître qui mange la terre dans le désert de la société des châtaires de la pâte de pain de légumes et de la masse de la vishesh rub est dédié à la masse de l'huile de soie et illumine l'huiles d'olive",
+   "ref": "La cuisine majorquine, comme celle des zones similaires de la Méditerranée, est basée sur le pain, les légumes et la viande (surtout du porc), et fait appel à l'huile d'olive.",
+   "chrf": 35.7,
+   "segments": 1
+  },
+  {
+   "lang": "ar",
+   "id": "1619",
+   "detected": "ar",
+   "hyp": "La plupart des signes sont exprimés par la Loi catholique, car elles sont considérées comme la première Loi officielle.",
+   "ref": "Toutefois, la plupart des panneaux sont uniquement en catalan, car la loi établit qu'il s'agit de la première langue officielle.",
+   "chrf": 41.5,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1640",
+   "detected": "de",
+   "hyp": "Sur les rues enflées et enflées, la responsabilité est faible et on ne peut pas conduire comme si on se trouvait sur un asphalte nu.",
+   "ref": "Sur les routes glacées et enneigées, le frottement est faible et vous ne pouvez pas conduire comme si vous étiez sur l'asphalte nu.",
+   "chrf": 49.3,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1559",
+   "detected": "hi",
+   "hyp": "Il est aussi facile de faire des mots dans la forme comparative, et pourquoi les mots de l'écriture sont exprimés comme ne sont pas écrits.",
+   "ref": "La prononciation est relativement facile en italien, car la plupart des mots sont prononcés exactement comme ils sont écrits",
+   "chrf": 31.5,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1609",
+   "detected": "ru",
+   "hyp": "Robin Uthppa a obtenu un nombre record de points dans la sortie 70 blessés pour 41 offres, et a remporté 11 quarts et deux six.",
+   "ref": "Robin Uthappa a obtenu le score le plus élevé des manches, 70 points en seulement 41 balles en frappant 11 fois quatre runs et 2 fois six runs.",
+   "chrf": 30.1,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1525",
+   "detected": "de",
+   "hyp": "Les grands boulevards glissés par les boudeaux et les centres commerciaux modernes sont caractérisés par des châteaux rouges classiques, le marché du XVIIIe siècle ainsi que les anciennes mosquées et églises, bien que la ville est plus précieuse d'éclater une atmosphère de l'Europe méditerranéenne que celle de la Turquie traditionnelle.",
+   "ref": "Les larges boulevards, les bâtiments vitrés et les centres commerciaux modernes sont parsemés de toits traditionnels en tuiles rouges, du marché du XVIIIe siècle, et de vieilles mosquées et églises, bien que la ville ait une atmosphère qui rappelle plus l'Europe méditerranéenne que la Turquie traditionnelle.",
+   "chrf": 65.3,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1581",
+   "detected": "de",
+   "hyp": "L'Amazone est également la plus large rivière de la Terre, partiellement jusqu'à 6 milles de large.",
+   "ref": "L'Amazone est également le fleuve le plus large de la planète, atteignant parfois 10 km de large.",
+   "chrf": 50.1,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1602",
+   "detected": "es",
+   "hyp": "La gastronomie de Majorque, comme celle d'autres régions similaires de la Méditerranée, est basée sur le pain, les légumes et la viande, en particulier le porc et utilise l'huile d'olive dans toutes ses recettes.",
+   "ref": "La cuisine majorquine, comme celle des zones similaires de la Méditerranée, est basée sur le pain, les légumes et la viande (surtout du porc), et fait appel à l'huile d'olive.",
+   "chrf": 69.0,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1588",
+   "detected": "de",
+   "hyp": "Selon la police, le conducteur du véhicule qui a attaqué les photographes ne sera probablement pas accusé.",
+   "ref": "Selon la police, il est peu probable que le conducteur du véhicule ayant heurté le photographe fasse l'objet de poursuites pénales.",
+   "chrf": 51.6,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1585",
+   "detected": "hi",
+   "hyp": "Comme le temps, comme la population ne se déplace pas dans les mains, comme les habitants de la Turquie commencent à s'enfoncer",
+   "ref": "Au fil du temps, à mesure que la nouvelle population s'adapte à son nouvel environnement, elle commence à ressembler de moins en moins à l'autre population.",
+   "chrf": 29.1,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1605",
+   "detected": "zh",
+   "hyp": "Parce que les animaux de lactés qui se trouvent sur le continent loin ne peuvent pas être lancés à long terme, ce qui rend le gros serpent des principales plantes de clavier dans les îles clonées.",
+   "ref": "En raison de la grande distance qui les sépare du continent, les mammifères n’ont pas pu aller au bout du voyage, faisant de la tortue géante le principal animal de pâturage des Galapagos.",
+   "chrf": 31.1,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1519",
+   "detected": "ja",
+   "hyp": "Dans de nombreux cas, en entrant dans un cours d'année de l'étranger, il est plus facile de rejoindre l'université après le projet.",
+   "ref": "Souvent, le fait d'avoir suivi des cours d'année sabbatique à l'étranger peut en fait vous donner de meilleures chances de faire des études supérieures dans votre pays.",
+   "chrf": 26.8,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1640",
+   "detected": "zh",
+   "hyp": "Sur les routes couvertes de neige, la friction est très petite. Vous ne pouvez pas conduire comme sur la route de la feuille de feu.",
+   "ref": "Sur les routes glacées et enneigées, le frottement est faible et vous ne pouvez pas conduire comme si vous étiez sur l'asphalte nu.",
+   "chrf": 48.3,
+   "segments": 2
+  },
+  {
+   "lang": "ar",
+   "id": "1658",
+   "detected": "ar",
+   "hyp": "Plusieurs pays dans le Prophète de la plate-forme d'affrontement ont échoué à regarder pour compétition sur seulement 18 médailles chaque jour",
+   "ref": "Avec seulement dix-huit médailles disponibles par jour, un certain nombre de pays n'ont pas réussi à monter sur le podium des médaillés.",
+   "chrf": 29.6,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1550",
+   "detected": "ko",
+   "hyp": "Les voyages en ski sont des règles de voyage que les amateurs appelés skiers font, qui réduisent leur calendrier de vacances à un endroit donné et planifient le temps de ski.",
+   "ref": "Le ski est une activité de voyage majeure qui compte de nombreux aficionados, parfois appelés « ski bums », qui organisent leurs vacances entières en fonction du ski dans des endroits spécifiques.",
+   "chrf": 36.7,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1549",
+   "detected": "ru",
+   "hyp": "Ces théories suggèrent que les gens ont une certaine nécessité ou un désir qui s'accumulent à l'intérieur au cours de la vieillesse.",
+   "ref": "Ces théories suggèrent que les gens ont certains besoins et/ou désirs qui ont été intériorisés au fur et à mesure de leur maturation vers l'âge adulte.",
+   "chrf": 45.3,
+   "segments": 1
+  },
+  {
+   "lang": "pt",
+   "id": "1609",
+   "detected": "pt",
+   "hyp": "Robin Yu Tapá a obtenu le score le plus élevé de l'Inins 70 courses en seulement 41 ballons en tirant 11, 4 et 2, 6",
+   "ref": "Robin Uthappa a obtenu le score le plus élevé des manches, 70 points en seulement 41 balles en frappant 11 fois quatre runs et 2 fois six runs.",
+   "chrf": 49.8,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1615",
+   "detected": "es",
+   "hyp": "Des millénaires plus tard, un homme appelé Aristarco a commenté que le système solaire tournait autour du Soleil.",
+   "ref": "Il y a quelques milliers d’années, un homme appelé Aristarque a affirmé que le système solaire se déplaçait autour du Soleil.",
+   "chrf": 58.4,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1523",
+   "detected": "zh",
+   "hyp": "Le résultat final est une victoire de 21 à 20 qui a fini avec 15 places de la Ligue des Noirs.",
+   "ref": "Le match s'est joué à un point, 21 à 20, mettant fin à la série de 15 victoires des All Blacks.",
+   "chrf": 29.4,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1528",
+   "detected": "en",
+   "hyp": "Certains festivals ont des zones de camping spéciales pour les familles avec de jeunes enfants.",
+   "ref": "Certains festivals disposent d'aires de camping spéciales pour les familles avec de jeunes enfants.",
+   "chrf": 83.5,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1598",
+   "detected": "ja",
+   "hyp": "Trois personnes étaient dans la maison lors de l'accident, mais aucun blessé n'était.",
+   "ref": "Bien que trois personnes aient été présentes dans la maison quand la voiture l'a percutée, aucune n'a été blessée.",
+   "chrf": 41.1,
+   "segments": 1
+  },
+  {
+   "lang": "pt",
+   "id": "1581",
+   "detected": "pt",
+   "hyp": "L'Amazonie est aussi la rivière la plus large de la Terre, parfois avec près de 10 km de largeur.",
+   "ref": "L'Amazone est également le fleuve le plus large de la planète, atteignant parfois 10 km de large.",
+   "chrf": 45.8,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1593",
+   "detected": "zh",
+   "hyp": "Le dernier rouleau en bois a été remplacé par le rouleau de fer en 1767 par la première orbite en fer.",
+   "ref": "Finalement, les roues en bois ont été remplacées par des roues en fer. En 1767, les premiers rails en fer ont fait leur apparition.",
+   "chrf": 34.9,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1634",
+   "detected": "ru",
+   "hyp": "Le Japon compte environ 7000 îles, dont le plus grand Hontyou, ce qui rend le Japon la septième plus grande île du monde.",
+   "ref": "Le Japon compte près de 7 000 îles (la plus grande étant Honshu), ce qui en fait la 7e plus grande île au monde !",
+   "chrf": 54.1,
+   "segments": 1
+  },
+  {
+   "lang": "ar",
+   "id": "1573",
+   "detected": "ar",
+   "hyp": "Un téléphone satellite n'est généralement pas un remplacement du téléphone portable si vous devez être à l'étranger avec une ligne de vision claire avec le satellite pour effectuer une appel téléphonique",
+   "ref": "Un téléphone satellite ne remplace généralement pas un téléphone portable, car il faut être à l'extérieur et avoir une vue dégagée sur le satellite pour passer un appel.",
+   "chrf": 58.6,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1589",
+   "detected": "ja",
+   "hyp": "La nature déterminante des caractéristiques de la sous-cultures peut être une combinaison de langues, beauté, religion, politique, politique, diffusion ou de ces éléments.",
+   "ref": "Les critères qui déterminent une sous-culture comme distincte peuvent être linguistiques, esthétiques, religieux, politiques, sexuels, géographiques ou une combinaison de facteurs.",
+   "chrf": 43.0,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1636",
+   "detected": "fr",
+   "hyp": "Les espagnols ont inauguré la période de la colonisation à laquelle elle durait trois siècles.",
+   "ref": "Les Espagnols ont inauguré la période de la colonisation, laquelle a duré trois siècles.",
+   "chrf": 85.8,
+   "segments": 1,
+   "wer": 21.4
+  },
+  {
+   "lang": "ar",
+   "id": "1555",
+   "detected": "ar",
+   "hyp": "Dans la cité, il y a une magnifique représentation marmorique de la salle de bain au-dessus d'une tombe",
+   "ref": "Dans le cimetière, on trouve d'intéressantes sculptures en marbre représentant des colombes sur certaines tombes.",
+   "chrf": 27.1,
+   "segments": 1
+  },
+  {
+   "lang": "pt",
+   "id": "1565",
+   "detected": "pt",
+   "hyp": "L’objectif principal de la science est de comprendre comment le monde fonctionne par le moyen scientifique, cette méthode qui guide et...",
+   "ref": "L'objectif principal de la science est de comprendre la façon dont le monde fonctionne grâce à la méthode scientifique. Cette méthode guide en fait la plupart des recherches scientifiques.",
+   "chrf": 59.8,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1651",
+   "detected": "ru",
+   "hyp": "Une option qui devient de plus en plus populaire pour ceux qui prévoient de prendre l'année académique est de voyager et d'apprendre.",
+   "ref": "Ceux qui prévoient une année sabbatique ont la possibilité d'apprendre en voyageant, et de plus en plus d'entre eux choisissent cette possibilité.",
+   "chrf": 42.1,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1648",
+   "detected": "zh",
+   "hyp": "Le canon n’a pas de forêt, donc le bois est très cher.",
+   "ref": "Comme il n'y avait pas de grandes forêts en terre de Canaan, le bois était extrêmement cher.",
+   "chrf": 22.7,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1640",
+   "detected": "fr",
+   "hyp": "Sur les routes glacées à enneiger, le frottement est faible et vous ne pouvez pas conduire quand vous étiez sur l'asphalt nu.",
+   "ref": "Sur les routes glacées et enneigées, le frottement est faible et vous ne pouvez pas conduire comme si vous étiez sur l'asphalte nu.",
+   "chrf": 79.6,
+   "segments": 1,
+   "wer": 20.8
+  },
+  {
+   "lang": "fr",
+   "id": "1570",
+   "detected": "fr",
+   "hyp": "Il n'avait pas non plus le pouvoir de déroger au loi fiscal, il y a 7 sur les droits de douane entre les États.",
+   "ref": "Il n'avait pas non plus le pouvoir de déroger aux lois fiscales ni à celles sur les droits de douane entre les États.",
+   "chrf": 79.6,
+   "segments": 1,
+   "wer": 29.2
+  },
+  {
+   "lang": "en",
+   "id": "1559",
+   "detected": "en",
+   "hyp": "La prononciation est relativement facile en italien car la plupart des mots sont prononcés exactement comme ils sont écrits.",
+   "ref": "La prononciation est relativement facile en italien, car la plupart des mots sont prononcés exactement comme ils sont écrits",
+   "chrf": 100.0,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1516",
+   "detected": "es",
+   "hyp": "Donnez au lieu toute la dignité, la solennité et le respect que vous améritez, ne brillez pas près de l'Holocauste ou du nazisme.",
+   "ref": "Veuillez traiter le site avec toute la dignité, la solennité et le respect qu'il mérite. Ne faites pas de blagues sur l'Holocauste ou les nazis.",
+   "chrf": 54.7,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1523",
+   "detected": "fr",
+   "hyp": "Le match s'est joué à un point, 21 à 20, mais est enfin à la série de 15 victoires des All Blacks.",
+   "ref": "Le match s'est joué à un point, 21 à 20, mettant fin à la série de 15 victoires des All Blacks.",
+   "chrf": 87.9,
+   "segments": 1,
+   "wer": 13.6
+  },
+  {
+   "lang": "ar",
+   "id": "1533",
+   "detected": "ar",
+   "hyp": "Plusieurs formules courantes sont équivalentes ou approximatives à la série de formules d'image avancée par voie de fil, le rapport de largeur à hauteur de cette",
+   "ref": "De nombreux formats courants (famille de formats APS, par exemple) sont égaux à ce rapport d’aspect ou s’en approchent de près.",
+   "chrf": 35.3,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1572",
+   "detected": "ja",
+   "hyp": "En deux heures, trois autres bombes ont explosé près de la station du chef.",
+   "ref": "Trois autres bombes ont explosé près des bâtiments du gouvernement en l'espace de deux heures.",
+   "chrf": 56.6,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1548",
+   "detected": "en",
+   "hyp": "Quand vous appelez quelqu'un qui est à des milliers de kilomètres, vous utilisez un satellite.",
+   "ref": "Lorsque vous appelez une personne qui se trouve à des milliers de kilomètres, vous utilisez un satellite.",
+   "chrf": 68.3,
+   "segments": 1
+  },
+  {
+   "lang": "ar",
+   "id": "1606",
+   "detected": "ar",
+   "hyp": "Les Portugais l'ont détruit et reconstruit sous le nom de la menace de Range seulement pour l'éloigner après le tremblement de terre de 1755",
+   "ref": "Les Portugais, qui après l'avoir détruite l'avaient reconstruite et baptisée Casa Branca, l'ont finalement abandonnée en 1755 après un tremblement de terre.",
+   "chrf": 45.8,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1536",
+   "detected": "en",
+   "hyp": "Les autorités locales ont averti les résidents de la région de l'usine à rester dans les intérieurs, à désactiver les air conditionnés et à ne pas boire d'eau de tapis.",
+   "ref": "Les autorités locales avertissent les habitants des environs de rester à l’intérieur, d’éteindre les climatiseurs et de ne pas boire l’eau du robinet.",
+   "chrf": 46.7,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1620",
+   "detected": "en",
+   "hyp": "Maintenant largement disponibles dans l'archipel, les cuisines japonaises disposent d'une gamme de plats simples et épuisés, des saveurs prédominantes, le favori japonais étant des chilies de pomme de terre, du sucre, en particulier du sucre de coco japonais, et de diverses épices aromatiques.",
+   "ref": "Maintenant, largement disponible dans tout l’archipel, la cuisine javanaise propose un éventail de plats simplement assaisonnés, les saveurs prédominantes que les Javanais privilégient étant les cacahuètes, les piments, le sucre (en particulier le sucre de coco javanais) et diverses épices aromatiques.",
+   "chrf": 59.5,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1564",
+   "detected": "ko",
+   "hyp": "Les médecins de la Mole pensaient que certains patients pouvaient être infectés par la maladie dans l'hôpital, dont au moins deux étaient des travailleurs hospitaliers sains.",
+   "ref": "Certains patients auraient contracté le virus à l’hôpital, selon le Dr Moll, et au moins deux d’entre eux faisaient partie du personnel de l’hôpital.",
+   "chrf": 43.9,
+   "segments": 1
+  },
+  {
+   "lang": "en",
+   "id": "1595",
+   "detected": "en",
+   "hyp": "Le bouddhisme tibétain est basé sur les enseignements du Bouddha, mais nous sommes étendus par le chemin de l'amour Mayana et par beaucoup de techniques du yoga indien.",
+   "ref": "Le bouddhisme tibétain est basé sur les enseignements de Bouddha, mais a été enrichi par le chemin de l'amour mahayana et par de nombreuses techniques du yoga indien.",
+   "chrf": 76.3,
+   "segments": 1
+  },
+  {
+   "lang": "ar",
+   "id": "1625",
+   "detected": "ar",
+   "hyp": "Les chanteurs célèbres traversent la ville des bougons ou des chansons religieuses pour les pieds de Shrichi",
+   "ref": "Des chanteurs célèbres dans tout le pays ont présenté des bhajans, ou chants de dévotion, aux pieds de Shri Shyam.",
+   "chrf": 42.5,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1628",
+   "detected": "ja",
+   "hyp": "Les matières premières de construction n'ont pas d'histoire plus que les ressembles produits en masse, mais elles sont parfois définies comme des produits osseux.",
+   "ref": "Des produits artisanaux peuvent être considérés comme des antiquités, même s’ils sont moins anciens que des produits industriels similaires.",
+   "chrf": 36.4,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1645",
+   "detected": "de",
+   "hyp": "Son All-Power gouvernait tout le monde, du roi au citoyen simple.",
+   "ref": "Son pouvoir omniprésent touchait tout le monde, du roi au roturier.",
+   "chrf": 45.8,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1551",
+   "detected": "hi",
+   "hyp": "Ils ne savent pas encore combien de gros cran et de grands cran sont-ils en train de se déplacer.",
+   "ref": "On essaie encore de déterminer quelle a été l'ampleur de l'accident et comment la Terre sera affectée.",
+   "chrf": 22.4,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1616",
+   "detected": "ko",
+   "hyp": "Les données scientifiques montrent maintenant que l'économie de carbone à grande échelle a été détruit dans un état stable qui a aidé l'évolution humaine au cours des deux millions d'années passées.",
+   "ref": "La science montre désormais que cette économie massivement basée sur le carbone a délogé la biosphère de son état de stabilité qui a soutenu l'évolution humaine pendant deux millions d'années.",
+   "chrf": 46.8,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1533",
+   "detected": "fr",
+   "hyp": "De nombreux formats courants, familles, de formats APS par exemple sans égaux, à ce rapport d'aspect ou sans rapproche de frais.",
+   "ref": "De nombreux formats courants (famille de formats APS, par exemple) sont égaux à ce rapport d’aspect ou s’en approchent de près.",
+   "chrf": 80.4,
+   "segments": 1,
+   "wer": 26.1
+  },
+  {
+   "lang": "ru",
+   "id": "1614",
+   "detected": "ru",
+   "hyp": "Ils savent bien voir la boue avec la vision nocturne et se déplacer presque invisiblement. Les décolots suivent la récolte, s'allument avec l'environnement et se mettent ensuite à la récolle.",
+   "ref": "Ils voient très bien dans l'obscurité grâce à leur vision nocturne, et se déplacent aussi très furtivement. Les ocelots traquent leurs proies en se fondant dans leur environnement avant de se jeter sur elles.",
+   "chrf": 39.5,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1577",
+   "detected": "ko",
+   "hyp": "Je ne me suis pas rendu compte, je n'ai pas été juste.",
+   "ref": "Cela ne me semblait pas logique ; ce n'était certainement pas juste.",
+   "chrf": 20.9,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1589",
+   "detected": "es",
+   "hyp": "Les caractéristiques qui distinguer une sous-culture peuvent être linguistiques, esthétiques, sexuelles, géographiques ou être liées à la religion ou à la politique, ou un mélange de facteurs.",
+   "ref": "Les critères qui déterminent une sous-culture comme distincte peuvent être linguistiques, esthétiques, religieux, politiques, sexuels, géographiques ou une combinaison de facteurs.",
+   "chrf": 64.2,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1572",
+   "detected": "de",
+   "hyp": "Des bombes ont détruit dans les heures de salle et loin des bâtiments gouvernementaux.",
+   "ref": "Trois autres bombes ont explosé près des bâtiments du gouvernement en l'espace de deux heures.",
+   "chrf": 49.8,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1526",
+   "detected": "hi",
+   "hyp": "Si vous êtes dans l'art de ce que l'art est en train de passer au jetre d'Interti, vous jouirez la nuit du soleil qui signifie que le soleil ne se lève pas au-dessus, vous jouirez la nuit du jour qui signifie qu'il est au-dessu du soleil.",
+   "ref": "Si vous visitez les régions arctiques ou antarctiques en hiver, vous pourrez découvrir la nuit polaire, durant laquelle le soleil ne se lève pas au-dessus de l'horizon.",
+   "chrf": 39.9,
+   "segments": 1
+  },
+  {
+   "lang": "pt",
+   "id": "1550",
+   "detected": "pt",
+   "hyp": "Le ski est une activité importante dans le voyage pour de nombreux enthousiastes parfois connus comme Ski Bums qui planifient des vacances entières seulement pour skier dans un endroit donné.",
+   "ref": "Le ski est une activité de voyage majeure qui compte de nombreux aficionados, parfois appelés « ski bums », qui organisent leurs vacances entières en fonction du ski dans des endroits spécifiques.",
+   "chrf": 49.9,
+   "segments": 1
+  },
+  {
+   "lang": "ko",
+   "id": "1648",
+   "detected": "ko",
+   "hyp": "Il n'y avait pas de forêt dans la ville, car les arbres étaient liés.",
+   "ref": "Comme il n'y avait pas de grandes forêts en terre de Canaan, le bois était extrêmement cher.",
+   "chrf": 32.2,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1607",
+   "detected": "ja",
+   "hyp": "C'est agréable de se promener dans un village d'intérêt à environ 30 minutes.",
+   "ref": "Cela vaut la peine de se promener pendant une demi-heure dans ce village fascinant.",
+   "chrf": 34.3,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1546",
+   "detected": "es",
+   "hyp": "La structure présentée par le plume suggère que sa fonction n'était pas liée au vol, mais qu'ils les utilisaient pour réguler la température ou comme indicateur de celle-ci. Les chercheurs prétendent que, bien que ce soit la cola d'un jeune dinosaur, la mousse analysée présente un trait du plume d'un adulte et ne",
+   "ref": "La structure des plumes suggère qu’elles n’étaient pas utilisées en vol mais plutôt pour la régulation ou l’affichage de la température. Les chercheurs ont suggéré que, même s’il s’agit de la queue d’un jeune dinosaure, l’échantillon montre un plumage d’adulte et non le duvet d’un poussin.",
+   "chrf": 48.5,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1587",
+   "detected": "ru",
+   "hyp": "d’un poulet ! Les premiers cas de la maladie ont été rapportés en juillet.",
+   "ref": "Les premiers cas de cette maladie saisonnière ont été déclarés fin juillet.",
+   "chrf": 51.1,
+   "segments": 2
+  },
+  {
+   "lang": "en",
+   "id": "1633",
+   "detected": "en",
+   "hyp": "Dans cette dynamique flotte de transport, tout le monde est en train de... Connectez-vous et soutenez un système de transport basé sur des voitures privées.",
+   "ref": "Dans cette navette de transport dynamique, chacun est en quelque sorte relié à un système de transport basé sur les voitures particulières et le soutient.",
+   "chrf": 55.3,
+   "segments": 2
+  },
+  {
+   "lang": "pt",
+   "id": "1532",
+   "detected": "pt",
+   "hyp": "Cent huit plats de Shampan Bihog qui étaient dans 56 repas différents, tels que des sucreries, des fruits, des noix, des plats, etc., qui dans l'hinduisme sont offerts à la divinité, ont été servi à Baba Shian.",
+   "ref": "108 assiettes de Chhappan Bhog (dans l'hindouisme, 56 aliments comestibles différents, comme des sucreries, des fruits, des noix, des plats etc. qui sont offerts à la divinité) ont été servis à Baba Shyam.",
+   "chrf": 64.4,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1599",
+   "detected": "es",
+   "hyp": "Il n’y a pas eu de changements dans la population originale qui ont encore besoin des mêmes adaptations que dans le passé.",
+   "ref": "La population d'origine n'a pas changé du tout, elle a toujours besoin des mêmes adaptations.",
+   "chrf": 55.9,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1519",
+   "detected": "zh",
+   "hyp": "Dans de nombreux cas, participer à l’étranger. Le programme d’études annuelles peut vous aider à revenir à l’école nationale.",
+   "ref": "Souvent, le fait d'avoir suivi des cours d'année sabbatique à l'étranger peut en fait vous donner de meilleures chances de faire des études supérieures dans votre pays.",
+   "chrf": 25.8,
+   "segments": 2
+  },
+  {
+   "lang": "ko",
+   "id": "1563",
+   "detected": "ko",
+   "hyp": "C'est un type de jeune dinosaur, mais les études disent que, en regardant les échantillons, on peut voir qu'il s'agit d'une gélule de corps sexuel et non d'un objet jeune.",
+   "ref": "Les scientifiques précisent qu'il s'agit certes de la queue d'un dinosaure juvénile, mais l'échantillon révèle un plumage appartenant à un individu adulte, et non à un jeune.",
+   "chrf": 36.3,
+   "segments": 1
+  },
+  {
+   "lang": "ru",
+   "id": "1600",
+   "detected": "ru",
+   "hyp": "Parmi les exemples de repos actif sur l'objet de la chasse, la chasse à la pêche, la photographie d'observation des oiseaux, les visites aux parcs et l'étude des informations sur l'écosystème.",
+   "ref": "La chasse, la pêche, la photographie, l’observation des oiseaux, la visite de parcs et l’étude des informations sur l’écosystème sont des exemples d’activités sur place.",
+   "chrf": 75.7,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1596",
+   "detected": "ja",
+   "hyp": "Les naturistes et les philosophes ont pris l'attention sur les anciens livres, en particulier la Bible écrite en latin.",
+   "ref": "Les naturalistes et les philosophes se sont concentrés sur les textes anciens, et en particulier sur la Bible en latin.",
+   "chrf": 63.9,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1558",
+   "detected": "fr",
+   "hyp": "aucune organisation ne soit innovante, sa direction doit créer une culture de l'innovation, des connaissances partagées et sa propre culture de l'apprentissage.",
+   "ref": "Avant qu'une organisation ne soit innovante, sa direction doit créer une culture de l'innovation, des connaissances partagées et sa propre culture de l'apprentissage.",
+   "chrf": 95.6,
+   "segments": 1,
+   "wer": 11.5
+  },
+  {
+   "lang": "ko",
+   "id": "1586",
+   "detected": "ko",
+   "hyp": "Son premier match était un match de pointe, qui n'a pas passé la finale dans le 1er tour, avec 36 joueurs sur 116 ayant obtenu les mêmes résultats dans ce match.",
+   "ref": "Elle a d'abord participé au slalom, où elle a obtenu un « did not finish » (DNF) lors de sa première course. 36 des 116 concurrents ont obtenu le même résultat dans cette course.",
+   "chrf": 29.5,
+   "segments": 1
+  },
+  {
+   "lang": "zh",
+   "id": "1579",
+   "detected": "zh",
+   "hyp": "Le rapport a averti que personne ne peut garantir toute action actuellement prises en Irak. Pour empêcher la violence croissante dans les guerres sectaires ou pour aller vers le chaos.",
+   "ref": "Il avertit que personne ne peut garantir que toute action en Irak à ce stade mettra fin à la guerre sectaire, à la violence croissante ou au glissement vers le chaos.",
+   "chrf": 60.8,
+   "segments": 2
+  },
+  {
+   "lang": "pt",
+   "id": "1590",
+   "detected": "pt",
+   "hyp": "La bière locale principale est la numéro un. Il n'est pas une bière préparée, mais il est agréable et rafraîchissant. L'autre bière locale s'appelle Manta.",
+   "ref": "La principale bière locale est la « Number One », une bière assez ordinaire, mais savoureuse et rafraîchissante. Il existe aussi une autre bière locale, la « Manta ».",
+   "chrf": 55.0,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1607",
+   "detected": "hi",
+   "hyp": "Le temps n’est pas un délai de défaut.",
+   "ref": "Cela vaut la peine de se promener pendant une demi-heure dans ce village fascinant.",
+   "chrf": 11.1,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1629",
+   "detected": "es",
+   "hyp": "Bien qu'il y ait des rapports indiquant que le nombre officiel de morts est de 8 et les autorités ont confirmé que près de 30 personnes ont été blessées, Les chiffres officiels ne sont pas encore connus.",
+   "ref": "Certains rapports portent le nombre officiel de morts à huit, et des rapports officiels confirment que jusqu'à 30 personnes ont été blessées ; mais les chiffres définitifs ne sont pas encore connus.",
+   "chrf": 64.4,
+   "segments": 2
+  },
+  {
+   "lang": "zh",
+   "id": "1559",
+   "detected": "zh",
+   "hyp": "L'expression italienne est relativement facile car la plupart des mots sont prononcés de façon identique à l'écriture.",
+   "ref": "La prononciation est relativement facile en italien, car la plupart des mots sont prononcés exactement comme ils sont écrits",
+   "chrf": 60.8,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1604",
+   "detected": "ja",
+   "hyp": "En tant que NSA, il a fait part de la couture, du contrat de Camp David de 1978, de la normalisation des relations entre les États-Unis et le Chinois à la fin des années 1970, de la révolution iranienne qui a conduit à l'incident Iran One en 1979 et de l'évolution soviétique en Afghanistan en 1979, etc. Il a traité les problèmes du monde de manière extérieure.",
+   "ref": "Pendant son temps au sein de la NSA, il a aidé Carter à résoudre diplomatiquement des questions internationales telles que les accords de Camp David, en 1978, la normalisation des relations entre les États-Unis et la Chine à la fin des années 1970, la révolution iranienne et ses conséquences comme la prise d'otages en Iran, en 1979, et l'invasion des forces soviétiques en Afghanistan, en 1979.",
+   "chrf": 52.3,
+   "segments": 2
+  },
+  {
+   "lang": "fr",
+   "id": "1652",
+   "detected": "fr",
+   "hyp": "La principale religion en Moldavi est le christianisme orthodoxe.",
+   "ref": "La principale religion en Moldavie est le christianisme orthodoxe.",
+   "chrf": 95.4,
+   "segments": 1,
+   "wer": 11.1
+  },
+  {
+   "lang": "ko",
+   "id": "1527",
+   "detected": "ko",
+   "hyp": "Le skiur polonais, Maki Kresel et la guitare Anna Ogazin Skaya ont terminé leur match sur le 13e rang de la Super League. Le 24e siège du Sud-Est est en tête de la Coupe du Nord.",
+   "ref": "Le skieur polonais malvoyant Maciej Krezel et sa guide Anna Ogarzynska ont terminé à la treizième place du Super-G. Le sud coréen Jong Seork Park a terminé à la vingt-quatrième place du Super-G assis masculin.",
+   "chrf": 33.4,
+   "segments": 2
+  },
+  {
+   "lang": "es",
+   "id": "1633",
+   "detected": "es",
+   "hyp": "Dans cette lanceuse de transfert dynamique, tous sont d'une certaine manière connectés à un système de transport passé dans l'utilisation des voitures privées et le soutiennent.",
+   "ref": "Dans cette navette de transport dynamique, chacun est en quelque sorte relié à un système de transport basé sur les voitures particulières et le soutient.",
+   "chrf": 53.7,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1634",
+   "detected": "ja",
+   "hyp": "Le Japon compte environ 7000 îles dont la plus grande est considérée comme la septième plus grande île du monde.",
+   "ref": "Le Japon compte près de 7 000 îles (la plus grande étant Honshu), ce qui en fait la 7e plus grande île au monde !",
+   "chrf": 54.3,
+   "segments": 1
+  },
+  {
+   "lang": "es",
+   "id": "1510",
+   "detected": "es",
+   "hyp": "L’ONU a l’intention de compléter un fonds d’aide en faveur des pays victimes des effets du réchauffement climatique, afin de pouvoir faire face à leur impact.",
+   "ref": "L'ONU espère également finaliser un fonds pour aider les pays touchés par le réchauffement climatique à faire face aux impacts.",
+   "chrf": 48.8,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1514",
+   "detected": "hi",
+   "hyp": "Quand les guillons ont été arrêtés après la bataille, le lycée de l'hôpital est arrivé, alors le conducteur de l'enfant s'est arrêté dans un prisonnier inondé et a fait l'objet d'un lot dans son coatrium.",
+   "ref": "Une fois la bagarre arrêtée après que les blessés ont été conduits à l'infirmerie, environ 40 des détenus restants sont restés dans la cour, refusant de retourner dans leur cellule.",
+   "chrf": 30.4,
+   "segments": 1
+  },
+  {
+   "lang": "pt",
+   "id": "1574",
+   "detected": "pt",
+   "hyp": "Les températures sont rarement inférieures au gel, mais le vent et l'humidité combinées font de la sensation plus froide que ce que montre le thermomètre.",
+   "ref": "L'hiver peut être trompeusement froid : les températures descendent rarement en dessous de zéro, mais le vent et l'humidité se combinent pour donner l'impression qu'il fait plus froid que ce que dit le thermomètre.",
+   "chrf": 46.6,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1628",
+   "detected": "de",
+   "hyp": "Les produits à main peuvent être appelés antiques, bien qu'ils soient plus jeunes que les produits similaires de maste et de production.",
+   "ref": "Des produits artisanaux peuvent être considérés comme des antiquités, même s’ils sont moins anciens que des produits industriels similaires.",
+   "chrf": 43.2,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1625",
+   "detected": "ja",
+   "hyp": "Des sages célèbres, rassemblés de toute la terre, ont consacré leurs résultats à leurs pieds doux.",
+   "ref": "Des chanteurs célèbres dans tout le pays ont présenté des bhajans, ou chants de dévotion, aux pieds de Shri Shyam.",
+   "chrf": 27.3,
+   "segments": 1
+  },
+  {
+   "lang": "ja",
+   "id": "1575",
+   "detected": "ja",
+   "hyp": "Israël demande une continuation de la médiation dans les pays religieux pendant dix ans, alors que le temps d'interview accordé par le gouvernement palestinien est de cinq ans.",
+   "ref": "Israël exige une présence militaire permanente dans la vallée pour une durée de dix années à compter de la signature d'un accord, tandis que l'Autorité palestinienne ne consent qu'à une durée de cinq ans.",
+   "chrf": 33.9,
+   "segments": 1
+  },
+  {
+   "lang": "fr",
+   "id": "1656",
+   "detected": "fr",
+   "hyp": "La police est déclarée qu'il semblerait que le corps se trouvait là depuis un jour environ.",
+   "ref": "La police a déclaré qu’il semblerait que le corps se trouvait là depuis un jour environ.",
+   "chrf": 90.3,
+   "segments": 1,
+   "wer": 11.8
+  },
+  {
+   "lang": "en",
+   "id": "1531",
+   "detected": "en",
+   "hyp": "La plupart des îles africaines sont dans l'océan Indien, à l'est de la côte de l'Afrique.",
+   "ref": "Les îles de l'Afrique de l'Est se situent dans l'océan Indien, au large de la côte est africaine.",
+   "chrf": 60.1,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1536",
+   "detected": "de",
+   "hyp": "Les autorités locales encouragent les habitants près de l'usine à s'arrêter dans les bâtiments, à éteindre les airs et à ne pas boire d'eau de conduite.",
+   "ref": "Les autorités locales avertissent les habitants des environs de rester à l’intérieur, d’éteindre les climatiseurs et de ne pas boire l’eau du robinet.",
+   "chrf": 51.0,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1513",
+   "detected": "hi",
+   "hyp": "L'Argentine est connue pour ses meilleurs poules et nourrissons au monde",
+   "ref": "L'Argentine est connue pour avoir une des meilleures équipes et parmi les meilleurs joueurs de polo dans le monde.",
+   "chrf": 43.9,
+   "segments": 1
+  },
+  {
+   "lang": "pt",
+   "id": "1639",
+   "detected": "pt",
+   "hyp": "Comme les étudiants sont souvent la public la plus critique, l'auteur du blog commence à s'engager pour améliorer l'écriture et éviter les critiques.",
+   "ref": "Comme les étudiants sont souvent le public le plus critique, l'auteur du blog commence à s'efforcer d'améliorer son écriture pour éviter les critiques.",
+   "chrf": 77.9,
+   "segments": 1
+  },
+  {
+   "lang": "de",
+   "id": "1616",
+   "detected": "de",
+   "hyp": "La science montre maintenant que cette économie de carbone massive a détourné la biosphère d’une de ses conditions stables, qui a porté l’évolution humaine au cours des deux millions d’années.",
+   "ref": "La science montre désormais que cette économie massivement basée sur le carbone a délogé la biosphère de son état de stabilité qui a soutenu l'évolution humaine pendant deux millions d'années.",
+   "chrf": 61.1,
+   "segments": 1
+  },
+  {
+   "lang": "hi",
+   "id": "1609",
+   "detected": "hi",
+   "hyp": "Robin Utabah a fait un chasser de la Padike Soro avec l'aide de deux chouettes et de Guyara Chonko dans seulement trente ballons.",
+   "ref": "Robin Uthappa a obtenu le score le plus élevé des manches, 70 points en seulement 41 balles en frappant 11 fois quatre runs et 2 fois six runs.",
+   "chrf": 25.2,
+   "segments": 1
+  }
+ ]
+}
