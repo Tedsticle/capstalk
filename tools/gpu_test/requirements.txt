@@ -1,0 +1,21 @@
+# The second environment (.venv-dml) for the DirectML engine and the graphics-card test kit:
+#
+#   py -3.12 -m venv .venv-dml
+#   .venv-dml\Scripts\python.exe -m pip install -r tools\gpu_test\requirements.txt
+#   .venv-dml\Scripts\python.exe -m pip install --no-deps faster-whisper==1.2.1
+#
+# faster-whisper goes in separately and without its dependencies: it asks for "onnxruntime", which
+# would be installed next to onnxruntime-directml (same module name) and take its place.
+onnxruntime-directml==1.24.4
+ctranslate2==4.8.5
+numpy==2.5.4
+huggingface_hub==2.4.0
+tokenizers==0.23.3
+av==19.0.2
+tqdm==4.70.1
+sentencepiece==0.2.3
+PySide6-Essentials==6.12.0
+comtypes==1.5.0
+opencc-python-reimplemented==0.1.7
+psutil==7.2.2
+pyinstaller==6.22.3
