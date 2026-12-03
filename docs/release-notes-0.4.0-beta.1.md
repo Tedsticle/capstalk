@@ -52,6 +52,6 @@ The full guide is in the [README](https://github.com/Tedsticle/capstalk#readme)
 SHA-256, to compare with `Get-FileHash .\CapsTalkSetup.exe -Algorithm SHA256`:
 
 ```
-2497e523bd4cb4114b0542d7cd20959fa8296d89bfd3200a0204c138fa3f3d12  CapsTalkSetup.exe
-a44232cee0eee3f16976dfa8009bab8e0561a86562074b82592a2dd0572f7dfe  CapsTalk.zip
+52a4a202cec9189e05109d40bd702ca728b9d85b828e060c2959bfa60083e167  CapsTalkSetup.exe
+909d3892594d3ceee55ef85d12819d31ef15502475cbe4da317688731fbea5cc  CapsTalk.zip
 ```
