@@ -1,13 +1,18 @@
-# CapsTalk 0.4.0 beta 1
+# CapsTalk 0.4.0 beta 2
 
-Text for the GitHub release (tag `v0.4.0-beta.1`, marked "Pre-release"). Attach
-`CapsTalkSetup.exe` and `CapsTalk.zip` from `dist\release 0.4.0-beta.1`.
+Text for the GitHub release (tag `v0.4.0-beta.2`, marked "Pre-release"). Attach
+`CapsTalkSetup.exe` and `CapsTalk.zip` from `dist\release 0.4.0-beta.2`.
 
 ---
 
 The first test version of CapsTalk (called "Discord Translator" until now): live translated
 subtitles for voice chat, shown over your game. It runs entirely on your PC, and nothing anyone
 says is sent anywhere.
+
+Beta 2 replaces beta 1, which was withdrawn a few hours after it went up: its licence file
+(`THIRD_PARTY_NOTICES.txt`) contained a block of unreadable data that did not belong there. The
+program itself is unchanged. If you installed beta 1, run this installer over it: your settings
+and the downloaded models are kept.
 
 This is an early test version. Expect rough edges, and please use **Report a glitch…** in the app
 when you meet one: it shows exactly what it sends, and never what anyone said.
@@ -52,6 +57,6 @@ The full guide is in the [README](https://github.com/Tedsticle/capstalk#readme)
 SHA-256, to compare with `Get-FileHash .\CapsTalkSetup.exe -Algorithm SHA256`:
 
 ```
-52a4a202cec9189e05109d40bd702ca728b9d85b828e060c2959bfa60083e167  CapsTalkSetup.exe
-909d3892594d3ceee55ef85d12819d31ef15502475cbe4da317688731fbea5cc  CapsTalk.zip
+be5fef4c9f2a9b415d093f1bf34d48b667d6c2208943b627a3d7bf5503f4024b  CapsTalkSetup.exe
+1c549d6b2841ec7f0a1ab1a39d3f627248314bebce12a9b1052688fc6d8a8bb6  CapsTalk.zip
 ```

@@ -38,6 +38,11 @@ rem The licence and the notices also sit next to the program, where people can f
 copy /y LICENSE "dist\%APP_ID%\LICENSE.txt" >nul
 copy /y THIRD_PARTY_NOTICES.txt "dist\%APP_ID%\THIRD_PARTY_NOTICES.txt" >nul
 
+rem Nothing about the PC that builds this (its user folder, this folder, its name) may be in
+rem the repository's files or in the program. Checked before anything is zipped.
+%PY% tools\check_private.py "dist\%APP_ID%"
+if errorlevel 1 exit /b 1
+
 %PY% -c "import shutil; shutil.make_archive(r'dist\%APP_ID%', 'zip', 'dist', '%APP_ID%')"
 if errorlevel 1 exit /b 1
 
