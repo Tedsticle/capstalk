@@ -184,6 +184,16 @@ check("a report can be sent", report.send(title, body) == 7)
 sent, auth = received["calls"][-1]
 check("the sent report is exactly what was shown", sent["title"] == title and sent["body"] == body)
 check("the key is used", auth == "Bearer test-key")
+check("a glitch is labelled as a glitch", sent["labels"] == ["glitch-report"])
+wish, wish_body = report.compose(cfg, f"Please add a bigger font, says {user}", "Listening to Discord", "idea")
+check("a suggestion has its own title", wish.startswith("Suggestion (") and "Glitch" not in wish)
+check("a suggestion carries the idea and the version, nothing about the PC",
+      "bigger font" in wish_body and "- App:" in wish_body and "Graphics" not in wish_body
+      and "Recent log" not in wish_body and "Listening to" not in wish_body)
+check("a suggestion has no Windows user name", len(user) < 3 or user.lower() not in (wish + wish_body).lower())
+check("a suggestion can be sent", report.send(wish, wish_body, "idea") == 7)
+check("a suggestion gets its own label, so the two can be told apart",
+      received["calls"][-1][0]["labels"] == ["suggestion"])
 received["reject_labels"] = True
 check("a report still goes through without the label", report.send(title, body) == 7)
 server.shutdown()
@@ -312,6 +322,15 @@ check("a restarted copy waits for the old one, then gives up",
 program, arguments = app_module.restart_command()
 check("a restart starts this same program, marked as a restart",
       program == sys.executable and arguments[-1] == app_module.RESTART_FLAG)
+
+# ---- light and dark looks ------------------------------------------------------------
+from dtx import theme  # noqa: E402
+
+check("dark and light are followed when chosen", theme.wants_dark("dark") and not theme.wants_dark("light"))
+check("otherwise the app follows Windows",
+      theme.wants_dark("system", True) and not theme.wants_dark("system", False))
+check("a new user's look is one the app knows", DEFAULTS["theme"] in theme.CHOICES)
+check("every colour of the light look has a dark one", set(theme.LIGHT) <= set(theme.DARK))
 
 # ---- a setting changed while a download is running ----------------------------------
 # Found on 2026-12-02 in the installed copy: changing "Listen to" during the first download froze

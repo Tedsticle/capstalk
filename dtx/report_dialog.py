@@ -1,4 +1,5 @@
-"""The "Report a glitch" window: describe the problem, see exactly what is sent, send it."""
+"""The "Report a glitch" window: describe the problem, see exactly what is sent, send it.
+The same window, with other words, is "Suggest an idea" (kind="idea")."""
 import threading
 import time
 
@@ -6,7 +7,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout
 
-from . import downloads, report
+from . import downloads, report, theme
 from .i18n import tr
 
 _last_sent = [0.0]
@@ -16,15 +17,18 @@ MIN_GAP_S = 60  # one report a minute is plenty; this also stops a stuck button 
 class ReportDialog(QDialog):
     _finished = Signal(bool, str)
 
-    def __init__(self, cfg, status="", parent=None):
+    def __init__(self, cfg, status="", parent=None, kind="glitch"):
         super().__init__(parent)
         self.cfg = cfg
         self._status = status
-        self.setWindowTitle(tr("Report a glitch"))
+        self._kind = kind
+        idea = kind == "idea"
+        self.setWindowTitle(tr("Suggest an idea") if idea else tr("Report a glitch"))
         self.setMinimumWidth(560)
         box = QVBoxLayout(self)
 
-        box.addWidget(QLabel(tr("What went wrong? A sentence or two helps a lot.")))
+        box.addWidget(QLabel(tr("What would you like added or changed? A sentence or two is enough.") if idea
+                             else tr("What went wrong? A sentence or two helps a lot.")))
         self.description = QPlainTextEdit()
         self.description.setFixedHeight(80)
         self.description.textChanged.connect(self._refresh)
@@ -36,7 +40,7 @@ class ReportDialog(QDialog):
         box.addWidget(QLabel(tr("Exactly this will be sent. Nothing anyone said is included.")))
         self.preview = QPlainTextEdit()
         self.preview.setReadOnly(True)
-        self.preview.setMinimumHeight(240)
+        self.preview.setMinimumHeight(120 if idea else 240)
         self.preview.setStyleSheet("font-family: Consolas, monospace; font-size: 12px;")
         box.addWidget(self.preview)
 
@@ -69,11 +73,10 @@ class ReportDialog(QDialog):
     def _note(text):
         note = QLabel(text)
         note.setWordWrap(True)
-        note.setStyleSheet("color: gray;")
-        return note
+        return theme.mark(note, "muted")
 
     def _compose(self):
-        return report.compose(self.cfg, self.description.toPlainText(), self._status)
+        return report.compose(self.cfg, self.description.toPlainText(), self._status, self._kind)
 
     def _refresh(self):
         title, body = self._compose()
@@ -93,7 +96,7 @@ class ReportDialog(QDialog):
 
         def work():
             try:
-                report.send(title, body)
+                report.send(title, body, self._kind)
                 self._finished.emit(True, "")
             except Exception as e:  # noqa: BLE001
                 offline = downloads.kind_of(e) == "offline"

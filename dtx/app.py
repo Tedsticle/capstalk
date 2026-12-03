@@ -11,7 +11,7 @@ from PySide6.QtCore import QObject, QPoint, QProcess, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QColor, QDesktopServices, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-from . import i18n, updates, winsys
+from . import i18n, theme, updates, winsys
 from .appinfo import APP_ID, APP_NAME, PUBLISHER, VERSION
 from .config import DATA_DIR, LOG_DIR, Config
 from .i18n import tr
@@ -108,6 +108,7 @@ class App:
         s.edit_toggled.connect(self.set_edit_mode)
         s.test_message.connect(self._test_message)
         s.report_requested.connect(self.report_glitch)
+        s.idea_requested.connect(self.suggest_idea)
         s.open_url.connect(self._open_url)
         h.changed.connect(lambda key: (self._on_changed(key), s.refresh_all()))
         h.preset_applied.connect(lambda: (self._on_changed("device"), s.refresh_all()))
@@ -116,6 +117,7 @@ class App:
         h.test_message.connect(self._test_message)
         h.advanced_requested.connect(self.show_settings)
         h.report_requested.connect(self.report_glitch)
+        h.idea_requested.connect(self.suggest_idea)
         h.retry_requested.connect(self.engine.restart)
         h.open_url.connect(self._open_url)
         h.restart_requested.connect(self.restart)
@@ -181,6 +183,9 @@ class App:
 
     def report_glitch(self):
         ReportDialog(self.cfg, self._status_text, self.home if self.home.isVisible() else None).exec()
+
+    def suggest_idea(self):
+        ReportDialog(self.cfg, self._status_text, self.home if self.home.isVisible() else None, "idea").exec()
 
     def set_overlay_visible(self, on):
         self.overlay.setVisible(on)
@@ -249,7 +254,10 @@ class App:
 
     def _on_changed(self, key):
         self._save_timer.start(400)
-        if key.startswith("hotkey_"):
+        if key == "theme":
+            theme.apply(self.qt, self.cfg["theme"])
+            self.home.restyle()
+        elif key.startswith("hotkey_"):
             self._register_hotkeys()
         elif key in ENGINE_KEYS:
             self._restart_timer.start(600)
@@ -374,6 +382,7 @@ def main():
     qt_app.setQuitOnLastWindowClosed(False)
     qt_app.setWindowIcon(_make_icon())
     cfg = Config()
+    theme.apply(qt_app, cfg["theme"])
     first_run = not cfg["setup_done"]
     if first_run and not SetupDialog(cfg).exec():
         return 0

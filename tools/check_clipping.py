@@ -2,8 +2,9 @@
 
   python tools/check_clipping.py
 
-Builds each window off-screen in each language and reports any control whose
-text needs more width than it was given.
+Builds each window off-screen in each language, in the light and in the dark look
+(they use different widget styles, so text fits differently), and reports any
+control whose text needs more width than it was given.
 """
 import os
 import sys
@@ -16,7 +17,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QLabel, QPush
 
 import urllib.error  # noqa: E402
 
-from dtx import downloads, i18n  # noqa: E402
+from dtx import downloads, i18n, theme  # noqa: E402
 from dtx.config import DEFAULTS, Config  # noqa: E402
 from dtx.home_window import HomeWindow, LanguagePicker  # noqa: E402
 from dtx.report_dialog import ReportDialog  # noqa: E402
@@ -43,7 +44,9 @@ def clipped(window, screen):
 def main():
     app = QApplication([])
     total = 0
-    for lang in ["en"] + sorted(c for c in i18n.available() if c != "en") + ["zh-TW"]:
+    languages = ["en"] + sorted(c for c in i18n.available() if c != "en") + ["zh-TW"]
+    for look, lang in [(look, lang) for look in ("light", "dark") for lang in languages]:
+        theme.apply(app, look)
         i18n.set_language(lang)
         cfg = Config()
         cfg.save = lambda: None
@@ -64,9 +67,10 @@ def main():
         home.show_language_notice(always=True)
         picker = LanguagePicker(cfg)
         report = ReportDialog(cfg, i18n.tr("Listening to {}").format("Discord"))
+        idea = ReportDialog(cfg, "", None, "idea")
         settings = SettingsWindow(cfg)
         settings.set_hotkey_failures([])
-        for name, w in (("setup", setup), ("main", home), ("picker", picker), ("report", report),
+        for name, w in (("setup", setup), ("main", home), ("picker", picker), ("report", report), ("idea", idea),
                         ("advanced", settings)):
             w.show()
             for _ in range(4):
@@ -83,7 +87,7 @@ def main():
             else:
                 found += clipped(w, name)
             w.hide()
-        print(f"{lang}: {len(found)} clipped")
+        print(f"{look} {lang}: {len(found)} clipped")
         for screen, text, why in found:
             print(f"   {screen}: {text!r} ({why})")
         total += len(found)

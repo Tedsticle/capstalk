@@ -5,6 +5,10 @@ the Windows version and graphics card, the settings that change how the app
 behaves, and the last lines of app.log (status and errors only). It never holds
 subtitles, transcripts or anything anyone said, and the person sees the exact
 text before it goes anywhere (report_dialog.py).
+
+"Suggest an idea" goes the same way with its own title and label, so glitches and
+wishes can be told apart on the project page. It holds only the idea, the app
+version and the language: nothing about the PC is needed to read a wish.
 """
 import base64
 import json
@@ -22,6 +26,8 @@ from .tiers import current_tier
 from .winsys import app_label, graphics_cards
 
 LOG_LINES = 40
+# kind of report -> the label its issue gets on the project page
+LABELS = {"glitch": "glitch-report", "idea": "suggestion"}
 _MASK = b"subtitles-not-secrets"
 
 
@@ -61,10 +67,15 @@ def log_tail(lines=LOG_LINES):
         return ""
 
 
-def compose(cfg, description, status=""):
+def compose(cfg, description, status="", kind="glitch"):
     """(title, body) of the report. Everything in it is shown to the user first."""
     description = " ".join(description.split())
     summary = description[:70] + ("…" if len(description) > 70 else "")
+    if kind == "idea":
+        lines = ["**Suggestion**", description or "(not described)", "",
+                 f"- App: {APP_NAME} {VERSION}",
+                 f"- Language: {cfg['my_language']}"]
+        return scrub(f"Suggestion ({VERSION}): {summary or 'no description'}"), scrub("\n".join(lines))
     title = f"Glitch report ({VERSION}): {summary or 'no description'}"
     source = "all system audio" if cfg["capture_all"] else app_label(cfg["source_exe"])
     heard = str(cfg["languages"]).strip() or "any"
@@ -125,7 +136,7 @@ def can_send():
     return bool(_key())
 
 
-def send(title, body):
+def send(title, body, kind="glitch"):
     """Create the issue. Returns its number; raises OSError (or a subclass) when it could not be sent."""
     url = _test_override("DTX_REPORT_URL") or f"https://api.github.com/repos/{REPO}/issues"
     headers = {"User-Agent": APP_ID, "Accept": "application/vnd.github+json",
@@ -138,7 +149,7 @@ def send(title, body):
             return json.load(r).get("number", 0)
 
     try:
-        return post({"title": title, "body": body, "labels": ["glitch-report"]})
+        return post({"title": title, "body": body, "labels": [LABELS[kind]]})
     except urllib.error.HTTPError as e:
         if e.code != 422:
             raise

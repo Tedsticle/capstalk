@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDoubleSpinBo
                                QProgressBar, QPushButton, QSpinBox, QTabWidget, QVBoxLayout,
                                QWidget)
 
-from . import vocab
+from . import theme, vocab
 from .appinfo import APP_NAME, IS_BETA, RELEASES_URL, REPO, version_label
 from .config import APP_DIR
 from .i18n import tr
@@ -21,6 +21,7 @@ class SettingsWindow(QWidget):
     edit_toggled = Signal(bool)
     test_message = Signal()
     report_requested = Signal()
+    idea_requested = Signal()
     open_url = Signal(str)
 
     def __init__(self, cfg):
@@ -39,7 +40,7 @@ class SettingsWindow(QWidget):
         root.addWidget(tabs)
         self.status = QLabel(tr("Starting…"))
         self.status.setWordWrap(True)
-        self.status.setStyleSheet("color: gray;")
+        theme.mark(self.status, "muted")
         root.addWidget(self.status)
 
     # ---- control helpers -------------------------------------------------
@@ -155,8 +156,7 @@ class SettingsWindow(QWidget):
     def _note(text):
         note = QLabel(tr(text))
         note.setWordWrap(True)
-        note.setStyleSheet("color: gray;")
-        return note
+        return theme.mark(note, "muted")
 
     # ---- tabs ------------------------------------------------------------
     def _overlay_tab(self):
@@ -324,14 +324,19 @@ class SettingsWindow(QWidget):
         form.addRow(self._note("Free software under the GNU General Public License, version 3. "
                                "It comes with no warranty."))
         self._add(form, "", self._check("check_updates", "Look for a newer version when the app starts"))
+        self._add(form, "Appearance", self._combo("theme", [("Same as Windows", "system"),
+                                                            ("Light mode", "light"), ("Dark mode", "dark")]))
         report = QPushButton(tr("Report a glitch…"))
         report.clicked.connect(self.report_requested)
+        idea = QPushButton(tr("Suggest an idea…"))
+        idea.clicked.connect(self.idea_requested)
         releases = QPushButton(tr("Open the download page"))
         releases.clicked.connect(lambda: self.open_url.emit(RELEASES_URL))
         licences = QPushButton(tr("Licences and credits"))
         licences.clicked.connect(self._open_notices)
         row = QHBoxLayout()
         row.addWidget(report)
+        row.addWidget(idea)
         row.addWidget(releases)
         row.addWidget(licences)
         row.addStretch(1)

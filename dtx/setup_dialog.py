@@ -3,7 +3,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QGridLayout, QLabel, QPushButton,
                                QVBoxLayout, QWidget)
 
-from . import hardware, i18n
+from . import hardware, i18n, theme
 from .appinfo import APP_NAME
 from .i18n import tr
 from .languages import LANGUAGES, base, label as lang_label, name_for, system_language
@@ -50,7 +50,7 @@ class SetupDialog(QDialog):
         def note(text):
             n = QLabel(text)
             n.setWordWrap(True)
-            n.setStyleSheet("color: gray;")
+            theme.mark(n, "muted")
             box.addWidget(n)
 
         note(tr("Live translated subtitles for voice chat, games and anything else you hear on this PC."))

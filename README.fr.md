@@ -78,6 +78,8 @@ liste **Écouter**.
 | Les sous-titres ont du retard ou le jeu saccade | Choisissez un mode plus léger dans **Performances**. |
 | Les mots de votre jeu sont mal écrits | Choisissez le jeu dans **Vocabulaire de jeu** (Hunt: Showdown est inclus). |
 | Autre chose | Cliquez sur **Signaler un problème…**. La fenêtre montre exactement ce qui sera envoyé, et jamais ce que quelqu'un a dit. |
+| Vous avez une idée ou un souhait | Cliquez sur **Proposer une idée…**. Seuls votre texte, la version de l'application et votre langue sont envoyés. |
+| La fenêtre est trop claire | **Paramètres avancés… → À propos → Apparence** : choisissez **Mode sombre**. |
 
 ## Raccourcis clavier
 

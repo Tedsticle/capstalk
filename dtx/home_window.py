@@ -2,19 +2,19 @@
 import re
 import time
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
-                               QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QProgressBar,
-                               QPushButton, QSpinBox, QToolButton, QVBoxLayout, QWidget)
+                               QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox,
+                               QProgressBar, QPushButton, QSpinBox, QToolButton, QVBoxLayout, QWidget)
 
-from . import vocab, winsys
+from . import theme, vocab, winsys
 from .appinfo import APP_NAME, IS_BETA, version_label
 from .i18n import interface_for, tr, tr_in
 from .languages import LANGUAGES, base, label as lang_label, name_for
 from .tiers import TIER_LABELS, TIERS, current_tier, processor_tier
 
-STATE_COLORS = {"listening": "#2E9E4F", "loading": "#D08A00", "waiting": "#D08A00",
-                "paused": "#808080", "error": "#C62828"}
+STATE_COLORS = {"listening": "good", "loading": "warn", "waiting": "warn",
+                "paused": "idle", "error": "bad"}  # roles of dtx/theme.py
 
 
 def N_(text):
@@ -68,13 +68,10 @@ class LanguagePicker(QDialog):
 class Banner(QFrame):
     """A coloured notice with an optional action button and a button to put it away."""
     closed = Signal()
-    STYLES = {"warn": ("#FDE7E7", "#7A1010"), "info": ("#E3F1FF", "#0B3C6E")}
 
     def __init__(self, kind="warn"):
         super().__init__()
-        back, text = self.STYLES[kind]
-        self.setStyleSheet(f"Banner {{ background: {back}; border-radius: 4px; }} "
-                           f"Banner QLabel {{ color: {text}; }}")
+        theme.mark(self, kind)  # "warn" or "info"
         row = QHBoxLayout(self)
         row.setContentsMargins(8, 6, 6, 6)
         self.label = QLabel("")
@@ -122,6 +119,7 @@ class HomeWindow(QWidget):
     test_message = Signal()
     advanced_requested = Signal()
     report_requested = Signal()
+    idea_requested = Signal()
     retry_requested = Signal()
     open_url = Signal(str)
     restart_requested = Signal()
@@ -132,6 +130,7 @@ class HomeWindow(QWidget):
         super().__init__()
         self.cfg = cfg
         self._shown_in = interface_for(cfg["my_language"])  # the language this window was built in
+        self._asking_restart = False
         self._state_text, self._state_rest = "", ""
         self.setWindowTitle(APP_NAME)
         self.setMinimumWidth(480)
@@ -140,7 +139,8 @@ class HomeWindow(QWidget):
         # ---- status ----------------------------------------------------------
         row = QHBoxLayout()
         self.dot = QLabel("●")
-        self.dot.setStyleSheet("font-size: 26px; color: #D08A00;")
+        self._state_kind = "loading"
+        self._paint_dot()
         self.state_label = QLabel(tr("Starting…"))
         self.state_label.setStyleSheet("font-size: 17px; font-weight: 600;")
         self.state_label.setWordWrap(True)
@@ -149,7 +149,7 @@ class HomeWindow(QWidget):
         root.addLayout(row)
         self.detail = QLabel("")
         self.detail.setWordWrap(True)
-        self.detail.setStyleSheet("color: gray;")
+        theme.mark(self.detail, "muted")
         root.addWidget(self.detail)
         # What to do about the current state, offered as one click.
         fix_row = QHBoxLayout()
@@ -183,7 +183,7 @@ class HomeWindow(QWidget):
         self.checklist = QLabel()
         self.checklist.setTextFormat(Qt.RichText)
         self.checklist.setWordWrap(True)
-        self.checklist.setStyleSheet("background: #F3F6F9; color: #222222; padding: 8px; border-radius: 4px;")
+        theme.mark(self.checklist, "card")
         self.checklist.setVisible(not cfg["checklist_hidden"])
         root.addWidget(self.checklist)
 
@@ -194,11 +194,12 @@ class HomeWindow(QWidget):
         self.meter.setValue(-80)
         self.meter.setTextVisible(False)
         self.meter.setFixedHeight(10)
+        theme.mark(self.meter, "meter")
         meter_row.addWidget(self.meter, 1)
         root.addLayout(meter_row)
         self.last = QLabel(tr("No speech heard yet. When someone talks, it shows up here."))
         self.last.setWordWrap(True)
-        self.last.setStyleSheet("color: gray;")
+        theme.mark(self.last, "muted")
         root.addWidget(self.last)
 
         buttons = QHBoxLayout()
@@ -216,7 +217,7 @@ class HomeWindow(QWidget):
         self.place_hint = QLabel(tr("Drag the dashed box to where you want subtitles, drag its edges to "
                                     "resize it, then click the button again to lock it in place."))
         self.place_hint.setWordWrap(True)
-        self.place_hint.setStyleSheet("background: #FFF4CC; color: #4A3B00; padding: 6px; border-radius: 4px;")
+        theme.mark(self.place_hint, "hint")
         self.place_hint.hide()
         root.addWidget(self.place_hint)
 
@@ -280,10 +281,13 @@ class HomeWindow(QWidget):
         advanced.clicked.connect(self.advanced_requested)
         report_btn = QPushButton(tr("Report a glitch…"))
         report_btn.clicked.connect(self.report_requested)
+        idea_btn = QPushButton(tr("Suggest an idea…"))
+        idea_btn.clicked.connect(self.idea_requested)
         quit_btn = QPushButton(tr("Quit"))
         quit_btn.clicked.connect(self.quit_requested)
         bottom.addWidget(advanced)
         bottom.addWidget(report_btn)
+        bottom.addWidget(idea_btn)
         bottom.addStretch(1)
         bottom.addWidget(quit_btn)
         root.addLayout(bottom)
@@ -292,7 +296,8 @@ class HomeWindow(QWidget):
             version += "  ·  " + tr("early test version")
         self.version = QLabel(version)
         self.version.setAlignment(Qt.AlignCenter)
-        self.version.setStyleSheet("color: gray; font-size: 11px;")
+        self.version.setStyleSheet("font-size: 11px;")
+        theme.mark(self.version, "muted")
         root.addWidget(self.version)
         self.refresh()
 
@@ -300,8 +305,15 @@ class HomeWindow(QWidget):
     def _line():
         line = QFrame()
         line.setFrameShape(QFrame.HLine)
-        line.setStyleSheet("color: #cccccc;")
-        return line
+        return theme.mark(line, "line")
+
+    def _paint_dot(self):
+        self.dot.setStyleSheet(f"font-size: 26px; color: {theme.color(STATE_COLORS.get(self._state_kind, 'idle'))};")
+
+    def restyle(self):
+        """The look changed (light / dark): redraw what is coloured by hand."""
+        self._paint_dot()
+        self._draw_checklist()
 
     # ---- settings --------------------------------------------------------------
     def _set(self, key, value):
@@ -346,6 +358,8 @@ class HomeWindow(QWidget):
     def _on_language(self, _index):
         self._set("my_language", self.lang.currentData())
         self.refresh()  # the names of the other languages, and the restart notice
+        if interface_for(self.cfg["my_language"]) != self._shown_in:
+            QTimer.singleShot(0, self.ask_restart)  # once the list of languages has closed
 
     def _pick_languages(self):
         dialog = LanguagePicker(self.cfg, self)
@@ -438,15 +452,16 @@ class HomeWindow(QWidget):
         done = self.cfg["checklist"]
         if all(name in done for name, _text in CHECKLIST):
             self.checklist.setText("<b>" + tr("Getting started") + "</b><br>"
-                                   "<span style='color:#2E9E4F;'>✔</span> "
+                                   f"<span style='color:{theme.color('good')};'>✔</span> "
                                    + tr("Everything works. You are all set."))
             return
         rows = ["<b>" + tr("Getting started") + "</b>"]
         for name, text in CHECKLIST:
             if name in done:
-                rows.append(f"<span style='color:#2E9E4F;'>✔</span> <span style='color:#777777;'>{tr(text)}</span>")
+                rows.append(f"<span style='color:{theme.color('good')};'>✔</span> "
+                            f"<span style='color:{theme.color('done')};'>{tr(text)}</span>")
             else:
-                rows.append(f"<span style='color:#999999;'>○</span> {tr(text)}")
+                rows.append(f"<span style='color:{theme.color('faint')};'>○</span> {tr(text)}")
         self.checklist.setText("<br>".join(rows))
 
     # ---- notices -------------------------------------------------------------------
@@ -477,6 +492,25 @@ class HomeWindow(QWidget):
             tr_in(code, N_("Restart {} to see the menus in this language.")).format(APP_NAME),
             tr_in(code, N_("Restart now")), self.restart_requested.emit)
 
+    def ask_restart(self):
+        """The pop-up after "My language" changed: restart now, or later? Written in the language
+        just chosen. "Later" leaves the notice in the window as a reminder."""
+        code = self.cfg["my_language"]
+        if self._asking_restart or interface_for(code) == self._shown_in:
+            return
+        self._asking_restart = True
+        box = QMessageBox(self)
+        box.setWindowTitle(APP_NAME)
+        box.setIcon(QMessageBox.Information)
+        box.setText(tr_in(code, N_("Restart {} to see the menus in this language.")).format(APP_NAME))
+        now = box.addButton(tr_in(code, N_("Restart now")), QMessageBox.AcceptRole)
+        box.addButton(tr_in(code, N_("Later")), QMessageBox.RejectRole)
+        box.setDefaultButton(now)
+        box.exec()
+        self._asking_restart = False
+        if box.clickedButton() is now:
+            self.restart_requested.emit()
+
     def _on_edit(self, on):
         self.edit_btn.setText(tr("Lock subtitles in place") if on else tr("Move / resize subtitles"))
         self.place_hint.setVisible(on)
@@ -503,7 +537,8 @@ class HomeWindow(QWidget):
         self.refresh()
 
     def set_state(self, kind, text, gpu_failed=False):
-        self.dot.setStyleSheet(f"font-size: 26px; color: {STATE_COLORS.get(kind, '#808080')};")
+        self._state_kind = kind
+        self._paint_dot()
         # An error reads "what failed: why and what to do". The headline takes the first part,
         # the smaller line under it the rest.
         cut = re.search(r"\s*(?::\s+|：\s*)", text) if kind == "error" else None
