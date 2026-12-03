@@ -127,6 +127,8 @@ def main():
     for m in manifest:
         if only and m["lang"] not in only:
             continue
+        if m.get("extra") and not only:
+            continue  # added for one question (fetch_samples.py --add): not part of the standard set
         if args.limit and per[m["lang"]] >= args.limit:
             continue
         if not args.transcribe and m["id"] not in refs.get(args.my, {}):
