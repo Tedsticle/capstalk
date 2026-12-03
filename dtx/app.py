@@ -23,6 +23,7 @@ from .overlay import OverlayWindow
 from .report_dialog import ReportDialog
 from .settings_window import SettingsWindow
 from .setup_dialog import SetupDialog
+from .widgets import WheelGuard
 
 ENGINE_KEYS = {"model", "device", "cpu_threads", "mt_model", "mt_device", "source_exe", "capture_all"}
 FULLSCREEN_CHECK_MS = 5000
@@ -381,6 +382,8 @@ def main():
     qt_app = QApplication(sys.argv)
     qt_app.setQuitOnLastWindowClosed(False)
     qt_app.setWindowIcon(_make_icon())
+    wheel_guard = WheelGuard(qt_app)
+    qt_app.installEventFilter(wheel_guard)
     cfg = Config()
     theme.apply(qt_app, cfg["theme"])
     first_run = not cfg["setup_done"]

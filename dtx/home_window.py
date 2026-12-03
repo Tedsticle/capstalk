@@ -2,17 +2,20 @@
 import re
 import time
 
-from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QSize, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
                                QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox,
-                               QProgressBar, QPushButton, QSpinBox, QToolButton, QVBoxLayout, QWidget)
+                               QProgressBar, QPushButton, QScrollArea, QSpinBox, QStyle, QToolButton,
+                               QVBoxLayout, QWidget)
 
 from . import theme, vocab, winsys
 from .appinfo import APP_NAME, IS_BETA, version_label
 from .i18n import interface_for, tr, tr_in
 from .languages import LANGUAGES, base, label as lang_label, name_for
 from .tiers import TIER_LABELS, TIERS, current_tier, processor_tier
+from .widgets import TITLE_BAR
 
+MIN_WIDTH = 480
 STATE_COLORS = {"listening": "good", "loading": "warn", "waiting": "warn",
                 "paused": "idle", "error": "bad"}  # roles of dtx/theme.py
 
@@ -31,6 +34,27 @@ CHECKLIST = (("model", N_("Speech model downloaded and ready")),
 
 def heard_codes(cfg):
     return [s.strip().lower() for s in str(cfg["languages"]).split(",") if s.strip()]
+
+
+def show_heard(button, cfg, room=240):
+    """Write the languages the user ticked on the button that opens their list.
+
+    A long list is cut to the names that fit in `room` pixels, followed by how many more there
+    are ("Japanese, Korean, French  +9"); the tooltip then has all of them. Written out in full,
+    a long list made the window wider than the screen (there are 31 languages to tick)."""
+    mine = base(cfg["my_language"])
+    names = [name_for(c, cfg["my_language"]) for c in heard_codes(cfg) if c != mine]
+    if not names:
+        button.setText(tr("Any language (click to choose)"))
+        button.setToolTip("")
+        return
+    width = button.fontMetrics().horizontalAdvance
+    text, kept = ", ".join(names), len(names)
+    while kept > 1 and width(text) > room:
+        kept -= 1
+        text = ", ".join(names[:kept]) + f"  +{len(names) - kept}"
+    button.setText(text)
+    button.setToolTip(", ".join(names) if kept < len(names) else "")
 
 
 class LanguagePicker(QDialog):
@@ -111,6 +135,17 @@ class SourceCombo(QComboBox):
         super().showPopup()
 
 
+class Page(QWidget):
+    """What the main window shows. Says when its rows changed, once it has laid them out again."""
+    laid_out = Signal()
+
+    def event(self, event):
+        done = super().event(event)
+        if event.type() == QEvent.LayoutRequest:
+            self.laid_out.emit()
+        return done
+
+
 class HomeWindow(QWidget):
     changed = Signal(str)            # config key
     preset_applied = Signal()        # several settings changed at once
@@ -131,10 +166,18 @@ class HomeWindow(QWidget):
         self.cfg = cfg
         self._shown_in = interface_for(cfg["my_language"])  # the language this window was built in
         self._asking_restart = False
+        self._fitted = 0  # the height fit() last gave the window
         self._state_text, self._state_rest = "", ""
         self.setWindowTitle(APP_NAME)
-        self.setMinimumWidth(480)
-        root = QVBoxLayout(self)
+        self.setMinimumWidth(MIN_WIDTH)
+        # Everything sits in a page that the window keeps exactly as tall as it needs (see fit()).
+        # The page only ever scrolls on a screen too small to show all of it.
+        self.page = Page()
+        root = QVBoxLayout(self.page)
+        # the margins of a window (a page inside one would get slightly narrower ones)
+        root.setContentsMargins(*(self.style().pixelMetric(side, None, self) for side in (
+            QStyle.PM_LayoutLeftMargin, QStyle.PM_LayoutTopMargin, QStyle.PM_LayoutRightMargin,
+            QStyle.PM_LayoutBottomMargin)))
 
         # ---- status ----------------------------------------------------------
         row = QHBoxLayout()
@@ -299,7 +342,75 @@ class HomeWindow(QWidget):
         self.version.setStyleSheet("font-size: 11px;")
         theme.mark(self.version, "muted")
         root.addWidget(self.version)
+        self.scroller = QScrollArea()
+        self.scroller.setFrameShape(QFrame.NoFrame)
+        self.scroller.setWidgetResizable(True)
+        self.scroller.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.scroller.setWidget(self.page)
+        frame = QVBoxLayout(self)
+        frame.setContentsMargins(0, 0, 0, 0)
+        frame.addWidget(self.scroller)
         self.refresh()
+        # Fits after the first one wait until Qt has finished what it is doing.
+        self._fit_soon = QTimer(self)
+        self._fit_soon.setSingleShot(True)
+        self._fit_soon.setInterval(0)
+        self._fit_soon.timeout.connect(self.fit)
+        self.resize(max(MIN_WIDTH, root.totalSizeHint().width()), 1)  # fit() gives it its height
+        self.fit()
+        self.page.laid_out.connect(self._fit_soon.start)
+
+    # ---- the window's height -----------------------------------------------------
+    def fit(self):
+        """Make the window as tall as what it shows needs, now.
+
+        Rows come and go while it is open (the download bar, a notice, a one-click fix) and Qt
+        does not grow a window for them when it holds wrapped text: it squeezed the settings rows
+        instead, and cut the text of their buttons. A window the user has not made taller
+        themselves also gets shorter again when a row leaves. On a screen that cannot show all
+        of it the window takes the screen's height and the page scrolls."""
+        layout = self.page.layout()
+        bar = self.scroller.verticalScrollBar().sizeHint().width()
+        need = layout.totalHeightForWidth(self.width())
+        room = self.room()
+        fits = need <= room
+        self.scroller.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff if fits else Qt.ScrollBarAsNeeded)
+        self.setMinimumWidth(max(MIN_WIDTH, layout.totalMinimumSize().width() + (0 if fits else bar)))
+        height = need if fits else room
+        followed = self.height() == self._fitted and not self.isMaximized()
+        self._fitted = height
+        self.setMinimumHeight(height)  # grows the window when it is shorter
+        if followed and self.height() > height:
+            self.resize(self.width(), height)
+        self._keep_on_screen()
+        # While a window is being shown, Qt's scrolling area can make the page taller without
+        # telling the page's layout, which then keeps the rows squeezed into the old height.
+        if layout.geometry() != self.page.contentsRect():
+            layout.setGeometry(self.page.contentsRect())
+
+    def _keep_on_screen(self):
+        """A window that grew past the bottom of the screen moves up, so its last row stays in reach."""
+        if not self.isVisible() or self.isMaximized() or self.isMinimized():
+            return
+        frame, screen = self.frameGeometry(), self.screen().availableGeometry()
+        if frame.bottom() > screen.bottom() and frame.top() > screen.top():
+            self.move(frame.left(), max(screen.top(), screen.bottom() - frame.height() + 1))
+
+    def room(self):
+        """The tallest the window can be on this screen."""
+        outside = self.frameGeometry().height() - self.height() or TITLE_BAR  # a guess until it is shown
+        return max(300, self.screen().availableGeometry().height() - outside)
+
+    def sizeHint(self):
+        return QSize(self.width(), self._fitted)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._fit_soon.start()  # wrapped text needs another height at another width
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._fit_soon.start()
 
     @staticmethod
     def _line():
@@ -341,9 +452,7 @@ class HomeWindow(QWidget):
         self.unclear.setChecked(bool(cfg["hide_unclear"]))
         for w in (self.lang, self.tier, self.decay, self.size, self.same, self.speakers, self.unclear):
             w.blockSignals(False)
-        codes = [c for c in heard_codes(cfg) if c != base(cfg["my_language"])]
-        names = [name_for(c, cfg["my_language"]) for c in codes]
-        self.heard_btn.setText(", ".join(names) if names else tr("Any language (click to choose)"))
+        show_heard(self.heard_btn, cfg)
         self.show_language_notice()
         self._fill_sources(running=False)
         self._fill_vocab()

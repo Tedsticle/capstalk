@@ -8,6 +8,7 @@ from .appinfo import APP_NAME
 from .i18n import tr
 from .languages import LANGUAGES, base, label as lang_label, name_for, system_language
 from .tiers import TIER_LABELS, TIER_NOTE, TIERS
+from .widgets import natural_size
 
 COMMON = ["en", "zh", "es", "fr", "de", "pt", "ru", "ja", "ko", "it", "tr", "pl", "ar", "hi", "vi", "th"]
 
@@ -106,7 +107,7 @@ class SetupDialog(QDialog):
         start.setDefault(True)
         start.clicked.connect(self._finish)
         box.addWidget(start)
-        self.adjustSize()
+        self.resize(natural_size(self))
 
     def _on_language(self, code):
         self._language = code

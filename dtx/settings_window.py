@@ -12,8 +12,9 @@ from . import theme, vocab
 from .appinfo import APP_NAME, IS_BETA, RELEASES_URL, REPO, version_label
 from .config import APP_DIR
 from .i18n import tr
-from .languages import LANGUAGES, label as lang_label, name_for
+from .languages import LANGUAGES, label as lang_label
 from .tiers import TIER_LABELS, TIER_NOTE, TIERS
+from .widgets import ScrollPage, natural_size
 
 
 class SettingsWindow(QWidget):
@@ -35,13 +36,14 @@ class SettingsWindow(QWidget):
         for build, title in ((self._overlay_tab, "Overlay"), (self._messages_tab, "Messages"),
                              (self._speech_tab, "Translation"), (self._audio_tab, "Audio"),
                              (self._hotkeys_tab, "Hotkeys"), (self._about_tab, "About")):
-            tabs.addTab(build(), tr(title))
+            tabs.addTab(ScrollPage(build()), tr(title))  # scrolls on a small screen
         root = QVBoxLayout(self)
         root.addWidget(tabs)
         self.status = QLabel(tr("Starting…"))
         self.status.setWordWrap(True)
         theme.mark(self.status, "muted")
         root.addWidget(self.status)
+        self.resize(natural_size(self))
 
     # ---- control helpers -------------------------------------------------
     def _set(self, key, value):
@@ -128,12 +130,11 @@ class SettingsWindow(QWidget):
         return w
 
     def _languages_button(self):
-        from .home_window import LanguagePicker, heard_codes
+        from .home_window import LanguagePicker, show_heard
         w = QPushButton()
 
         def paint(_value=None):
-            names = [name_for(c, self.cfg["my_language"]) for c in heard_codes(self.cfg)]
-            w.setText(", ".join(names) if names else tr("Any language (click to choose)"))
+            show_heard(w, self.cfg)
 
         def pick():
             dialog = LanguagePicker(self.cfg, self)
