@@ -32,10 +32,11 @@ The full guide is in the [README](https://github.com/Tedsticle/capstalk#readme)
   and they do less than half the processor work they did before.
 - A getting-started checklist, a warning when a game runs in exclusive fullscreen, and clear
   messages when the first download cannot start (no internet, not enough disk space).
-- **Report a glitch…** sends a report in two clicks.
+- **Report a glitch…** sends a report in two clicks, and **Suggest an idea…** does the same for wishes.
+- A dark mode (**Advanced settings… → About → Appearance**). By default the app follows Windows.
 - A "Game vocabulary" list (Hunt: Showdown included) and a "Hide unclear sounds" switch.
 - The interface is available in English and 12 other languages (most of them machine-translated;
-  corrections are welcome). Changing your language offers a one-click restart.
+  corrections are welcome). Changing your language asks whether to restart now.
 - An installed "Discord Translator" is replaced by this installer; settings and models are kept.
 
 ## Known limits
@@ -51,6 +52,6 @@ The full guide is in the [README](https://github.com/Tedsticle/capstalk#readme)
 SHA-256, to compare with `Get-FileHash .\CapsTalkSetup.exe -Algorithm SHA256`:
 
 ```
-93841e9ab98955d6cc150442c42d8bb7ea55f2fe88ca28386d92cea0a5131cf8  CapsTalkSetup.exe
-342cd5707dea5c2ad08b00478559b1f7a6880100ce82f709462d839c421b8b2d  CapsTalk.zip
+2497e523bd4cb4114b0542d7cd20959fa8296d89bfd3200a0204c138fa3f3d12  CapsTalkSetup.exe
+a44232cee0eee3f16976dfa8009bab8e0561a86562074b82592a2dd0572f7dfe  CapsTalk.zip
 ```
