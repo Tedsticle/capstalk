@@ -92,6 +92,22 @@ def closure(names):
     return found
 
 
+def is_text_name(path):
+    """Not a script or a compiled script. A package ships `licenses/AUTHORS.py`; Python's compiled
+    copy of it (`__pycache__/AUTHORS.cpython-312.pyc`) was taken for a licence text and put this
+    PC's folder path, which such files contain, into the published notices (found 2026-12-02)."""
+    return "__pycache__" not in path and not path.lower().endswith((".py", ".pyc", ".pyo", ".pyd"))
+
+
+def private_details(text):
+    """Things of the PC this runs on that must never be in a published file."""
+    places = {os.path.expanduser("~"), ROOT, os.environ.get("COMPUTERNAME", "")}
+    found = [place for place in places if place and place.lower() in text.lower()]
+    if "\0" in text or "�" in text:
+        found.append("characters that are not text")
+    return found
+
+
 def licence_name(meta):
     if meta.get("License-Expression"):
         return meta["License-Expression"]
@@ -130,11 +146,13 @@ def main():
             parts.append(f"  {home_page(meta)}")
         texts = []
         for f in dist.files or []:
-            if LICENCE_FILE.search(str(f)) and str(f).count("/") <= 3 and not str(f).endswith(".py"):
+            if LICENCE_FILE.search(str(f)) and str(f).count("/") <= 3 and is_text_name(str(f)):
                 try:
-                    texts.append(dist.locate_file(f).read_text(encoding="utf-8", errors="replace").strip())
+                    raw = dist.locate_file(f).read_bytes()
                 except OSError:
-                    pass
+                    continue
+                if b"\0" not in raw:  # a licence is text; anything with zero bytes in it is not one
+                    texts.append(raw.decode("utf-8", errors="replace").strip())
         if not texts and key in LICENCE_LINKS:
             parts.append(f"  Licence text: {LICENCE_LINKS[key]}")
         elif not texts:
@@ -143,8 +161,13 @@ def main():
             parts += ["", *("    " + line for line in text.splitlines())]
         parts += ["", "-" * 78, ""]
     parts += [RULE, "OTHER COMPONENTS", RULE, "", EXTRA]
+    text = "\n".join(parts).rstrip() + "\n"
+    leaked = private_details(text)
+    if leaked:
+        print("NOT WRITTEN: the notices would contain", "; ".join(leaked))
+        return 1
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(parts).rstrip() + "\n")
+        f.write(text)
     print(f"{len(dists)} libraries written to {os.path.basename(OUT)} "
           f"({os.path.getsize(OUT) // 1024} KB)")
     if missing:
