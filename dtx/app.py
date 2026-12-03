@@ -103,6 +103,7 @@ class App:
         e.state.connect(self._on_state)
         e.progress.connect(h.set_progress)
         e.heard.connect(self._on_heard)
+        e.behind.connect(self._on_behind)
         e.level.connect(s.set_level)
         e.level.connect(h.set_level)
         s.changed.connect(lambda key: (self._on_changed(key), h.refresh()))
@@ -292,6 +293,13 @@ class App:
             self.home.tick("model")  # the engine only gets this far once the models are loaded
         if not self.engine.paused:
             self.home.set_state(kind, text, gpu_failed=self.engine.transcriber.gpu_failed)
+
+    def _on_behind(self, skipped):
+        # Log the first one and then every tenth: the log says how often, never what was said.
+        if skipped == 1 or skipped % 10 == 0:
+            _log(f"Not keeping up: {skipped} sentence(s) skipped so far (more than "
+                 f"{self.cfg['max_late_s']} s late)")
+        self.home.show_behind()
 
     def _on_heard(self):
         self.home.speech_heard()

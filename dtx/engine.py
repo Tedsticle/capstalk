@@ -517,6 +517,7 @@ class Engine(QObject):
     level = Signal(float)             # input level in dBFS, for the settings meter
     progress = Signal(str, int, int)  # download label, MB done, MB total (0 total = finished)
     heard = Signal()                  # speech was detected (even if nothing was shown)
+    behind = Signal(int)              # sentences skipped so far because this PC could not keep up
     state = Signal(str, str)          # loading / listening / waiting / error, with its message
 
     def __init__(self, cfg):
@@ -604,17 +605,20 @@ class Engine(QObject):
         if stop.is_set():
             return
         cfg = self.cfg
-        self._capture = AudioCapture(q.put, self._status,
+        # Every piece of sound is stamped with the moment it arrived, so that the loop below
+        # knows how far behind the present it is working.
+        self._capture = AudioCapture(lambda chunk: q.put((time.monotonic(), chunk)), self._status,
                                      exe_name=cfg["source_exe"], capture_all=cfg["capture_all"])
         self._capture.start()
         seg = Segmenter(cfg)
         previewed = set()
         preview_at = 0
         last_level = 0.0
+        skipped = 0
 
         while not stop.is_set():
             try:
-                chunk = q.get(timeout=0.2)
+                arrived, chunk = q.get(timeout=0.2)
             except queue.Empty:
                 continue
             if self.paused:
@@ -625,6 +629,15 @@ class Engine(QObject):
 
             was_active = seg.active
             for seg_id, _start, audio in seg.feed(chunk):
+                # A PC that cannot keep up (a busy processor, a game using every core) used to
+                # fall further and further behind, to subtitles a minute old. A sentence that
+                # ended longer ago than max_late_s is now left out, which costs nothing and
+                # brings the next ones back to the present.
+                limit = float(cfg.get("max_late_s", 0))
+                if audio is not None and limit > 0 and time.monotonic() - arrived > limit:
+                    audio = None
+                    skipped += 1
+                    self.behind.emit(skipped)
                 result = self.transcriber.process(audio, final=True) if audio is not None else None
                 if result:
                     result["speaker"] = self._speaker(audio)

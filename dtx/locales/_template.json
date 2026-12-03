@@ -159,6 +159,7 @@
   "The game must be in Borderless or Windowed mode for the overlay to appear on top. Exclusive fullscreen hides every desktop window.": "",
   "The graphics card ran out of memory. Close other programs or choose a lighter performance mode.": "",
   "The program's file name, for example Discord.exe. The main window has a list to pick from.": "",
+  "This PC could not keep up at {}: some speech was skipped so that the subtitles stay current. A lighter performance mode helps, and so does closing other programs.": "",
   "This card has little memory, so the app will use the processor and leave the card to your game.": "",
   "This copy cannot send reports by itself. Click “Copy report” and paste it in a message to the person who gave you the app.": "",
   "This is a test subtitle. Real ones appear here when someone speaks.": "",

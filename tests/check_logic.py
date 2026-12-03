@@ -410,5 +410,86 @@ listener.stop()
 check("quitting during a download does not wait for it",
       time.monotonic() - began < 1.0 and listener.transcriber.inside == 0)
 
+
+from PySide6.QtCore import Qt  # noqa: E402
+
+
+# --- a PC that cannot keep up skips old sentences instead of falling ever further behind ---
+class SlowPC:
+    """Takes a quarter of a second per sentence while one arrives every twentieth."""
+    retryable = False
+    gpu_failed = False
+
+    def __init__(self):
+        self.late = []
+
+    def load(self):
+        return True
+
+    def preload(self):
+        return True
+
+    def process(self, spoken_at, final=True):
+        self.late.append(time.monotonic() - spoken_at)
+        time.sleep(0.25)
+        return None
+
+
+class OneSentencePerPiece:
+    active, level_db, seg_id, voiced, length_frames = False, -60.0, 0, 0, 0
+
+    def __init__(self, cfg):
+        pass
+
+    def feed(self, spoken_at):
+        return [(0, 0, spoken_at)]
+
+    def reset(self):
+        pass
+
+
+class TalkingFor:
+    seconds = 2.0
+
+    def __init__(self, on_audio, on_status, **_):
+        self.on_audio = on_audio
+
+    def start(self):
+        def talk():
+            end = time.monotonic() + self.seconds
+            while time.monotonic() < end:
+                self.on_audio(time.monotonic())
+                time.sleep(0.05)
+        threading.Thread(target=talk, daemon=True).start()
+
+    def stop(self):
+        pass
+
+
+def slow_run(limit):
+    real = engine.AudioCapture, engine.Segmenter
+    engine.AudioCapture, engine.Segmenter = TalkingFor, OneSentencePerPiece
+    try:
+        cfg = dict(DEFAULTS)
+        cfg["max_late_s"] = limit
+        slow = engine.Engine(cfg)
+        slow.transcriber = SlowPC()
+        skipped = []
+        # direct: this script runs no Qt event loop to deliver a queued signal
+        slow.behind.connect(skipped.append, Qt.DirectConnection)
+        slow.start()
+        time.sleep(3.2)
+        slow.stop()
+        return slow.transcriber.late, len(skipped)
+    finally:
+        engine.AudioCapture, engine.Segmenter = real
+
+
+late, skipped = slow_run(0.5)
+check("a PC that cannot keep up stays within the limit by skipping old sentences",
+      late and max(late) <= 0.6 and skipped > 10)
+late, skipped = slow_run(0)
+check("with the limit off nothing is skipped (and it falls behind, as before)", skipped == 0 and max(late) > 1.0)
+
 print("\n" + (f"{len(failures)} FAILED: {failures}" if failures else "all checks passed"))
 sys.exit(1 if failures else 0)

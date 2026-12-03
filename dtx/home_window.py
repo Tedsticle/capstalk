@@ -216,6 +216,8 @@ class HomeWindow(QWidget):
 
         self.fullscreen_banner = Banner("warn")
         root.addWidget(self.fullscreen_banner)
+        self.behind_banner = Banner("warn")
+        root.addWidget(self.behind_banner)
         self.update_banner = Banner("info")
         self.update_banner.closed.connect(self._update_dismissed)
         root.addWidget(self.update_banner)
@@ -578,6 +580,12 @@ class HomeWindow(QWidget):
         self.fullscreen_banner.show_text(
             tr("A game was running in exclusive fullscreen at {}. Subtitles cannot appear over a game in "
                "that mode: set the game to Borderless or Windowed in its video settings.").format(
+                time.strftime("%H:%M")))
+
+    def show_behind(self):
+        self.behind_banner.show_text(
+            tr("This PC could not keep up at {}: some speech was skipped so that the subtitles stay "
+               "current. A lighter performance mode helps, and so does closing other programs.").format(
                 time.strftime("%H:%M")))
 
     def show_update(self, version, url):

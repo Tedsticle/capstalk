@@ -159,6 +159,7 @@
   "The first start downloads the speech models (1–4 GB). This happens once.": "初回起動時に音声認識モデル（1～4 GB）をダウンロードします。ダウンロードは 1 回だけです。",
   "The game must be in Borderless or Windowed mode for the overlay to appear on top. Exclusive fullscreen hides every desktop window.": "オーバーレイを前面に表示するには、ゲームをボーダーレスまたはウィンドウモードにする必要があります。排他的フルスクリーンでは、デスクトップのウィンドウがすべて隠れてしまいます。",
   "The graphics card ran out of memory. Close other programs or choose a lighter performance mode.": "グラフィックボードのメモリが不足しました。他のプログラムを閉じるか、より軽いパフォーマンスモードを選んでください。",
+  "This PC could not keep up at {}: some speech was skipped so that the subtitles stay current. A lighter performance mode helps, and so does closing other programs.": "{} にこの PC の処理が追いつきませんでした。字幕を最新に保つため、一部の音声を省略しました。より軽いパフォーマンスモードにするか、他のプログラムを閉じると改善します。",
   "The program's file name, for example Discord.exe. The main window has a list to pick from.": "プログラムのファイル名です（例：Discord.exe）。メインウィンドウの一覧から選ぶこともできます。",
   "This card has little memory, so the app will use the processor and leave the card to your game.": "このグラフィックボードはメモリが少ないため、アプリは CPU を使用し、グラフィックボードはゲーム用に空けておきます。",
   "This copy cannot send reports by itself. Click “Copy report” and paste it in a message to the person who gave you the app.": "このアプリからは直接レポートを送信できません。「レポートをコピー」をクリックして、このアプリをくれた人へのメッセージに貼り付けてください。",

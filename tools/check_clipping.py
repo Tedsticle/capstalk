@@ -148,6 +148,7 @@ def main():
             downloads.explain(urllib.error.URLError("offline"))), gpu_failed=True)
         home.switch_btn.show()
         home.show_fullscreen_warning()
+        home.show_behind()
         home.show_update("9.9.9-beta.9", "")
         home.show_language_notice(always=True)
         picker = LanguagePicker(cfg)

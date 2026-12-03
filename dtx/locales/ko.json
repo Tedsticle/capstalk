@@ -159,6 +159,7 @@
   "The first start downloads the speech models (1–4 GB). This happens once.": "처음 시작할 때 음성 인식 모델을 다운로드합니다(1–4 GB). 다운로드는 한 번만 진행됩니다.",
   "The game must be in Borderless or Windowed mode for the overlay to appear on top. Exclusive fullscreen hides every desktop window.": "오버레이가 게임 위에 표시되려면 게임이 테두리 없는 창 모드 또는 창 모드여야 합니다. 독점 전체 화면 모드에서는 다른 창이 모두 가려집니다.",
   "The graphics card ran out of memory. Close other programs or choose a lighter performance mode.": "그래픽 카드 메모리가 부족합니다. 다른 프로그램을 닫거나 더 가벼운 성능 모드를 선택하세요.",
+  "This PC could not keep up at {}: some speech was skipped so that the subtitles stay current. A lighter performance mode helps, and so does closing other programs.": "{}에 이 PC가 처리 속도를 따라가지 못했습니다. 자막을 최신 상태로 유지하기 위해 일부 음성을 건너뛰었습니다. 더 가벼운 성능 모드를 선택하거나 다른 프로그램을 닫으면 도움이 됩니다.",
   "The program's file name, for example Discord.exe. The main window has a list to pick from.": "프로그램의 파일 이름입니다(예: Discord.exe). 메인 창의 목록에서 고를 수도 있습니다.",
   "This card has little memory, so the app will use the processor and leave the card to your game.": "이 그래픽 카드는 메모리가 적어서 앱이 CPU를 사용하고 그래픽 카드는 게임용으로 남겨 둡니다.",
   "This copy cannot send reports by itself. Click “Copy report” and paste it in a message to the person who gave you the app.": "이 버전은 보고서를 직접 보낼 수 없습니다. “보고서 복사”를 클릭한 뒤 앱을 전해 준 사람에게 보내는 메시지에 붙여 넣으세요.",
