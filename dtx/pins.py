@@ -71,6 +71,9 @@ MODELS = {
         "tokenizer.json": "17456db595adc78a973f97d69d8cb50bc87c0b1c",
         "vocabulary.json": "0adcd01e7c237205d593b707e66dd5d7bc785d2d",
     }),
+    "onnx-community/whisper-large-v3-turbo": ("360ebcde2559d60bb474678be3c1de9ef347d01a", {
+        "onnx/encoder_model_fp16.onnx": "fdadc70836e6b028fd5e580417c312208dad073d2d01e509e2d127c1373399d8",
+    }),
 }
 
 # NVIDIA package -> (version, wheel file, sha256)

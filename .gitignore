@@ -17,3 +17,5 @@ report_key.txt*
 dtx/_report_key.py
 # Claude's working notes: kept on this PC only
 CLAUDE.md
+# a second environment for trying the DirectML engine (AMD and Intel graphics cards)
+.venv-*/

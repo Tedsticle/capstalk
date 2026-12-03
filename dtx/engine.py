@@ -170,6 +170,7 @@ class Transcriber:
         self.on_progress = on_progress
         self.model = None
         self.on_cpu = False
+        self.on_dml = False  # experimental: the encoder on any DirectX 12 card (see dml.py)
         self.retryable = False  # the last failure was a download problem worth trying again
         self.gpu_failed = False  # the graphics card was asked for and could not be used
         self.tidied = 0  # sentences in which runaway repetition was cut short
@@ -193,6 +194,8 @@ class Transcriber:
             # int8_float16 needs about half the VRAM of float16 at the same speed,
             # which matters when a game is already using most of the card.
             attempts.append(("cuda", "int8_float16"))
+        if cfg["device"] == "dml":
+            attempts.append(("dml", "int8"))
         if cfg["device"] in ("auto", "cpu"):
             attempts.append(("cpu", "int8"))
         self.on_status(tr("Loading speech model “{}”… (the first run downloads it)").format(cfg["model"]),
@@ -205,15 +208,22 @@ class Transcriber:
                     gpu_runtime.ensure(self.on_status, self.on_progress)
                 path = downloads.model_dir(WHISPER_REPOS.get(cfg["model"], cfg["model"]), WHISPER_FILES,
                                            ["model.bin"], tr("speech model"), self.on_progress)
-                model = WhisperModel(path, device=device, compute_type=compute,
-                                     cpu_threads=int(cfg["cpu_threads"]))
+                model = WhisperModel(path, device="cpu" if device == "dml" else device,
+                                     compute_type=compute, cpu_threads=int(cfg["cpu_threads"]))
+                if device == "dml":
+                    from . import dml
+                    dml.attach(model, dml.Encoder(
+                        dml.encoder_file(cfg["model"], tr("speech model"), self.on_progress),
+                        cfg.get("dml_adapter", -1)))
                 # Warm up; this is also where missing GPU libraries would surface.
                 list(model.transcribe(np.zeros(SAMPLE_RATE, dtype=np.float32), language="en")[0])
                 self.model, self._key = model, key
                 self.on_cpu = device == "cpu"
+                self.on_dml = device == "dml"
                 self._set_window()
                 # On CPU, run below normal priority so the game always gets the cores first.
-                winsys.set_own_priority(below_normal=self.on_cpu)
+                # (With DirectML the writing half of the model still runs on the processor.)
+                winsys.set_own_priority(below_normal=self.on_cpu or self.on_dml)
                 self.on_status(tr("Speech model ready on CPU (slower)") if self.on_cpu
                                else tr("Speech model ready on GPU"))
                 return True
@@ -222,7 +232,7 @@ class Transcriber:
         # No internet or a full disk can be put right by the user: the engine keeps retrying those.
         self.retryable = bool(downloads.kind_of(error))
         # The card itself (driver, memory) said no: the main window offers the processor instead.
-        self.gpu_failed = not self.retryable and bool(attempts) and attempts[-1][0] == "cuda"
+        self.gpu_failed = not self.retryable and bool(attempts) and attempts[-1][0] in ("cuda", "dml")
         self.on_status(tr("Could not load the speech model: {}").format(downloads.explain(error)), "error")
         return False
 
@@ -231,7 +241,9 @@ class Transcriber:
         for the same text. On a graphics card the work is small either way and the full 30 seconds
         were slightly more accurate, so it keeps them (tests/results, the "window" runs)."""
         cfg = self.cfg
-        fit_window(cfg["window_s"] if (self.on_cpu or cfg["window_on_gpu"]) else 0, cfg["window_pad_s"])
+        # (The DirectML encoder file only takes the full 30 seconds.)
+        fitted = self.on_cpu or (cfg["window_on_gpu"] and not self.on_dml)
+        fit_window(cfg["window_s"] if fitted else 0, cfg["window_pad_s"])
 
     # ---- language ----------------------------------------------------------
     @staticmethod
@@ -258,6 +270,23 @@ class Transcriber:
             self.unsure += 1
             return True
         return False
+
+    def _detect(self, audio):
+        """Which language is this? Returns (best guess, [(language, probability), ...])."""
+        if self.on_dml:
+            # One run of the encoder instead of two: transcribe() works the language out before
+            # it writes anything (the writing only starts when its result is read), from the same
+            # sound picture the writing then uses, and the DirectML encoder keeps its last result.
+            try:
+                _unread, info = self.model.transcribe(
+                    audio, language=None, without_timestamps=True, condition_on_previous_text=False,
+                    vad_filter=True, vad_parameters={"min_silence_duration_ms": 400})
+                if info.all_language_probs:
+                    return info.language, info.all_language_probs
+            except Exception:  # noqa: BLE001
+                pass
+        lang, _prob, all_probs = self.model.detect_language(audio)
+        return lang, all_probs
 
     def _text_translator(self):
         if self._translator is None:
@@ -305,7 +334,7 @@ class Transcriber:
             if len(allowed) == 1:
                 lang = allowed[0]
             else:
-                lang, _prob, all_probs = self.model.detect_language(audio)
+                lang, all_probs = self._detect(audio)
                 if self._unsure(allowed, all_probs):
                     return None
                 lang = self._pick(allowed, lang, all_probs)

@@ -14,6 +14,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from dtx.dml import ENCODERS  # noqa: E402
 from dtx.engine import WHISPER_REPOS  # noqa: E402
 from dtx.gpu_runtime import PACKAGES  # noqa: E402
 from dtx.speakers import MODEL_REPO  # noqa: E402
@@ -26,14 +27,18 @@ def get(url):
 
 
 def main():
-    repos = sorted(set(WHISPER_REPOS.values()) | {t["mt_model"] for t in TIERS.values()} | {MODEL_REPO})
+    repos = sorted(set(WHISPER_REPOS.values()) | {t["mt_model"] for t in TIERS.values()} | {MODEL_REPO}
+                   | {repo for repo, _file in ENCODERS.values()})
+    # Repositories of which the app takes single files (they hold dozens of other variants).
+    wanted = {repo: file for repo, file in ENCODERS.values()}
     models = {}
     for repo in repos:
         revision = get(f"https://huggingface.co/api/models/{repo}")["sha"]
         tree = get(f"https://huggingface.co/api/models/{repo}/tree/{revision}?recursive=true")
         # Large files carry a SHA-256; small text files are identified by their git id.
         models[repo] = (revision, {f["path"]: (f.get("lfs") or {}).get("oid") or f["oid"]
-                                   for f in tree if f.get("type") == "file"})
+                                   for f in tree if f.get("type") == "file"
+                                   and (repo not in wanted or f["path"] == wanted[repo])})
         print(repo, revision[:10], len(models[repo][1]), "files")
     wheels = {}
     for package, version in PACKAGES.items():

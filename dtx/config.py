@@ -44,6 +44,9 @@ DEFAULTS = {
     "gate_db": -70, "pause_ms": 600, "max_segment_s": 14,
     # transcription
     "model": "large-v3", "device": "auto", "cpu_threads": 4,
+    # Experimental: device "dml" runs the speech model's encoder on any DirectX 12 graphics card
+    # (AMD, Intel) through DirectML. dml_adapter is the card's number, -1 = the one with most memory.
+    "dml_adapter": -1,
     "my_language": "en", "languages": "zh", "translate": True, "live_preview": True,
     "preview_interval": 2.5,
     # On the processor the speech model is handed the sentence plus window_pad_s of silence,
