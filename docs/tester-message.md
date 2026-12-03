@@ -1,6 +1,6 @@
 # Messages to paste to testers
 
-Copy the block for the person's language into Discord. The link works once the project is public.
+Copy the block for the person's language into Discord.
 
 ## English
 
