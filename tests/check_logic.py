@@ -313,5 +313,83 @@ program, arguments = app_module.restart_command()
 check("a restart starts this same program, marked as a restart",
       program == sys.executable and arguments[-1] == app_module.RESTART_FLAG)
 
+# ---- a setting changed while a download is running ----------------------------------
+# Found on 2026-12-02 in the installed copy: changing "Listen to" during the first download froze
+# the window for 20 seconds, then two downloads wrote into one file and the model never loaded.
+import io  # noqa: E402
+import tempfile  # noqa: E402
+
+payload = bytes(range(256)) * 40
+
+
+class Trickle(io.BytesIO):
+    def read(self, size=-1):
+        return super().read(1000)
+
+
+def trickle_open(url, extra=None):
+    start = int(extra["Range"].split("=")[1].rstrip("-")) if extra else 0
+    stream = Trickle(payload[start:])
+    stream.status = 206 if extra else 200
+    return stream
+
+
+with tempfile.TemporaryDirectory() as folder:
+    target = os.path.join(folder, "model.bin")
+    blocks = []
+    downloads._open = trickle_open
+    downloads.stop_when(lambda: len(blocks) >= 3)
+    try:
+        downloads._download("https://example.invalid/model.bin", target, len(payload), blocks.append)
+        stopped = False
+    except downloads.Cancelled:
+        stopped = True
+    check("a download stops when it is told to", stopped and len(blocks) == 3)
+    check("what had arrived is kept for the next attempt",
+          not os.path.exists(target) and os.path.getsize(target + ".part") == 3000)
+    downloads.stop_when(lambda: False)
+    downloads._download("https://example.invalid/model.bin", target, len(payload), blocks.append)
+    with open(target, "rb") as f:
+        check("the next attempt carries on from there and the file is complete", f.read() == payload)
+    downloads._open = real_open
+check("stopping a download is not mistaken for a failure", not issubclass(downloads.Cancelled, Exception))
+
+
+class LongDownload:
+    """Stands in for the speech model: 'loading' it is a download that takes a minute."""
+    retryable = False
+
+    def __init__(self):
+        self.calls = self.inside = self.most_at_once = 0
+
+    def load(self):
+        self.calls += 1
+        self.inside += 1
+        self.most_at_once = max(self.most_at_once, self.inside)
+        try:
+            for _ in range(600):
+                time.sleep(0.1)
+                downloads._check_stop()
+        finally:
+            self.inside -= 1
+        return False
+
+
+listener = engine.Engine(dict(DEFAULTS))
+listener.transcriber = LongDownload()
+listener.start()
+time.sleep(0.4)
+began = time.monotonic()
+listener.restart()
+check("changing a setting during a download does not hold up the window", time.monotonic() - began < 1.0)
+time.sleep(0.8)
+check("the download starts again, and only one runs at a time",
+      listener.transcriber.calls == 2 and listener.transcriber.most_at_once == 1
+      and listener.transcriber.inside == 1)
+began = time.monotonic()
+listener.stop()
+check("quitting during a download does not wait for it",
+      time.monotonic() - began < 1.0 and listener.transcriber.inside == 0)
+
 print("\n" + (f"{len(failures)} FAILED: {failures}" if failures else "all checks passed"))
 sys.exit(1 if failures else 0)

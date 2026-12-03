@@ -528,6 +528,9 @@ class Engine(QObject):
         self._stop = threading.Event()
         self._thread = None
         self._capture = None
+        # One worker at a time loads models and listens. A new worker waits here until the one
+        # before it has finished, so two never download into the same file or load a model twice.
+        self._turn = threading.Lock()
 
     def start(self):
         self._stop = threading.Event()
@@ -535,13 +538,13 @@ class Engine(QObject):
                                         name="engine", daemon=True)
         self._thread.start()
 
-    def stop(self):
+    def stop(self, wait_s=20.0):
         self._stop.set()
         if self._capture:
             self._capture.stop()
             self._capture = None
         if self._thread:
-            self._thread.join(timeout=20)
+            self._thread.join(timeout=wait_s)
             self._thread = None
 
     def _status(self, text, kind=None):
@@ -569,10 +572,27 @@ class Engine(QObject):
             return 0
 
     def restart(self):
-        self.stop()
+        # Called from the window when a setting changes. It must not wait for the old worker
+        # (that froze the window for 20 seconds when a download was running): the old one is
+        # told to stop, and the new one takes over as soon as it has (see _turn).
+        self.stop(wait_s=0.2)
         self.start()
 
     def _run(self, stop, q):
+        with self._turn:
+            if stop.is_set():
+                return
+            downloads.stop_when(stop.is_set)
+            try:
+                self._work(stop, q)
+            except downloads.Cancelled:
+                pass  # stopped in the middle of a download; the next worker carries on from there
+            finally:
+                capture, self._capture = self._capture, None
+                if capture:
+                    capture.stop()
+
+    def _work(self, stop, q):
         t = self.transcriber
         while not stop.is_set():
             # A translation model that will not load does not stop own-language subtitles,

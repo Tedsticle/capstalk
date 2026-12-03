@@ -13,6 +13,7 @@ import os
 import shutil
 import socket
 import ssl
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -26,6 +27,28 @@ from .i18n import tr
 MODELS_DIR = os.path.join(DATA_DIR, "models")
 HEADERS = {"User-Agent": APP_ID}
 SPACE_MARGIN = 300 << 20  # keep this much free beyond the download itself
+
+
+class Cancelled(BaseException):
+    """The download was told to stop: the app is closing, or a setting changed and the engine is
+    starting over. What has arrived stays on disk and the next attempt carries on from there.
+
+    Not an Exception on purpose (like KeyboardInterrupt): the code around a download catches
+    Exception to report a failure or to fall back to the processor, and this is neither."""
+
+
+_task = threading.local()
+
+
+def stop_when(check):
+    """Downloads made by the calling thread from now on end with Cancelled once check() is true."""
+    _task.stop = check
+
+
+def _check_stop():
+    check = getattr(_task, "stop", None)
+    if check and check():
+        raise Cancelled()
 
 
 class DownloadProblem(Exception):
@@ -150,6 +173,7 @@ def _download(url, dest, size, on_bytes):
     """Fetch one file to `dest`, resuming a partial download if there is one."""
     part = dest + ".part"
     for attempt in range(5):
+        _check_stop()
         have = os.path.getsize(part) if os.path.exists(part) else 0
         if size and have > size:
             os.remove(part)
@@ -169,6 +193,7 @@ def _download(url, dest, size, on_bytes):
                         out.write(block)
                         have += len(block)
                         on_bytes(have)
+                        _check_stop()
             if not size or have >= size:
                 break
         except OSError as e:
