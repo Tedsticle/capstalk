@@ -1,5 +1,7 @@
 """The "Report a glitch" window: describe the problem, see exactly what is sent, send it.
-The same window, with other words, is "Suggest an idea" (kind="idea")."""
+The same window, with other words, is "Send feedback" (kind="idea"; called "Suggest an idea"
+up to 0.4.0-beta.2, when testers wrote to the owner privately because what they had to say,
+"the translation is bad", was neither a glitch nor an idea)."""
 import threading
 import time
 
@@ -23,12 +25,15 @@ class ReportDialog(QDialog):
         self._status = status
         self._kind = kind
         idea = kind == "idea"
-        self.setWindowTitle(tr("Suggest an idea") if idea else tr("Report a glitch"))
+        self.setWindowTitle(tr("Send feedback") if idea else tr("Report a glitch"))
         self.setMinimumWidth(560)
         box = QVBoxLayout(self)
 
-        box.addWidget(QLabel(tr("What would you like added or changed? A sentence or two is enough.") if idea
-                             else tr("What went wrong? A sentence or two helps a lot.")))
+        ask = QLabel(tr("Tell us what you think: what works badly, what you would like added or changed. "
+                        "A sentence or two is enough.") if idea
+                     else tr("What went wrong? A sentence or two helps a lot."))
+        ask.setWordWrap(True)
+        box.addWidget(ask)
         self.description = QPlainTextEdit()
         self.description.setFixedHeight(80)
         self.description.textChanged.connect(self._refresh)

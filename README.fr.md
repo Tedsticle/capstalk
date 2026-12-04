@@ -78,8 +78,8 @@ liste **Écouter**.
 | Les sous-titres ont du retard ou le jeu saccade | Choisissez un mode plus léger dans **Performances**. |
 | Les mots de votre jeu sont mal écrits | Choisissez le jeu dans **Vocabulaire de jeu** (Hunt: Showdown est inclus). |
 | Autre chose | Cliquez sur **Signaler un problème…**. La fenêtre montre exactement ce qui sera envoyé, et jamais ce que quelqu'un a dit. |
-| Vous avez une idée ou un souhait | Cliquez sur **Proposer une idée…**. Seuls votre texte, la version de l'application et votre langue sont envoyés. |
-| La fenêtre est trop claire | **Paramètres avancés… → À propos → Apparence** : choisissez **Mode sombre**. |
+| Vous avez quelque chose à dire : un souhait, une idée, une traduction médiocre | Cliquez sur **Donner votre avis…** (**Proposer une idée…** jusqu'à la bêta 2). Seuls votre texte, la version de l'application, vos langues et votre mode de performance sont envoyés. |
+| La fenêtre est trop claire | Cliquez sur la petite lune en haut à droite de la fenêtre principale (jusqu'à la bêta 2 : **Paramètres avancés… → À propos → Apparence**, choisissez **Mode sombre**). |
 
 ## Raccourcis clavier
 

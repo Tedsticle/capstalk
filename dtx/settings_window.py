@@ -242,6 +242,11 @@ class SettingsWindow(QWidget):
         self._add(form, "Run on", self._combo("device", [("Auto (GPU if available)", "auto"),
                                                          ("GPU", "cuda"), ("CPU", "cpu")]))
         self._add(form, "CPU threads", self._spin("cpu_threads", 1, 16))
+        self._add(form, "", self._check(
+            "mt_big", "Bigger translation model: more accurate, about 1 GB more video memory"))
+        self._add(form, "", self._note("Only with an NVIDIA graphics card; Quality mode already uses it. Worth "
+                                       "trying when translations are poor. Switch it off again if your game "
+                                       "stutters."))
         self._add(form, "", self._check("live_preview", "Live preview while someone is still talking"))
         self._add(form, "Preview refresh every", self._dspin("preview_interval", 0.5, 10, " s"))
         self._add(form, "When this PC cannot keep up", self._check(
@@ -339,7 +344,7 @@ class SettingsWindow(QWidget):
                                                             ("Light mode", "light"), ("Dark mode", "dark")]))
         report = QPushButton(tr("Report a glitch…"))
         report.clicked.connect(self.report_requested)
-        idea = QPushButton(tr("Suggest an idea…"))
+        idea = QPushButton(tr("Send feedback…"))
         idea.clicked.connect(self.idea_requested)
         releases = QPushButton(tr("Open the download page"))
         releases.clicked.connect(lambda: self.open_url.emit(RELEASES_URL))

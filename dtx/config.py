@@ -72,6 +72,7 @@ DEFAULTS = {
     # overlay: after the language tag, how many seconds after the sentence its subtitle appeared
     "show_delay": False,
     "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cpu",
+    "mt_big": False,  # the bigger translation model on an NVIDIA card (translate.model_of)
     # game vocabulary: empty unless the user picks a game (see vocab.py)
     "hints": "",
     # hotkeys

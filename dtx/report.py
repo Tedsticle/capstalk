@@ -6,9 +6,10 @@ behaves, and the last lines of app.log (status and errors only). It never holds
 subtitles, transcripts or anything anyone said, and the person sees the exact
 text before it goes anywhere (report_dialog.py).
 
-"Suggest an idea" goes the same way with its own title and label, so glitches and
-wishes can be told apart on the project page. It holds only the idea, the app
-version and the language: nothing about the PC is needed to read a wish.
+"Send feedback" goes the same way with its own title and label, so glitches and
+opinions can be told apart on the project page. It holds the person's words, the app
+version, the languages and the performance mode ("the translation is bad" cannot be
+answered without knowing which models were at work): nothing about the PC, no log.
 """
 import base64
 import json
@@ -23,6 +24,7 @@ from .appinfo import APP_ID, APP_NAME, REPO, VERSION
 from .config import APP_DIR, DATA_DIR
 from .languages import base
 from .tiers import current_tier
+from .translate import model_of
 from .winsys import app_label, graphics_cards
 
 LOG_LINES = 40
@@ -71,14 +73,17 @@ def compose(cfg, description, status="", kind="glitch"):
     """(title, body) of the report. Everything in it is shown to the user first."""
     description = " ".join(description.split())
     summary = description[:70] + ("…" if len(description) > 70 else "")
+    heard = str(cfg["languages"]).strip() or "any"
+    mode = (f"- Performance mode: {current_tier(cfg)} (speech model {cfg['model']} on {cfg['device']}, "
+            f"translation model {model_of(cfg)} on {cfg['mt_device']})")
     if kind == "idea":
-        lines = ["**Suggestion**", description or "(not described)", "",
+        lines = ["**Feedback**", description or "(not described)", "",
                  f"- App: {APP_NAME} {VERSION}",
-                 f"- Language: {cfg['my_language']}"]
-        return scrub(f"Suggestion ({VERSION}): {summary or 'no description'}"), scrub("\n".join(lines))
+                 f"- Language: {cfg['my_language']}, hears: {heard}",
+                 mode]
+        return scrub(f"Feedback ({VERSION}): {summary or 'no description'}"), scrub("\n".join(lines))
     title = f"Glitch report ({VERSION}): {summary or 'no description'}"
     source = "all system audio" if cfg["capture_all"] else app_label(cfg["source_exe"])
-    heard = str(cfg["languages"]).strip() or "any"
     packaged = "installed copy" if getattr(sys, "frozen", False) else "run from source"
     lines = [
         "**What happened**",
@@ -88,8 +93,7 @@ def compose(cfg, description, status="", kind="glitch"):
         f"- Windows: {platform.platform()}",
         f"- Graphics: {'; '.join(graphics_cards()) or 'unknown'}",
         f"- Language: {cfg['my_language']} (interface), hears: {heard}",
-        f"- Performance mode: {current_tier(cfg)} (speech model {cfg['model']} on {cfg['device']}, "
-        f"translation model {cfg['mt_model']} on {cfg['mt_device']})",
+        mode,
         f"- Translating into {base(cfg['my_language'])}: {'on' if cfg['translate'] else 'off'}, "
         f"live preview: {'on' if cfg['live_preview'] else 'off'}, "
         f"speaker letters: {'on' if cfg['speaker_labels'] else 'off'}, "

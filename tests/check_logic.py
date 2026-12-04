@@ -186,9 +186,10 @@ check("the sent report is exactly what was shown", sent["title"] == title and se
 check("the key is used", auth == "Bearer test-key")
 check("a glitch is labelled as a glitch", sent["labels"] == ["glitch-report"])
 wish, wish_body = report.compose(cfg, f"Please add a bigger font, says {user}", "Listening to Discord", "idea")
-check("a suggestion has its own title", wish.startswith("Suggestion (") and "Glitch" not in wish)
-check("a suggestion carries the idea and the version, nothing about the PC",
-      "bigger font" in wish_body and "- App:" in wish_body and "Graphics" not in wish_body
+check("feedback has its own title", wish.startswith("Feedback (") and "Glitch" not in wish)
+check("feedback carries the words, the version and the mode, nothing about the PC and no log",
+      "bigger font" in wish_body and "- App:" in wish_body and "- Performance mode:" in wish_body
+      and "Graphics" not in wish_body and "Windows" not in wish_body
       and "Recent log" not in wish_body and "Listening to" not in wish_body)
 check("a suggestion has no Windows user name", len(user) < 3 or user.lower() not in (wish + wish_body).lower())
 check("a suggestion can be sent", report.send(wish, wish_body, "idea") == 7)
@@ -564,6 +565,59 @@ check("with both switched off it neither hurries nor leaves anything out",
       not counts and not any(rushed for _l, rushed, _t in seen) and any(length < 2 for length, _r, _t in seen[-6:]))
 check("how much of a finished sentence is speech (lead-in and closing pause taken off)",
       abs(engine.spoken_s(np.zeros(int(1.5 * engine.SAMPLE_RATE)), {"pause_ms": 600}) - 0.58) < 0.01)
+
+# ---- the bigger translation model (setting mt_big) ----
+from dtx import translate  # noqa: E402
+
+BALANCED = tiers.TIERS["balanced"]
+check("the bigger translation model is off for a new user", DEFAULTS["mt_big"] is False)
+check("ticked, a mode that translates on the card gets the big model",
+      translate.model_of(dict(DEFAULTS, **BALANCED, mt_big=True)) == translate.BIG_MODEL)
+check("unticked, Balanced keeps its own model",
+      translate.model_of(dict(DEFAULTS, **BALANCED)) == BALANCED["mt_model"] != translate.BIG_MODEL)
+check("on the processor the tick changes nothing",
+      translate.model_of(dict(DEFAULTS, **tiers.TIERS["light"], mt_big=True)) == tiers.TIERS["light"]["mt_model"])
+check("the big model is one whose files are pinned", translate.BIG_MODEL in pins.MODELS,
+      "translate.BIG_MODEL is not in dtx/pins.py")
+check("a glitch report names the translation model really asked for",
+      translate.BIG_MODEL in str(report.compose(dict(DEFAULTS, **BALANCED, mt_big=True), "x", "ok")))
+
+
+class PickyCard(translate.TextTranslator):
+    """A translator whose graphics card answers the big model with `error`. Loads nothing."""
+
+    def __init__(self, cfg, error):
+        self.said, self.opened, self.error = [], [], error
+        super().__init__(cfg, lambda text, kind=None: self.said.append(text))
+
+    def _open(self, name):
+        self.opened.append(name)
+        if name == translate.BIG_MODEL:
+            raise self.error
+        self._translator = object()
+
+
+ticked = dict(DEFAULTS, **BALANCED, mt_big=True)
+card = PickyCard(ticked, RuntimeError("CUDA failed with error out of memory"))
+card._load()  # noqa: SLF001
+card._load()  # noqa: SLF001
+check("a card with no room for the big model carries on with the mode's own, and says so",
+      card.opened == [translate.BIG_MODEL, BALANCED["mt_model"]] and card.big_refused
+      and any("standard one" in text for text in card.said), f"{card.opened} {card.said}")
+ticked["mt_big"] = False
+card._load()  # noqa: SLF001
+ticked["mt_big"] = True
+card._load()  # noqa: SLF001
+check("switched off and on again, the big model gets another try",
+      card.opened == [translate.BIG_MODEL, BALANCED["mt_model"]] * 2, f"{card.opened}")
+card = PickyCard(dict(DEFAULTS, **BALANCED, mt_big=True), TimeoutError("no answer"))
+try:
+    card._load()  # noqa: SLF001
+    waited = False
+except TimeoutError:
+    waited = True
+check("no internet while fetching the big model is left to the engine's retry, not papered over",
+      waited and card.opened == [translate.BIG_MODEL] and not card.big_refused)
 
 print("\n" + (f"{len(failures)} FAILED: {failures}" if failures else "all checks passed"))
 sys.exit(1 if failures else 0)

@@ -215,7 +215,7 @@ class Transcriber:
                     from . import dml
                     dml.attach(model, dml.Encoder(
                         dml.encoder_file(cfg["model"], tr("speech model"), self.on_progress),
-                        cfg.get("dml_adapter", -1)))
+                        cfg["dml_adapter"]))
                 # Warm up; this is also where missing GPU libraries would surface.
                 list(model.transcribe(np.zeros(SAMPLE_RATE, dtype=np.float32), language="en")[0])
                 self.model, self._key = model, key

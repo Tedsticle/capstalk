@@ -30,6 +30,21 @@ NLLB_CODES = {"en": "eng_Latn", "zh": "zho_Hans", "fr": "fra_Latn", "es": "spa_L
               "pt": "por_Latn", "hi": "hin_Deva", "ar": "arb_Arab"}
 
 
+# The bigger of the two translation models. Quality mode has it anyway; the setting `mt_big`
+# gives it to any other mode that translates on an NVIDIA card. With the turbo speech model it
+# translates nearly as well as Quality for 1.1 GB more video memory than Balanced
+# (tests/results/balanced_bigmt_*.json).
+BIG_MODEL = "jncraton/m2m100_1.2B-ct2-int8"
+
+
+def model_of(cfg):
+    """The translation model these settings ask for: the mode's own, or the big one when the
+    person ticked it. Only on a graphics card: on the processor it would be far too slow."""
+    if cfg["mt_big"] and cfg["mt_device"] == "cuda":
+        return BIG_MODEL
+    return cfg["mt_model"]
+
+
 class TextTranslator:
     def __init__(self, cfg, on_status=lambda text, kind=None: None, on_progress=None):
         self.cfg = cfg
@@ -39,35 +54,65 @@ class TextTranslator:
         self._sp = None
         self._key = None
         self._family = None
+        self.big_refused = False  # the card would not take the big model: the mode's own is in use
+
+    def _wanted(self):
+        """The model to use now. After the card refused the big one, the mode's own, until the
+        person switches the option off and on again."""
+        cfg = self.cfg
+        if not cfg["mt_big"]:
+            self.big_refused = False
+        return cfg["mt_model"] if self.big_refused else model_of(cfg)
 
     def _load(self):
         cfg = self.cfg
-        key = (cfg["mt_model"], cfg["mt_device"], cfg["cpu_threads"])
+        key = (self._wanted(), cfg["mt_device"], cfg["cpu_threads"])
         if self._translator is not None and key == self._key:
             return
+        from . import downloads
+
+        self.on_status(tr("Loading translation model… (the first run downloads it)"), "loading")
+        self._translator = None
+        try:
+            self._open(key[0])
+        except Exception as e:  # noqa: BLE001
+            # No internet or a full disk are for the engine to retry. Anything else while the big
+            # model was only an extra the person asked for (usually: the game has left too little
+            # video memory) must not stop the subtitles: carry on with the mode's own model.
+            if key[0] == cfg["mt_model"] or downloads.kind_of(e):
+                raise
+            self.big_refused = True
+            self._translator = None
+            self.on_status(tr("The bigger translation model could not be loaded (usually too little free "
+                              "video memory): using the standard one."), "loading")
+            key = (cfg["mt_model"], cfg["mt_device"], cfg["cpu_threads"])
+            self._open(key[0])
+        self._key = key
+        self.on_status(tr("Translation model ready"))
+
+    def _open(self, name):
         import ctranslate2
         import sentencepiece
         from . import downloads
 
-        self.on_status(tr("Loading translation model… (the first run downloads it)"), "loading")
-        path = downloads.model_dir(cfg["mt_model"], ["*.bin", "*.json", "*.model", "*.txt"],
+        cfg = self.cfg
+        path = downloads.model_dir(name, ["*.bin", "*.json", "*.model", "*.txt"],
                                    ["model.bin"], tr("translation model"), self.on_progress)
         device = cfg["mt_device"]
         if device == "cuda":
             from .engine import _add_cuda_dll_dirs
             _add_cuda_dll_dirs()
-        self._translator = ctranslate2.Translator(
+        translator = ctranslate2.Translator(
             path, device=device, compute_type="int8_float16" if device == "cuda" else "int8",
             intra_threads=int(cfg["cpu_threads"]))
         sp_name = "spiece.model" if os.path.exists(os.path.join(path, "spiece.model")) \
             else "sentencepiece.bpe.model"
         self._sp = sentencepiece.SentencePieceProcessor(model_file=os.path.join(path, sp_name))
-        self._family = family_of(cfg["mt_model"])
-        self._key = key
-        self.on_status(tr("Translation model ready"))
+        self._family = family_of(name)
+        self._translator = translator
 
     def supports(self, lang):
-        family = family_of(self.cfg["mt_model"])
+        family = family_of(self._wanted())
         if family == "m2m":
             return lang in M2M_LANGS
         if family == "nllb":

@@ -184,7 +184,10 @@ def main():
                 qt.processEvents()
                 app.settings.grab().save(os.path.join(args.out, f"settings {tabs.tabText(index)}.png"))
         late = sorted(s["late_s"] for s in result["subtitles"])
+        text_model = app.engine.transcriber._translator  # noqa: SLF001
         result.update({
+            "translation_model_in_use": text_model._key[0] if text_model and text_model._key else None,  # noqa: SLF001
+            "big_translation_model_refused": bool(text_model and text_model.big_refused),
             "sentences_spoken": clips, "short_sounds_spoken": shorts, "shown": len(late),
             "late_typical_s": late[len(late) // 2] if late else None,
             "late_nine_in_ten_s": late[min(len(late) - 1, int(0.9 * len(late)))] if late else None,

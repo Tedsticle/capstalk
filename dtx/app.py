@@ -25,7 +25,7 @@ from .settings_window import SettingsWindow
 from .setup_dialog import SetupDialog
 from .widgets import WheelGuard
 
-ENGINE_KEYS = {"model", "device", "cpu_threads", "mt_model", "mt_device", "source_exe", "capture_all"}
+ENGINE_KEYS = {"model", "device", "cpu_threads", "mt_model", "mt_device", "mt_big", "source_exe", "capture_all"}
 FULLSCREEN_CHECK_MS = 5000
 RESTART_FLAG = "--restarted"
 RESTART_WAIT_S = 30  # how long a restarted copy waits for the old one to finish closing

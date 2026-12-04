@@ -87,8 +87,8 @@ to read, and the section [Privacy](#privacy) lists every time the app uses the i
 | Subtitles lag or the game stutters | Choose a lighter mode under **Performance**. |
 | Words from your game are misspelt | Pick the game under **Game vocabulary** (Hunt: Showdown is included). |
 | Anything else | Click **Report a glitch…**. It shows exactly what will be sent, and never includes what anyone said. |
-| You have an idea or a wish | Click **Suggest an idea…**. It sends only your text, the app version and your language. |
-| The window is too bright | **Advanced settings… → About → Appearance**: choose **Dark mode**. |
+| You have something to say: a wish, an idea, a translation that is poor | Click **Send feedback…** (called **Suggest an idea…** up to beta 2). It sends only your text, the app version, your languages and your performance mode. |
+| The window is too bright | Click the small moon in the top right corner of the main window (up to beta 2: **Advanced settings… → About → Appearance**, choose **Dark mode**). |
 
 ## Everyday use
 
@@ -254,7 +254,7 @@ shortcut) and start it with `Start Translator.bat`. `build.bat` produces the ins
 | `dtx/pins.py` | Exact versions and fingerprints of everything the app downloads (written by `tools/update_pins.py`) |
 | `dtx/winsys.py` | Which programs are running, fullscreen detection, graphics card names |
 | `dtx/vocab.py` | Game vocabulary lists |
-| `dtx/report.py`, `dtx/report_dialog.py` | "Report a glitch" and "Suggest an idea": what is sent, and the window that shows it |
+| `dtx/report.py`, `dtx/report_dialog.py` | "Report a glitch" and "Send feedback": what is sent, and the window that shows it |
 | `dtx/theme.py` | The light and dark looks of the windows |
 | `dtx/updates.py` | The new-version notice |
 | `installer/setup_main.py` | The per-user installer |

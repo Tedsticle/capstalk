@@ -189,6 +189,17 @@ class HomeWindow(QWidget):
         self.state_label.setWordWrap(True)
         row.addWidget(self.dot)
         row.addWidget(self.state_label, 1)
+        # Dark or light with one click: a small moon or sun in the corner, no row of its own.
+        # (The third choice, "Same as Windows", stays in Advanced settings > About.)
+        self.look_btn = QToolButton()
+        self.look_btn.setAutoRaise(True)
+        self.look_btn.setCursor(Qt.PointingHandCursor)
+        glyph = self.look_btn.font()
+        glyph.setPointSize(13)
+        self.look_btn.setFont(glyph)
+        self.look_btn.clicked.connect(lambda: self._set("theme", "light" if theme.is_dark() else "dark"))
+        self._paint_look()
+        row.addWidget(self.look_btn, 0, Qt.AlignTop)
         root.addLayout(row)
         self.detail = QLabel("")
         self.detail.setWordWrap(True)
@@ -326,7 +337,7 @@ class HomeWindow(QWidget):
         advanced.clicked.connect(self.advanced_requested)
         report_btn = QPushButton(tr("Report a glitch…"))
         report_btn.clicked.connect(self.report_requested)
-        idea_btn = QPushButton(tr("Suggest an idea…"))
+        idea_btn = QPushButton(tr("Send feedback…"))
         idea_btn.clicked.connect(self.idea_requested)
         quit_btn = QPushButton(tr("Quit"))
         quit_btn.clicked.connect(self.quit_requested)
@@ -423,9 +434,17 @@ class HomeWindow(QWidget):
     def _paint_dot(self):
         self.dot.setStyleSheet(f"font-size: 26px; color: {theme.color(STATE_COLORS.get(self._state_kind, 'idle'))};")
 
+    def _paint_look(self):
+        """The corner button shows the look a click would give: a moon in light, a sun in dark."""
+        self.look_btn.setText("☀" if theme.is_dark() else "☾")
+        name = tr("Light mode") if theme.is_dark() else tr("Dark mode")
+        self.look_btn.setToolTip(name)
+        self.look_btn.setAccessibleName(name)
+
     def restyle(self):
         """The look changed (light / dark): redraw what is coloured by hand."""
         self._paint_dot()
+        self._paint_look()
         self._draw_checklist()
 
     # ---- settings --------------------------------------------------------------
