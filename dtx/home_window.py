@@ -3,6 +3,7 @@ import re
 import time
 
 from PySide6.QtCore import QEvent, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
                                QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox,
                                QProgressBar, QPushButton, QScrollArea, QSpinBox, QStyle, QToolButton,
@@ -194,9 +195,7 @@ class HomeWindow(QWidget):
         self.look_btn = QToolButton()
         self.look_btn.setAutoRaise(True)
         self.look_btn.setCursor(Qt.PointingHandCursor)
-        glyph = self.look_btn.font()
-        glyph.setPointSize(13)
-        self.look_btn.setFont(glyph)
+        self.look_btn.setIconSize(QSize(20, 20))
         self.look_btn.clicked.connect(lambda: self._set("theme", "light" if theme.is_dark() else "dark"))
         self._paint_look()
         row.addWidget(self.look_btn, 0, Qt.AlignTop)
@@ -436,8 +435,10 @@ class HomeWindow(QWidget):
 
     def _paint_look(self):
         """The corner button shows the look a click would give: a moon in light, a sun in dark."""
-        self.look_btn.setText("☀" if theme.is_dark() else "☾")
-        name = tr("Light mode") if theme.is_dark() else tr("Dark mode")
+        # in the colour of the window's own text, so it is as crisp and as dark as the words
+        self.look_btn.setIcon(theme.look_icon("sun" if theme.is_dark() else "moon",
+                                              self.palette().color(QPalette.WindowText)))
+        name =tr("Light mode") if theme.is_dark() else tr("Dark mode")
         self.look_btn.setToolTip(name)
         self.look_btn.setAccessibleName(name)
 

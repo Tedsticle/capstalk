@@ -8,10 +8,11 @@ Widgets do not carry colours of their own. They are given a role (`mark(widget, 
 the style sheet for the current look colours every role, so changing the look repaints them
 all. Text that is drawn as HTML or by hand asks `color("good")` when it is drawn.
 """
+import math
 import winreg
 
-from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QPainter, QPainterPath, QPalette, QPen
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPalette, QPen, QPixmap
 from PySide6.QtWidgets import QProxyStyle, QStyle
 
 LIGHT = {
@@ -97,6 +98,41 @@ def is_dark():
 def color(role):
     """The colour of a role in the look that is showing now, as #RRGGBB."""
     return (DARK if _now["dark"] else LIGHT)[role]
+
+
+def look_icon(shape, colour, size=20):
+    """A "moon" or a "sun" in one colour, drawn by hand for every screen sharpness.
+
+    The font's own ☾ and ☀ came out thin, small and blurred next to the rest of the window
+    (the owner, 2026-12-03: "low qual vs everything else"). Drawn on a 24 x 24 grid and
+    rendered once per scale factor, so a 150 % or 200 % screen gets its own sharp picture."""
+    colour = QColor(colour)
+    icon = QIcon()
+    for ratio in (1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4):
+        side = round(size * ratio)
+        picture = QPixmap(side, side)
+        picture.fill(Qt.transparent)
+        painter = QPainter(picture)
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.scale(side / 24, side / 24)
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(colour)
+        if shape == "moon":
+            disc, bite = QPainterPath(), QPainterPath()
+            disc.addEllipse(QPointF(11.5, 12.5), 8.6, 8.6)
+            bite.addEllipse(QPointF(15.9, 8.9), 7.3, 7.3)
+            painter.drawPath(disc.subtracted(bite))
+        else:
+            painter.drawEllipse(QPointF(12, 12), 4.3, 4.3)
+            # rays long enough to read as lines, not dots, at the smallest size
+            painter.setPen(QPen(colour, 1.9, Qt.SolidLine, Qt.RoundCap))
+            for ray in range(8):
+                x, y = math.cos(math.radians(45 * ray)), math.sin(math.radians(45 * ray))
+                painter.drawLine(QPointF(12 + 7.3 * x, 12 + 7.3 * y), QPointF(12 + 10.6 * x, 12 + 10.6 * y))
+        painter.end()
+        picture.setDevicePixelRatio(ratio)
+        icon.addPixmap(picture)
+    return icon
 
 
 def mark(widget, role):
