@@ -619,5 +619,25 @@ except TimeoutError:
 check("no internet while fetching the big model is left to the engine's retry, not papered over",
       waited and card.opened == [translate.BIG_MODEL] and not card.big_refused)
 
+# ---- "What is new", once after an update ----
+from dtx import whatsnew  # noqa: E402
+from dtx.appinfo import VERSION  # noqa: E402
+
+noted = next(iter(whatsnew.NOTES))
+check("someone who updates is told once what is new",
+      whatsnew.due(dict(DEFAULTS, seen_version="0.0.1"), False, noted)
+      and whatsnew.due(dict(DEFAULTS), False, noted))
+check("someone who has seen it is not told again",
+      not whatsnew.due(dict(DEFAULTS, seen_version=noted), False, noted))
+check("a new install is not told what is new", not whatsnew.due(dict(DEFAULTS), True, noted))
+check("a version without notes shows nothing", not whatsnew.due(dict(DEFAULTS), False, "0.0.0-nothing"))
+check("the version being built has its notes", VERSION in whatsnew.NOTES, VERSION)
+i18n.set_language("en")
+told = whatsnew.lines(noted)
+check("every note is a finished sentence that names its place",
+      len(told) == len(whatsnew.NOTES[noted]) and all(line and "{}" not in line for line in told)
+      and any("Advanced settings → Translation" in line for line in told)
+      and any("“Send feedback”" in line for line in told), f"{told}")
+
 print("\n" + (f"{len(failures)} FAILED: {failures}" if failures else "all checks passed"))
 sys.exit(1 if failures else 0)

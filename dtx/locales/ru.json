@@ -208,7 +208,13 @@
   "{} – Setup": "{} – Начальная настройка",
   "• Closing this window keeps the app running. Find it again by the icon next to the clock.": "• Если закрыть это окно, приложение продолжит работать. Его можно найти по значку рядом с часами.",
   "• Set your game to Borderless or Windowed mode, or the subtitles stay hidden behind it.": "• Переключите игру в оконный режим или режим без рамок, иначе субтитры останутся скрыты за ней.",
-  "• {} moves the subtitles, {} hides them, {} clears them, {} pauses.": "• {} — переместить субтитры, {} — скрыть, {} — очистить, {} — пауза."
+  "• {} moves the subtitles, {} hides them, {} clears them, {} pauses.": "• {} — переместить субтитры, {} — скрыть, {} — очистить, {} — пауза.",
+  "What is new in {}": "Что нового в {}",
+  "A PC that cannot keep up no longer falls further and further behind: the app hurries, leaves out very short sounds and only then skips old sentences. To change this: {}.": "Компьютер, который не успевает, больше не отстаёт всё сильнее: приложение ускоряется, пропускает очень короткие звуки и только потом пропускает старые фразы. Изменить: {}.",
+  "New option: show how late each subtitle is ({}).": "Новая настройка: показывать задержку каждого субтитра ({}).",
+  "New option for NVIDIA cards: a bigger translation model, more accurate for about 1 GB more video memory ({}).": "Новая настройка для видеокарт NVIDIA: большая модель перевода, точнее ценой примерно 1 ГБ видеопамяти ({}).",
+  "New button “{}”: for anything you want to tell us, for example when a translation is poor.": "Новая кнопка «{}»: для всего, что вы хотите нам сообщить, например если перевод плохой.",
+  "Dark or light with one click: the small moon or sun at the top right of the main window.": "Тёмная или светлая тема одним щелчком: маленькая луна или солнце в правом верхнем углу главного окна."
  },
  "languages": {
   "en": "Английский",

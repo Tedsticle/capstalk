@@ -85,6 +85,8 @@ DEFAULTS = {
     "checklist": [], "checklist_hidden": False,
     # update notice: look for new versions on start, and the version the user said "not now" to
     "check_updates": True, "update_dismissed": "",
+    # the version whose "What is new" window this person has seen (see whatsnew.py)
+    "seen_version": "",
     # the look of the windows: "system" (follow Windows), "light" or "dark" (see theme.py)
     "theme": "system",
 }

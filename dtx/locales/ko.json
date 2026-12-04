@@ -208,7 +208,13 @@
   "{} – Setup": "{} – 초기 설정",
   "• Closing this window keeps the app running. Find it again by the icon next to the clock.": "• 이 창을 닫아도 앱은 계속 실행됩니다. 시계 옆에 있는 아이콘으로 다시 열 수 있습니다.",
   "• Set your game to Borderless or Windowed mode, or the subtitles stay hidden behind it.": "• 게임을 테두리 없는 창 모드 또는 창 모드로 설정하세요. 그렇지 않으면 자막이 게임 뒤에 가려집니다.",
-  "• {} moves the subtitles, {} hides them, {} clears them, {} pauses.": "• {}: 자막 이동, {}: 자막 숨기기, {}: 자막 지우기, {}: 일시 중지"
+  "• {} moves the subtitles, {} hides them, {} clears them, {} pauses.": "• {}: 자막 이동, {}: 자막 숨기기, {}: 자막 지우기, {}: 일시 중지",
+  "What is new in {}": "{}의 새로운 기능",
+  "A PC that cannot keep up no longer falls further and further behind: the app hurries, leaves out very short sounds and only then skips old sentences. To change this: {}.": "처리 속도가 따라가지 못하는 PC에서도 자막이 점점 더 늦어지지 않습니다. 앱이 처리를 서두르고, 아주 짧은 소리를 생략하고, 그래도 안 될 때만 오래된 문장을 건너뜁니다. 변경: {}.",
+  "New option: show how late each subtitle is ({}).": "새 옵션: 각 자막이 얼마나 늦었는지 표시({}).",
+  "New option for NVIDIA cards: a bigger translation model, more accurate for about 1 GB more video memory ({}).": "NVIDIA 그래픽 카드용 새 옵션: 더 큰 번역 모델. 비디오 메모리를 약 1GB 더 쓰는 대신 더 정확합니다({}).",
+  "New button “{}”: for anything you want to tell us, for example when a translation is poor.": "새 버튼 “{}”: 번역 품질이 좋지 않을 때 등 하고 싶은 말은 무엇이든 보내 주세요.",
+  "Dark or light with one click: the small moon or sun at the top right of the main window.": "클릭 한 번으로 다크/라이트 전환: 메인 창 오른쪽 위의 작은 달 또는 해 버튼."
  },
  "languages": {
   "en": "영어",

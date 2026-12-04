@@ -208,7 +208,13 @@
   "{} – Setup": "{} – Configuration",
   "• Closing this window keeps the app running. Find it again by the icon next to the clock.": "• Fermer cette fenêtre ne quitte pas l’application. Retrouvez-la grâce à l’icône à côté de l’horloge.",
   "• Set your game to Borderless or Windowed mode, or the subtitles stay hidden behind it.": "• Mettez votre jeu en mode Sans bordure ou Fenêtré, sinon les sous-titres restent cachés derrière.",
-  "• {} moves the subtitles, {} hides them, {} clears them, {} pauses.": "• {} déplace les sous-titres, {} les masque, {} les efface, {} met en pause."
+  "• {} moves the subtitles, {} hides them, {} clears them, {} pauses.": "• {} déplace les sous-titres, {} les masque, {} les efface, {} met en pause.",
+  "What is new in {}": "Nouveautés de {}",
+  "A PC that cannot keep up no longer falls further and further behind: the app hurries, leaves out very short sounds and only then skips old sentences. To change this: {}.": "Un PC qui n’arrive pas à suivre ne prend plus de plus en plus de retard : l’application accélère, laisse de côté les sons très courts et n’ignore qu’ensuite les phrases trop anciennes. Pour modifier cela : {}.",
+  "New option: show how late each subtitle is ({}).": "Nouvelle option : afficher le retard de chaque sous-titre ({}).",
+  "New option for NVIDIA cards: a bigger translation model, more accurate for about 1 GB more video memory ({}).": "Nouvelle option pour les cartes NVIDIA : un modèle de traduction plus gros, plus précis pour environ 1 Go de mémoire vidéo en plus ({}).",
+  "New button “{}”: for anything you want to tell us, for example when a translation is poor.": "Nouveau bouton « {} » : pour tout ce que vous voulez nous dire, par exemple quand une traduction est mauvaise.",
+  "Dark or light with one click: the small moon or sun at the top right of the main window.": "Sombre ou clair en un clic : la petite lune ou le soleil en haut à droite de la fenêtre principale."
  },
  "languages": {
   "en": "Anglais",

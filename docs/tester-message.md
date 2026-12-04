@@ -22,8 +22,8 @@ It's an early test version, so expect a few rough edges.
 It works best with an NVIDIA graphics card. Without one it still works, just slower and less accurate.
 
 If something breaks or looks wrong, click "Report a glitch…" in the app. It shows exactly what it
-sends, and never anything that was said. Got an idea instead? "Suggest an idea…" is right next to
-it. Thanks for testing!
+sends, and never anything that was said. Anything else to tell me, like an idea or a translation
+that's poor? "Send feedback…" is right next to it. Thanks for testing!
 ```
 
 ## Français
@@ -49,8 +49,8 @@ C'est une version de test, donc il y aura sûrement quelques défauts.
 lent et moins précis.
 
 Si quelque chose plante ou te paraît bizarre, clique sur « Signaler un problème… » dans l'appli.
-Elle montre exactement ce qu'elle envoie, et jamais ce qui a été dit. Une idée plutôt ? Le bouton
-« Proposer une idée… » est juste à côté. Merci de tester !
+Elle montre exactement ce qu'elle envoie, et jamais ce qui a été dit. Autre chose à me dire, une
+idée ou une traduction ratée ? Le bouton « Donner votre avis… » est juste à côté. Merci de tester !
 
 Le guide complet en français : https://github.com/Tedsticle/capstalk/blob/main/README.fr.md
 ```

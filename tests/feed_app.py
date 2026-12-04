@@ -35,6 +35,7 @@ import numpy as np  # noqa: E402
 
 from run_eval import SAMPLES, load_wav  # noqa: E402
 from dtx import config  # noqa: E402
+from dtx.appinfo import VERSION  # noqa: E402
 from dtx.audio_capture import SAMPLE_RATE  # noqa: E402
 
 
@@ -109,6 +110,7 @@ def main():
                      "cpu_threads": 4, "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cpu",
                      "live_preview": False, "pause_ms": 800, "max_segment_s": 20, "show_delay": True,
                      "speaker_labels": False, "check_updates": False, "checklist_hidden": True,
+                     "seen_version": VERSION,  # no "What is new" window in the way
                      "x": 60, "y": 60, "w": 900, "h": 330, "max_messages": 8, "decay_seconds": 30})
     for item in args.set:
         key, value = item.split("=", 1)

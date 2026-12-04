@@ -11,7 +11,7 @@ from PySide6.QtCore import QObject, QPoint, QProcess, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QColor, QDesktopServices, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-from . import i18n, theme, updates, winsys
+from . import i18n, theme, updates, whatsnew, winsys
 from .appinfo import APP_ID, APP_NAME, PUBLISHER, VERSION
 from .config import DATA_DIR, LOG_DIR, Config
 from .i18n import tr
@@ -172,6 +172,12 @@ class App:
         e.start()
         if cfg["check_updates"]:
             QTimer.singleShot(8000, self._check_updates)
+        # The first start after an update: say once what is new. (A new install has seen it all.)
+        if whatsnew.due(cfg, first_run):
+            QTimer.singleShot(700, self._show_whats_new)
+        elif cfg["seen_version"] != VERSION:
+            cfg["seen_version"] = VERSION
+            self._save_timer.start(400)
 
     # ---- actions ---------------------------------------------------------
     def show_home(self):
@@ -183,6 +189,13 @@ class App:
         self.settings.show()
         self.settings.raise_()
         self.settings.activateWindow()
+
+    def _show_whats_new(self):
+        # open(), not exec(): the app goes on working behind it and nothing waits for the click.
+        self._whats_new = whatsnew.WhatsNewDialog(self.home if self.home.isVisible() else None)
+        self._whats_new.open()
+        self.cfg["seen_version"] = VERSION
+        self._save_timer.start(400)
 
     def report_glitch(self):
         ReportDialog(self.cfg, self._status_text, self.home if self.home.isVisible() else None).exec()

@@ -36,6 +36,7 @@ from dtx.languages import LANGUAGES  # noqa: E402
 from dtx.report_dialog import ReportDialog  # noqa: E402
 from dtx.settings_window import SettingsWindow  # noqa: E402
 from dtx.setup_dialog import SetupDialog  # noqa: E402
+from dtx.whatsnew import WhatsNewDialog  # noqa: E402
 from dtx.widgets import ScrollPage, WheelGuard  # noqa: E402
 
 
@@ -157,7 +158,7 @@ def main():
         settings = SettingsWindow(cfg)
         settings.set_hotkey_failures([])
         for name, w in (("setup", setup), ("main", home), ("picker", picker), ("report", report), ("idea", idea),
-                        ("advanced", settings)):
+                        ("what is new", WhatsNewDialog()), ("advanced", settings)):
             unseen(w).show()
             settle(app, 4)
             if name == "main":

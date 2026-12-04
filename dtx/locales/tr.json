@@ -208,7 +208,13 @@
   "{} – Setup": "{} – Kurulum",
   "• Closing this window keeps the app running. Find it again by the icon next to the clock.": "• Bu pencereyi kapatsan da uygulama çalışmaya devam eder. Saatin yanındaki simgeden yeniden açabilirsin.",
   "• Set your game to Borderless or Windowed mode, or the subtitles stay hidden behind it.": "• Oyununu Çerçevesiz veya Pencereli moda al, yoksa altyazılar oyunun arkasında kalır.",
-  "• {} moves the subtitles, {} hides them, {} clears them, {} pauses.": "• {} altyazıları taşır, {} gizler, {} temizler, {} dinlemeyi duraklatır."
+  "• {} moves the subtitles, {} hides them, {} clears them, {} pauses.": "• {} altyazıları taşır, {} gizler, {} temizler, {} dinlemeyi duraklatır.",
+  "What is new in {}": "{} sürümündeki yenilikler",
+  "A PC that cannot keep up no longer falls further and further behind: the app hurries, leaves out very short sounds and only then skips old sentences. To change this: {}.": "Yetişemeyen bir bilgisayar artık giderek daha fazla geride kalmıyor: uygulama hızlanıyor, çok kısa sesleri atlıyor ve ancak ondan sonra eski cümleleri atlıyor. Değiştirmek için: {}.",
+  "New option: show how late each subtitle is ({}).": "Yeni seçenek: her altyazının gecikmesini göster ({}).",
+  "New option for NVIDIA cards: a bigger translation model, more accurate for about 1 GB more video memory ({}).": "NVIDIA kartlar için yeni seçenek: daha büyük bir çeviri modeli; yaklaşık 1 GB daha fazla ekran kartı belleği karşılığında daha doğru ({}).",
+  "New button “{}”: for anything you want to tell us, for example when a translation is poor.": "Yeni düğme “{}”: bize söylemek istediğiniz her şey için, örneğin bir çeviri kötü olduğunda.",
+  "Dark or light with one click: the small moon or sun at the top right of the main window.": "Tek tıkla koyu veya açık: ana pencerenin sağ üst köşesindeki küçük ay veya güneş."
  },
  "languages": {
   "en": "İngilizce",

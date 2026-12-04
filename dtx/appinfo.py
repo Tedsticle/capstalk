@@ -5,7 +5,7 @@ Nothing else in the code spells these out, so a rename or a new version is a cha
 """
 APP_NAME = "CapsTalk"             # shown to people
 APP_ID = "CapsTalk"               # folder, exe and registry names: no spaces
-VERSION = "0.4.0-beta.2"        # "1.2.3" for a full release, "1.2.3-beta.4" for a test version
+VERSION = "0.4.0-beta.3"      # "1.2.3" for a full release, "1.2.3-beta.4" for a test version
 PUBLISHER = "Tedsticle"
 REPO = "Tedsticle/capstalk"
 

@@ -208,7 +208,13 @@
   "{} – Setup": "{} – Configuração inicial",
   "• Closing this window keeps the app running. Find it again by the icon next to the clock.": "• Fechar esta janela não encerra o aplicativo. Para abrir de novo, use o ícone ao lado do relógio.",
   "• Set your game to Borderless or Windowed mode, or the subtitles stay hidden behind it.": "• Coloque o jogo no modo Janela sem bordas ou Janela, senão as legendas ficam escondidas atrás dele.",
-  "• {} moves the subtitles, {} hides them, {} clears them, {} pauses.": "• {} move as legendas, {} oculta, {} limpa e {} pausa."
+  "• {} moves the subtitles, {} hides them, {} clears them, {} pauses.": "• {} move as legendas, {} oculta, {} limpa e {} pausa.",
+  "What is new in {}": "Novidades do {}",
+  "A PC that cannot keep up no longer falls further and further behind: the app hurries, leaves out very short sounds and only then skips old sentences. To change this: {}.": "Um PC que não consegue acompanhar não fica mais cada vez mais atrasado: o aplicativo acelera, deixa de fora os sons muito curtos e só então ignora frases antigas. Para alterar: {}.",
+  "New option: show how late each subtitle is ({}).": "Nova opção: mostrar o atraso de cada legenda ({}).",
+  "New option for NVIDIA cards: a bigger translation model, more accurate for about 1 GB more video memory ({}).": "Nova opção para placas NVIDIA: um modelo de tradução maior, mais preciso por cerca de 1 GB a mais de memória de vídeo ({}).",
+  "New button “{}”: for anything you want to tell us, for example when a translation is poor.": "Novo botão “{}”: para qualquer coisa que você queira nos dizer, por exemplo quando uma tradução está ruim.",
+  "Dark or light with one click: the small moon or sun at the top right of the main window.": "Escuro ou claro com um clique: a pequena lua ou o sol no canto superior direito da janela principal."
  },
  "languages": {
   "en": "Inglês",

@@ -208,7 +208,13 @@
   "{} – Setup": "{} – セットアップ",
   "• Closing this window keeps the app running. Find it again by the icon next to the clock.": "• このウィンドウを閉じてもアプリは動き続けます。時計の横にあるアイコンからもう一度開けます。",
   "• Set your game to Borderless or Windowed mode, or the subtitles stay hidden behind it.": "• ゲームをボーダーレスまたはウィンドウモードに設定してください。そうしないと、字幕がゲームの後ろに隠れたままになります。",
-  "• {} moves the subtitles, {} hides them, {} clears them, {} pauses.": "• {} で字幕を移動、{} で非表示、{} で消去、{} で一時停止します。"
+  "• {} moves the subtitles, {} hides them, {} clears them, {} pauses.": "• {} で字幕を移動、{} で非表示、{} で消去、{} で一時停止します。",
+  "What is new in {}": "{} の新機能",
+  "A PC that cannot keep up no longer falls further and further behind: the app hurries, leaves out very short sounds and only then skips old sentences. To change this: {}.": "処理が追いつかない PC でも、字幕がどんどん遅れていくことがなくなりました。アプリは処理を速め、ごく短い音を省き、それでも足りないときだけ古い文を省略します。変更は「{}」から行えます。",
+  "New option: show how late each subtitle is ({}).": "新しいオプション：各字幕の遅れを表示できます（{}）。",
+  "New option for NVIDIA cards: a bigger translation model, more accurate for about 1 GB more video memory ({}).": "NVIDIA グラフィックボード向けの新しいオプション：より大きい翻訳モデル。ビデオメモリを約 1 GB 多く使う代わりに精度が上がります（{}）。",
+  "New button “{}”: for anything you want to tell us, for example when a translation is poor.": "新しいボタン「{}」：翻訳の質が悪いときなど、伝えたいことは何でもお送りください。",
+  "Dark or light with one click: the small moon or sun at the top right of the main window.": "ワンクリックでダーク／ライトを切り替え：メインウィンドウ右上の小さな月または太陽のボタンです。"
  },
  "languages": {
   "en": "英語",
