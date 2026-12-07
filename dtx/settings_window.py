@@ -14,7 +14,7 @@ from .config import APP_DIR
 from .i18n import tr
 from .languages import LANGUAGES, label as lang_label
 from .tiers import CARD_NOTE, TIER_LABELS, TIER_NOTE, TIERS, current_tier, offered
-from .widgets import ScrollPage, natural_size
+from .widgets import Note, ScrollPage, natural_size, share_width
 
 
 class SettingsWindow(QWidget):
@@ -37,6 +37,7 @@ class SettingsWindow(QWidget):
                              (self._speech_tab, "Translation"), (self._audio_tab, "Audio"),
                              (self._hotkeys_tab, "Hotkeys"), (self._about_tab, "About")):
             tabs.addTab(ScrollPage(build()), tr(title))  # scrolls on a small screen
+        share_width([tabs.widget(i) for i in range(tabs.count())])
         root = QVBoxLayout(self)
         root.addWidget(tabs)
         self.status = QLabel(tr("Starting…"))
@@ -155,9 +156,7 @@ class SettingsWindow(QWidget):
 
     @staticmethod
     def _note(text):
-        note = QLabel(tr(text))
-        note.setWordWrap(True)
-        return theme.mark(note, "muted")
+        return theme.mark(Note(tr(text)), "muted")
 
     # ---- tabs ------------------------------------------------------------
     def _overlay_tab(self):

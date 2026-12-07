@@ -107,6 +107,18 @@ def clipped(window, screen):
     return problems
 
 
+def gaps(window, screen):
+    """Wrapped text whose row is taller than the text: bands of blank between the rows of a page.
+    (A page that has room to spare must leave it at the bottom, not spread it under every note.)"""
+    problems = []
+    for w in window.findChildren(QLabel):
+        if w.isVisible() and w.wordWrap() and w.text():
+            spare = w.height() - w.heightForWidth(w.width())
+            if spare > 6:
+                problems.append((screen, w.text()[:40], f"{spare} px of blank under it"))
+    return problems
+
+
 def settle(app, turns=6):
     for _ in range(turns):
         app.processEvents()
@@ -240,11 +252,19 @@ def main():
                 tabs = w.findChild(QTabWidget)
                 if tabs.tabBar().usesScrollButtons() and tabs.tabBar().sizeHint().width() > tabs.width():
                     found.append((name, "tab bar", "tabs do not all fit"))
+                spare = []
                 for i in range(tabs.count()):
                     tabs.setCurrentIndex(i)
                     for _ in range(3):
                         app.processEvents()
-                    found += clipped(w, f"{name} tab {i + 1}")
+                    found += clipped(w, f"{name} tab {i + 1}") + gaps(w, f"{name} tab {i + 1}")
+                    page = tabs.widget(i)
+                    spare.append(page.viewport().height()
+                                 - page.widget().layout().totalHeightForWidth(page.viewport().width()))
+                # The window is as tall as its tallest tab needs. One line to spare at the bottom is
+                # fine: the height is worked out before the window's exact width is known.
+                if min(spare) > 24:
+                    found.append((name, "window height", f"{min(spare)} px taller than its tallest tab needs"))
                 # On a laptop the window is shorter than its tallest tab: the tab scrolls, no row is squeezed.
                 w.resize(w.width(), 480)
                 for i in range(tabs.count()):

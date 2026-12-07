@@ -1,6 +1,6 @@
 """Small pieces the windows share: sizes that suit the screen, pages that scroll, a calmer wheel."""
 from PySide6.QtCore import QEvent, QObject, QSize, Qt
-from PySide6.QtWidgets import QAbstractSpinBox, QComboBox, QFrame, QScrollArea, QWidget
+from PySide6.QtWidgets import QAbstractSpinBox, QComboBox, QFrame, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 TITLE_BAR = 40  # room kept for a window's title bar and borders, before Windows has drawn them
 
@@ -31,20 +31,59 @@ class ScrollPage(QScrollArea):
         self.setFrameShape(QFrame.NoFrame)
         self.setWidgetResizable(True)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.setWidget(content)
+        # Room to spare goes below the content. Left to itself a form spreads it under every
+        # wrapped note it has, as bands of blank between its rows.
+        holder = QWidget()
+        rows = QVBoxLayout(holder)
+        rows.setContentsMargins(0, 0, 0, 0)
+        rows.setSpacing(0)
+        rows.addWidget(content)
+        rows.addStretch(1)
+        self.setWidget(holder)
+        self.fit_width = 0  # see share_width
         # see-through, so the page keeps the background of whatever it sits in (a tab, a window)
-        content.setAutoFillBackground(False)
-        self.viewport().setAutoFillBackground(False)
+        for part in (content, holder, self.viewport()):
+            part.setAutoFillBackground(False)
 
     def _bar(self):
         return self.verticalScrollBar().sizeHint().width()
 
     def sizeHint(self):
-        return self.widget().sizeHint() + QSize(self._bar(), 0)
+        # The height the content needs at the width it will really have. Its own guess assumes
+        # every wrapped note is as narrow as that note would like, and so far too many lines.
+        size = self.widget().sizeHint()
+        width = max(size.width(), self.fit_width) + self._bar()  # no bar shown: the content has its room too
+        layout = self.widget().layout()
+        height = layout.totalHeightForWidth(width) if layout.hasHeightForWidth() else size.height()
+        return QSize(width, height)
 
     def minimumSizeHint(self):
         least = self.widget().minimumSizeHint()
         return QSize(least.width() + self._bar(), min(least.height(), 160))
+
+
+class Note(QLabel):
+    """Small print that wraps, for a row of a form.
+
+    Qt's form layout makes a row as tall as its field asks to be by itself, and a wrapped label
+    asks for the lines it would need if it were narrow. In a wide form that left bands of blank
+    under every note. This one asks for a single line; the lines it really needs at the width it
+    gets come from heightForWidth, which the layouts consult as well."""
+
+    def __init__(self, text):
+        super().__init__(text)
+        self.setWordWrap(True)
+
+    def sizeHint(self):
+        return QSize(super().sizeHint().width(), self.minimumSizeHint().height())
+
+
+def share_width(pages):
+    """Tell pages that take turns in one place (tabs) that all are as wide as the widest of them,
+    so that each asks for the height its text needs at that width."""
+    widest = max(page.widget().sizeHint().width() for page in pages)
+    for page in pages:
+        page.fit_width = widest
 
 
 class WheelGuard(QObject):
