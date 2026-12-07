@@ -21,13 +21,16 @@ CapsTalk is an independent project. It is not made by, affiliated with or endors
 
 - **Windows 10 (version 2004 or newer) or Windows 11**, 64-bit.
 - **An internet connection for the first start**, to download the speech models once.
-- **Free disk space:** about 2.5 GB without an NVIDIA graphics card, up to 6 GB with one.
+- **Free disk space:** about 2.5 GB for the processor modes, up to 6 GB for a graphics card mode.
 - **Graphics card:**
   - **NVIDIA:** the fast, most accurate modes (tested on recent RTX cards only so far).
-  - **AMD or Intel graphics, or none:** it runs on the processor instead. **Processor** mode is
+  - **AMD or Intel card with 4 GB or more:** the app starts on the processor and offers one more
+    mode, **AMD / Intel card (experimental)**, which runs the heavy half of the big speech model
+    on the card. It is more accurate than the processor modes, but not lighter on the processor.
+    Tried on one AMD card so far (a Radeon RX 6700 XT) and on no Intel card yet.
+  - **Built-in graphics, or none:** it runs on the processor. **Processor** mode is
     about as accurate as the middle NVIDIA mode, with subtitles a couple of seconds after each
-    sentence; **Light** mode is easier on the processor and less accurate. Using AMD cards for
-    the fast modes is planned but not there yet.
+    sentence; **Light** mode is easier on the processor and less accurate.
 
   On first start the app looks at your graphics card and suggests a mode. You can change it later.
 
@@ -110,12 +113,22 @@ hotkeys, model choice). Closing the window keeps the app running next to the clo
 | Balanced | NVIDIA card with 6 GB+ | large-v3-turbo | about 2.5 s of GPU time | about 1.8 GB |
 | Processor | no usable NVIDIA card, a processor with 12+ threads | medium | about 45 s of CPU time (75 s if your language is not English) | none |
 | Light | any PC | small | about 18 s of CPU time (36 s if your language is not English) | none |
+| AMD / Intel card (experimental) | AMD or Intel card with 4 GB+ | large-v3-turbo, its listening half on the card | about 20 s of CPU time, plus a little of the card | about 1.7 GB |
 
 Silence costs nothing: the models only run when someone is actually talking. The two processor
-modes work on 4 low-priority threads, so a game gets the processor first. Their figures were
-measured on a fast desktop processor (Ryzen 7 9800X3D); expect more on an older one. An NVIDIA
-card with less than 6 GB is left to the game and the app suggests a processor mode, though you can
-still pick Balanced yourself.
+modes and the AMD / Intel mode work on 4 low-priority threads, so a game gets the processor first.
+Their figures were measured on a fast desktop processor (Ryzen 7 9800X3D); expect more on an older
+one. An NVIDIA card with less than 6 GB is left to the game and the app suggests a processor mode,
+though you can still pick Balanced yourself.
+
+The AMD / Intel mode is offered, never chosen for you: the app still starts in a processor mode
+on such a PC. It listens with the same model as Balanced, so it understands speech clearly better
+than Light or Processor, but writing the sentence and translating it stay on the processor. On
+the one tester's PC so far (Radeon RX 6700 XT, a four-core Core i7-7700K) it was more accurate
+than Light (53 → 59 on the scale below, into English, 24 clips), needed a quarter more processor
+work (about 40 s per minute of speech against 33 s), and showed each subtitle about half a second
+later (nearly a second later with a game running). If subtitles come late or the game stutters,
+go back to Light.
 
 ## How accurate is it?
 
@@ -172,7 +185,8 @@ Treat the subtitles as a strong hint, not a certified translation.
 - No speaker names: it hears one mixed stream of everyone's voices. Speakers are told apart by voice and marked
   A, B, C… in different colours. In testing, sentences of 4 seconds matched their speaker 98% of
   the time and 1.5-second ones about 75%, so very short remarks are left unmarked instead of guessed.
-- Windows only. GPU mode needs an NVIDIA card.
+- Windows only. The fast GPU modes need an NVIDIA card; the mode for AMD and Intel cards is
+  experimental and has run on one AMD card only.
 - Languages the speech model does not know well (for example Taiwanese Hokkien) come out garbled.
 - The interface is translated into Chinese (Simplified/Traditional), Spanish, French, German,
   Portuguese, Russian, Japanese, Korean, Italian, Turkish and Polish. Other languages get English menus.
@@ -243,7 +257,8 @@ shortcut) and start it with `Start Translator.bat`. `build.bat` produces the ins
 | `dtx/audio_capture.py` | Captures one application's audio through Windows process loopback |
 | `dtx/engine.py` | Voice-activity detection, sentence splitting, Whisper, translate decision |
 | `dtx/translate.py` | Text translation for non-English targets (M2M-100 on CTranslate2) |
-| `dtx/tiers.py` | Performance modes and hardware detection |
+| `dtx/tiers.py`, `dtx/hardware.py` | Performance modes; graphics card detection and the mode it suggests |
+| `dtx/dml.py` | The speech model's listening half on AMD and Intel cards (ONNX Runtime with DirectML) |
 | `dtx/gpu_runtime.py` | One-time download of the NVIDIA runtime libraries |
 | `dtx/speakers.py` | Groups sentences by voice (WeSpeaker ResNet34) |
 | `dtx/overlay.py` | Transparent click-through subtitle window |
@@ -303,7 +318,11 @@ its source code under the same licence. It comes with no warranty.
 
 Additional permission under GNU GPL version 3 section 7: you may combine and run this program
 with NVIDIA's cuBLAS and cuDNN libraries (which the app downloads to the user's PC for GPU mode,
-under NVIDIA's own terms) without those libraries being covered by this licence.
+under NVIDIA's own terms) without those libraries being covered by this licence. Likewise, you
+may combine this program with Microsoft's DirectML library (`DirectML.dll`, which is part of the
+installed program and is used by the mode for AMD and Intel cards) and convey the result, with
+that library staying under Microsoft's own terms: it is not covered by this licence, and the
+Corresponding Source need not include its source code.
 
 It builds on
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and OpenAI's Whisper models (MIT),
@@ -311,6 +330,7 @@ It builds on
 [M2M-100](https://github.com/facebookresearch/fairseq/tree/main/examples/m2m_100) (MIT),
 [Silero VAD](https://github.com/snakers4/silero-vad) (MIT),
 [WeSpeaker](https://github.com/wenet-e2e/wespeaker) (model CC BY 4.0),
+[ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT),
 [OpenCC](https://github.com/BYVoid/OpenCC) (Apache 2.0) and Qt for Python (LGPL).
 The full list, with each licence text, is in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt),
 which also ships with the app (Advanced settings → About → Licences and credits). It is

@@ -21,6 +21,15 @@ TIERS = {
     "light": {"model": "small", "device": "cpu", "cpu_threads": 4,
               "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cpu",
               "live_preview": False, "pause_ms": 800, "max_segment_s": 20},
+    # EXPERIMENTAL. An AMD or Intel card (anything DirectX 12, see dml.py): the model of Balanced
+    # with its listening half on the card; the writing half and the translation stay on the
+    # processor. More accurate than the two processor modes, not lighter: on a 4-core PC in a
+    # game it came out a little later than Light (one tester's PC, 2026-12-06: Radeon RX 6700 XT
+    # with a Core i7-7700K; figures in the README).
+    # Offered only where such a card is found (hardware.other_card); never picked by the detector.
+    "card": {"model": "large-v3-turbo", "device": "dml", "cpu_threads": 4,
+             "mt_model": "jncraton/m2m100_418M-ct2-int8", "mt_device": "cpu",
+             "live_preview": False, "pause_ms": 600, "max_segment_s": 14},
 }
 
 TIER_LABELS = {
@@ -28,12 +37,18 @@ TIER_LABELS = {
     "balanced": "Balanced",
     "processor": "Processor (no GPU)",
     "light": "Light (no GPU)",
+    "card": "AMD / Intel card (experimental)",
 }
 
 # What each mode is, in one line; shown wherever a mode is chosen.
 TIER_NOTE = ("Quality: most accurate, for strong NVIDIA cards. Balanced: about a third of the GPU work, "
              "slightly less accurate. Processor: needs no graphics card, about as accurate as Balanced, "
              "subtitles appear a little later. Light: the least work for the processor, least accurate.")
+
+# The same for the experimental mode, shown only where that mode is offered.
+CARD_NOTE = ("AMD / Intel card (experimental): the big speech model, with its heavy half on your graphics "
+             "card. More accurate than Processor and Light. If subtitles come late or your game "
+             "stutters, switch back to Light.")
 
 # Logical processors a PC needs before the heavier processor mode is suggested (6 cores with
 # two threads each). Chosen by judgement from one very fast processor; not measured on slow ones.
@@ -78,3 +93,10 @@ def current_tier(cfg):
         if all(cfg[k] == values[k] for k in ("model", "device")):
             return name
     return "custom"
+
+
+def offered(card, current=None):
+    """The modes to list on this PC, in order. `card`: an AMD or Intel card that can run the
+    experimental mode was found (hardware.other_card). A mode the settings already use stays
+    listed, so nobody's choice vanishes from the list."""
+    return [name for name in TIERS if name != "card" or card or current == "card"]

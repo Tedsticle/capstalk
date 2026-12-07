@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QCheckBox, QCombo
 
 import urllib.error  # noqa: E402
 
-from dtx import downloads, i18n, theme  # noqa: E402
+from dtx import downloads, hardware, i18n, theme  # noqa: E402
 from dtx.config import DEFAULTS, Config  # noqa: E402
 from dtx.home_window import HomeWindow, LanguagePicker, show_heard  # noqa: E402
 from dtx.languages import LANGUAGES  # noqa: E402
@@ -38,6 +38,49 @@ from dtx.settings_window import SettingsWindow  # noqa: E402
 from dtx.setup_dialog import SetupDialog  # noqa: E402
 from dtx.whatsnew import WhatsNewDialog  # noqa: E402
 from dtx.widgets import ScrollPage, WheelGuard  # noqa: E402
+
+
+def leave_the_screen():
+    """Moves this program to a Windows desktop of its own, which is never displayed.
+
+    The windows are also told not to show themselves (see `unseen`), but on 2026-12-06 a change
+    to this check put a hundred of them on the owner's screen in the middle of a game. On a
+    desktop of its own nothing this program opens can reach the real screen, whatever a later
+    change gets wrong. Same fonts, same style, same screen size. Must run before Qt starts;
+    raises instead of carrying on when the move did not work."""
+    import ctypes
+    from ctypes import wintypes
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    user32.CreateDesktopW.restype = wintypes.HANDLE
+    user32.CreateDesktopW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.LPVOID, wintypes.DWORD,
+                                      wintypes.DWORD, wintypes.LPVOID]
+    user32.SetThreadDesktop.argtypes = [wintypes.HANDLE]
+    user32.GetThreadDesktop.restype = wintypes.HANDLE
+    user32.GetThreadDesktop.argtypes = [wintypes.DWORD]
+    user32.GetUserObjectInformationW.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD,
+                                                 ctypes.POINTER(wintypes.DWORD)]
+    name = f"CapsTalk check {os.getpid()}"
+    desktop = user32.CreateDesktopW(name, None, None, 0, 0x10000000, None)  # all rights; gone when this program ends
+    if desktop:
+        user32.SetThreadDesktop(desktop)
+    now, needed = ctypes.create_unicode_buffer(256), wintypes.DWORD()
+    user32.GetUserObjectInformationW(user32.GetThreadDesktop(kernel32.GetCurrentThreadId()), 2, now,
+                                     ctypes.sizeof(now), ctypes.byref(needed))
+    if now.value != name:
+        raise OSError(f"could not move to a hidden desktop (still on {now.value!r}): not opening any window")
+
+
+def on_screen(app):
+    """Windows of this program that Windows itself counts as shown: there must be none. (They would
+    be on the hidden desktop, so nobody sees them, but it means `unseen` was forgotten somewhere.)"""
+    import ctypes
+    shown = []
+    for w in app.topLevelWidgets():
+        handle = w.internalWinId()
+        if handle and ctypes.windll.user32.IsWindowVisible(ctypes.c_void_p(int(handle))):
+            shown.append(f"{type(w).__name__} {w.windowTitle()[:30]!r}")
+    return shown
 
 
 def clipped(window, screen):
@@ -76,6 +119,23 @@ def unseen(window):
     return window
 
 
+RADEON = {"index": 0, "name": "AMD Radeon RX 6700 XT", "vendor": "AMD", "memory_mb": 12272, "luid": "",
+          "software": False}
+
+
+def on_amd_pc(make):
+    """Builds a window the way a PC with an AMD card gets it: one more performance mode to pick,
+    and more text about it. This PC's own card decides what the other windows of the check show."""
+    real = hardware.this_pc_card, hardware.detect
+    hardware.this_pc_card = lambda: RADEON
+    hardware.detect = lambda: {"name": RADEON["name"], "maker": "amd", "memory_mb": RADEON["memory_mb"],
+                               "cuda": False}
+    try:
+        return make()
+    finally:
+        hardware.this_pc_card, hardware.detect = real
+
+
 def fitted(home, screen):
     """The main window is exactly as tall as what it shows, with nothing to scroll."""
     need = home.page.layout().totalHeightForWidth(home.scroller.viewport().width())
@@ -86,8 +146,10 @@ def fitted(home, screen):
 
 def main():
     sys.stdout.reconfigure(errors="replace")  # a console that cannot print Korean must not stop the check
+    leave_the_screen()
     app = QApplication([])
     total = 0
+    shown = set()
     languages = ["en"] + sorted(c for c in i18n.available() if c != "en") + ["zh-TW"]
     for look, lang in [(look, lang) for look in ("light", "dark") for lang in languages]:
         theme.apply(app, look)
@@ -116,6 +178,7 @@ def main():
         settle(app)
         if home.height() != plain:
             found.append(("main, listening", "window height", f"did not go back to {plain} px, is {home.height()}"))
+        shown.update(f"main: {what}" for what in on_screen(app))
         # The same on a small laptop screen: the window stops at the screen and the page scrolls.
         small = unseen(HomeWindow(cfg))
         small.room = lambda: 560
@@ -157,35 +220,48 @@ def main():
         idea = ReportDialog(cfg, "", None, "idea")
         settings = SettingsWindow(cfg)
         settings.set_hotkey_failures([])
+        # The same three windows on a PC whose AMD card can run the experimental mode.
+        amd_setup = on_amd_pc(lambda: SetupDialog(cfg))
+        on_amd_pc(lambda: amd_setup._on_language(lang))
+        amd_home = on_amd_pc(lambda: HomeWindow(cfg))
+        amd_settings = on_amd_pc(lambda: SettingsWindow(cfg))
+        if amd_home.tier.findData("card") < 0 or len(amd_settings.findChildren(QPushButton)) <= len(
+                settings.findChildren(QPushButton)):
+            found.append(("AMD card", "performance modes", "the mode for AMD and Intel cards is not offered"))
         for name, w in (("setup", setup), ("main", home), ("picker", picker), ("report", report), ("idea", idea),
-                        ("what is new", WhatsNewDialog()), ("advanced", settings)):
+                        ("what is new", WhatsNewDialog()), ("advanced", settings),
+                        ("setup, AMD card", amd_setup), ("main, AMD card", amd_home),
+                        ("advanced, AMD card", amd_settings)):
             unseen(w).show()
             settle(app, 4)
-            if name == "main":
-                found += fitted(w, "main")
-            if name == "advanced":
+            if name.startswith("main"):
+                found += fitted(w, name)
+            if name.startswith("advanced"):
                 tabs = w.findChild(QTabWidget)
                 if tabs.tabBar().usesScrollButtons() and tabs.tabBar().sizeHint().width() > tabs.width():
-                    found.append(("advanced", "tab bar", "tabs do not all fit"))
+                    found.append((name, "tab bar", "tabs do not all fit"))
                 for i in range(tabs.count()):
                     tabs.setCurrentIndex(i)
                     for _ in range(3):
                         app.processEvents()
-                    found += clipped(w, f"advanced tab {i + 1}")
+                    found += clipped(w, f"{name} tab {i + 1}")
                 # On a laptop the window is shorter than its tallest tab: the tab scrolls, no row is squeezed.
                 w.resize(w.width(), 480)
                 for i in range(tabs.count()):
                     tabs.setCurrentIndex(i)
                     settle(app, 3)
-                    found += clipped(w, f"advanced tab {i + 1}, short window")
+                    found += clipped(w, f"{name} tab {i + 1}, short window")
             else:
                 found += clipped(w, name)
+            shown.update(f"{name}: {what}" for what in on_screen(app))
             w.hide()
-        print(f"{look} {lang}: {len(found)} clipped")
+        shown.update(f"after the windows were hidden: {what}" for what in on_screen(app))
+        print(f"{look} {lang}: {len(found)} clipped", flush=True)
         for screen, text, why in found:
             print(f"   {screen}: {text!r} ({why})")
         total += len(found)
     wrong = behaviour(app)
+    wrong += [f"a window was really shown ({what})" for what in sorted(shown)]
     print(f"behaviour: {len(wrong)} wrong")
     for line in wrong:
         print("   " + line)

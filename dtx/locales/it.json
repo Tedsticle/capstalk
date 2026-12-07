@@ -214,7 +214,12 @@
   "New option: show how late each subtitle is ({}).": "Nuova opzione: mostra il ritardo di ogni sottotitolo ({}).",
   "New option for NVIDIA cards: a bigger translation model, more accurate for about 1 GB more video memory ({}).": "Nuova opzione per le schede NVIDIA: un modello di traduzione più grande, più preciso con circa 1 GB di memoria video in più ({}).",
   "New button “{}”: for anything you want to tell us, for example when a translation is poor.": "Nuovo pulsante «{}»: per qualsiasi cosa tu voglia dirci, per esempio quando una traduzione è scadente.",
-  "Dark or light with one click: the small moon or sun at the top right of the main window.": "Scuro o chiaro con un clic: la piccola luna o il sole in alto a destra nella finestra principale."
+  "Dark or light with one click: the small moon or sun at the top right of the main window.": "Scuro o chiaro con un clic: la piccola luna o il sole in alto a destra nella finestra principale.",
+  "AMD / Intel card (experimental)": "Scheda AMD / Intel (sperimentale)",
+  "AMD / Intel card (experimental): the big speech model, with its heavy half on your graphics card. More accurate than Processor and Light. If subtitles come late or your game stutters, switch back to Light.": "Scheda AMD / Intel (sperimentale): il modello vocale grande, con la sua metà più pesante sulla scheda grafica. Più precisa di Processore e Leggera. Se i sottotitoli arrivano in ritardo o il gioco va a scatti, torna a Leggera.",
+  "The app will start on the processor. This card can also run the mode “{}”, which is more accurate: you can pick it below or later in the main window.": "L'app partirà sul processore. Questa scheda può usare anche la modalità «{}», che è più precisa: puoi sceglierla qui sotto o più tardi nella finestra principale.",
+  "New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance in the main window. It is more accurate than Processor and Light, because the heavy half of the big speech model runs on the card. If subtitles come late or your game stutters, switch back to Light.": "Novità per le schede grafiche AMD e Intel con almeno 4 GB: la modalità «{}», sotto Prestazioni nella finestra principale. È più precisa di Processore e Leggera, perché la metà più pesante del modello vocale grande gira sulla scheda. Se i sottotitoli arrivano in ritardo o il gioco va a scatti, torna a Leggera.",
+  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "La piccola luna e il sole in alto a destra nella finestra principale ora sono un disegno nitido invece di un carattere sfocato."
  },
  "languages": {
   "en": "Inglese",

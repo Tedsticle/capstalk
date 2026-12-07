@@ -8,12 +8,12 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDoubleSpinBo
                                QProgressBar, QPushButton, QSpinBox, QTabWidget, QVBoxLayout,
                                QWidget)
 
-from . import theme, vocab
+from . import hardware, theme, vocab
 from .appinfo import APP_NAME, IS_BETA, RELEASES_URL, REPO, version_label
 from .config import APP_DIR
 from .i18n import tr
 from .languages import LANGUAGES, label as lang_label
-from .tiers import TIER_LABELS, TIER_NOTE, TIERS
+from .tiers import CARD_NOTE, TIER_LABELS, TIER_NOTE, TIERS, current_tier, offered
 from .widgets import ScrollPage, natural_size
 
 
@@ -228,19 +228,23 @@ class SettingsWindow(QWidget):
                                        "another language."))
         self._add(form, "", self._check("translate", "Translate other languages into my language"))
         presets = QHBoxLayout()
-        for name, values in TIERS.items():
+        card = bool(hardware.this_pc_card())
+        for name in offered(card, current_tier(self.cfg)):
             btn = QPushButton(tr(TIER_LABELS[name]))
-            btn.clicked.connect(lambda _c=False, v=values: self._apply_preset(v))
+            btn.clicked.connect(lambda _c=False, v=TIERS[name]: self._apply_preset(v))
             presets.addWidget(btn)
         self._add(form, "Performance", presets)
         self._add(form, "", self._note(TIER_NOTE))
+        if card or current_tier(self.cfg) == "card":
+            self._add(form, "", self._note(CARD_NOTE))
         self._add(form, "Speech model", self._combo("model", [
             ("large-v3 – most accurate", "large-v3"),
             ("large-v3-turbo – fast, nearly as accurate", "large-v3-turbo"),
             ("medium", "medium"),
             ("small – lightest", "small")]))
         self._add(form, "Run on", self._combo("device", [("Auto (GPU if available)", "auto"),
-                                                         ("GPU", "cuda"), ("CPU", "cpu")]))
+                                                         ("GPU", "cuda"), ("CPU", "cpu"),
+                                                         ("AMD / Intel card (experimental)", "dml")]))
         self._add(form, "CPU threads", self._spin("cpu_threads", 1, 16))
         self._add(form, "", self._check(
             "mt_big", "Bigger translation model: more accurate, about 1 GB more video memory"))

@@ -3,8 +3,9 @@ licence. build.bat runs this, so the notices always match what is actually insta
 
   python tools/make_notices.py
 
-The list of libraries is worked out from requirements.txt (and everything those need),
-and each licence text is copied from the library's own installed files.
+The list of libraries is worked out from requirements.txt and requirements-nodeps.txt (and
+everything those need that is installed), and each licence text is copied from the library's
+own installed files.
 """
 import importlib.metadata as md
 import os
@@ -39,11 +40,22 @@ FFmpeg libraries (inside the PyAV package)
   Licence: LGPL-2.1-or-later / GPL-2.0-or-later depending on the components built in.
   Source code: https://ffmpeg.org/  and  https://github.com/PyAV-Org/pyav-ffmpeg
 
+DirectML (the file DirectML.dll, inside the ONNX Runtime package), by Microsoft
+  Used only by the mode for AMD and Intel graphics cards. Not open source: it is passed on
+  unchanged under the Microsoft Software License Terms for Microsoft DirectX Machine Learning
+  (DirectML), which allow distributing it inside applications for Windows. It is not covered by
+  this program's licence (see the additional permission in the README).
+  https://www.nuget.org/packages/Microsoft.AI.DirectML/1.15.4/License
+
 SPEECH AND TRANSLATION MODELS (downloaded on first use, not part of the installer)
 
 Whisper speech models, by OpenAI. Licence: MIT. https://github.com/openai/whisper
   Converted for CTranslate2 by SYSTRAN (small, medium, large-v3) and Mobius Labs (large-v3-turbo):
   https://huggingface.co/Systran  https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo
+
+Whisper large-v3-turbo as ONNX files (only for the mode for AMD and Intel graphics cards), by
+  OpenAI, converted by the ONNX Community. Licence: MIT.
+  https://huggingface.co/onnx-community/whisper-large-v3-turbo
 
 M2M-100 translation models, by Meta AI (Fan et al., "Beyond English-Centric Multilingual Machine
   Translation", 2020). Licence: MIT. Converted for CTranslate2 by jncraton:
@@ -64,10 +76,11 @@ NVIDIA cuBLAS and cuDNN (GPU mode only)
 
 def top_level():
     names = []
-    for line in open(os.path.join(ROOT, "requirements.txt"), encoding="utf-8"):
-        line = line.split("#")[0].strip()
-        if line and not line.lower().startswith("nvidia-"):  # NVIDIA files are never shipped
-            names.append(re.split(r"[=<>!~\[; ]", line)[0])
+    for file in ("requirements.txt", "requirements-nodeps.txt"):
+        for line in open(os.path.join(ROOT, file), encoding="utf-8"):
+            line = line.split("#")[0].strip()
+            if line and not line.lower().startswith("nvidia-"):  # NVIDIA files are never shipped
+                names.append(re.split(r"[=<>!~\[; ]", line)[0])
     return names
 
 

@@ -1,5 +1,14 @@
-faster-whisper==1.2.1
+# setup.bat installs these with everything they need, and then the two packages in
+# requirements-nodeps.txt WITHOUT what those ask for (that file says why).
+# What those two really need is listed here:
 ctranslate2==4.8.5
+huggingface_hub==2.4.0
+tokenizers==0.23.3
+av==19.0.2
+tqdm==4.70.1
+flatbuffers==25.12.19
+packaging==26.3
+protobuf==7.36.2
 PySide6-Essentials==6.12.0
 comtypes==1.5.0
 numpy==2.5.4

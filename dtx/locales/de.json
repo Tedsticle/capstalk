@@ -214,7 +214,12 @@
   "New option: show how late each subtitle is ({}).": "Neue Option: anzeigen, wie spät jeder Untertitel kommt ({}).",
   "New option for NVIDIA cards: a bigger translation model, more accurate for about 1 GB more video memory ({}).": "Neue Option für NVIDIA-Karten: ein größeres Übersetzungsmodell, genauer bei etwa 1 GB mehr Grafikspeicher ({}).",
   "New button “{}”: for anything you want to tell us, for example when a translation is poor.": "Neue Schaltfläche „{}“: für alles, was du uns sagen möchtest, zum Beispiel wenn eine Übersetzung schlecht ist.",
-  "Dark or light with one click: the small moon or sun at the top right of the main window.": "Dunkel oder hell mit einem Klick: der kleine Mond oder die Sonne oben rechts im Hauptfenster."
+  "Dark or light with one click: the small moon or sun at the top right of the main window.": "Dunkel oder hell mit einem Klick: der kleine Mond oder die Sonne oben rechts im Hauptfenster.",
+  "AMD / Intel card (experimental)": "AMD-/Intel-Karte (experimentell)",
+  "AMD / Intel card (experimental): the big speech model, with its heavy half on your graphics card. More accurate than Processor and Light. If subtitles come late or your game stutters, switch back to Light.": "AMD-/Intel-Karte (experimentell): das große Sprachmodell, dessen aufwendige Hälfte auf deiner Grafikkarte läuft. Genauer als Prozessor und Leicht. Wenn Untertitel zu spät kommen oder dein Spiel ruckelt, wechsle zurück zu Leicht.",
+  "The app will start on the processor. This card can also run the mode “{}”, which is more accurate: you can pick it below or later in the main window.": "Die App startet auf dem Prozessor. Diese Karte kann auch den Modus „{}“ ausführen, der genauer ist: Du kannst ihn unten oder später im Hauptfenster wählen.",
+  "New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance in the main window. It is more accurate than Processor and Light, because the heavy half of the big speech model runs on the card. If subtitles come late or your game stutters, switch back to Light.": "Neu für AMD- und Intel-Grafikkarten ab 4 GB: der Modus „{}“, unter „Leistung“ im Hauptfenster. Er ist genauer als Prozessor und Leicht, weil die aufwendige Hälfte des großen Sprachmodells auf der Karte läuft. Wenn Untertitel zu spät kommen oder dein Spiel ruckelt, wechsle zurück zu Leicht.",
+  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "Der kleine Mond und die Sonne oben rechts im Hauptfenster sind jetzt scharf gezeichnet statt ein unscharfes Schriftzeichen."
  },
  "languages": {
   "en": "Englisch",

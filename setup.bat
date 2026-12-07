@@ -13,6 +13,8 @@ if errorlevel 1 (
 if not exist ".venv\Scripts\python.exe" py -3.12 -m venv .venv
 ".venv\Scripts\python.exe" -m pip install --upgrade pip
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt
+rem Two packages go in without what they ask for (requirements-nodeps.txt says why).
+if not errorlevel 1 ".venv\Scripts\python.exe" -m pip install --no-deps -r requirements-nodeps.txt
 if errorlevel 1 (
     echo Installing the dependencies failed. See the messages above.
     pause

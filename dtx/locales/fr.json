@@ -214,7 +214,12 @@
   "New option: show how late each subtitle is ({}).": "Nouvelle option : afficher le retard de chaque sous-titre ({}).",
   "New option for NVIDIA cards: a bigger translation model, more accurate for about 1 GB more video memory ({}).": "Nouvelle option pour les cartes NVIDIA : un modèle de traduction plus gros, plus précis pour environ 1 Go de mémoire vidéo en plus ({}).",
   "New button “{}”: for anything you want to tell us, for example when a translation is poor.": "Nouveau bouton « {} » : pour tout ce que vous voulez nous dire, par exemple quand une traduction est mauvaise.",
-  "Dark or light with one click: the small moon or sun at the top right of the main window.": "Sombre ou clair en un clic : la petite lune ou le soleil en haut à droite de la fenêtre principale."
+  "Dark or light with one click: the small moon or sun at the top right of the main window.": "Sombre ou clair en un clic : la petite lune ou le soleil en haut à droite de la fenêtre principale.",
+  "AMD / Intel card (experimental)": "Carte AMD / Intel (expérimental)",
+  "AMD / Intel card (experimental): the big speech model, with its heavy half on your graphics card. More accurate than Processor and Light. If subtitles come late or your game stutters, switch back to Light.": "Carte AMD / Intel (expérimental) : le grand modèle vocal, dont la moitié la plus lourde tourne sur votre carte graphique. Plus précis que Processeur et Léger. Si les sous-titres arrivent en retard ou si votre jeu saccade, revenez à Léger.",
+  "The app will start on the processor. This card can also run the mode “{}”, which is more accurate: you can pick it below or later in the main window.": "L’application démarrera sur le processeur. Cette carte peut aussi faire tourner le mode « {} », plus précis : vous pouvez le choisir ci-dessous ou plus tard dans la fenêtre principale.",
+  "New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance in the main window. It is more accurate than Processor and Light, because the heavy half of the big speech model runs on the card. If subtitles come late or your game stutters, switch back to Light.": "Nouveau pour les cartes graphiques AMD et Intel de 4 Go ou plus : le mode « {} », sous Performances dans la fenêtre principale. Il est plus précis que Processeur et Léger, car la moitié la plus lourde du grand modèle vocal tourne sur la carte. Si les sous-titres arrivent en retard ou si votre jeu saccade, revenez à Léger.",
+  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "La petite lune et le soleil en haut à droite de la fenêtre principale sont maintenant un dessin net au lieu d’un caractère flou."
  },
  "languages": {
   "en": "Anglais",

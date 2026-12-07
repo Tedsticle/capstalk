@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLa
 
 from .appinfo import APP_NAME, VERSION, version_label
 from .i18n import tr
+from .tiers import TIER_LABELS
 from .widgets import natural_size
 
 
@@ -21,9 +22,18 @@ def N_(text):
 
 
 # version -> lines of (text, what its {} names, the name). "tab": a tab of Advanced settings;
-# "button": a button, written as it is in the window. Both are translated where they are used,
-# so a line can never name a place differently from the window itself.
+# "button": a button, written as it is in the window; "mode": a performance mode, by its key in
+# tiers.TIER_LABELS. All are translated where they are used, so a line can never name a place
+# differently from the window itself.
 NOTES = {
+    "0.4.0-beta.4": (
+        (N_("New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance "
+            "in the main window. It is more accurate than Processor and Light, because the heavy half "
+            "of the big speech model runs on the card. If subtitles come late or your game stutters, "
+            "switch back to Light."), "mode", "card"),
+        (N_("The small moon and sun at the top right of the main window is now a sharp drawing "
+            "instead of a blurry character."), None, None),
+    ),
     "0.4.0-beta.3": (
         (N_("A PC that cannot keep up no longer falls further and further behind: the app hurries, "
             "leaves out very short sounds and only then skips old sentences. To change this: {}."),
@@ -52,6 +62,8 @@ def lines(version=VERSION):
             place = tr("Advanced settings…").rstrip("…") + " → " + tr(name)
         elif kind == "button":
             place = tr(name).rstrip("…")
+        elif kind == "mode":
+            place = tr(TIER_LABELS[name])
         else:
             place = ""
         found.append(tr(text).format(place) if kind else tr(text))

@@ -214,7 +214,12 @@
   "New option: show how late each subtitle is ({}).": "Nova opção: mostrar o atraso de cada legenda ({}).",
   "New option for NVIDIA cards: a bigger translation model, more accurate for about 1 GB more video memory ({}).": "Nova opção para placas NVIDIA: um modelo de tradução maior, mais preciso por cerca de 1 GB a mais de memória de vídeo ({}).",
   "New button “{}”: for anything you want to tell us, for example when a translation is poor.": "Novo botão “{}”: para qualquer coisa que você queira nos dizer, por exemplo quando uma tradução está ruim.",
-  "Dark or light with one click: the small moon or sun at the top right of the main window.": "Escuro ou claro com um clique: a pequena lua ou o sol no canto superior direito da janela principal."
+  "Dark or light with one click: the small moon or sun at the top right of the main window.": "Escuro ou claro com um clique: a pequena lua ou o sol no canto superior direito da janela principal.",
+  "AMD / Intel card (experimental)": "Placa AMD / Intel (experimental)",
+  "AMD / Intel card (experimental): the big speech model, with its heavy half on your graphics card. More accurate than Processor and Light. If subtitles come late or your game stutters, switch back to Light.": "Placa AMD / Intel (experimental): o modelo de fala grande, com a metade mais pesada na sua placa de vídeo. Mais preciso que o Processador e o Leve. Se as legendas atrasarem ou o seu jogo travar, volte para o Leve.",
+  "The app will start on the processor. This card can also run the mode “{}”, which is more accurate: you can pick it below or later in the main window.": "O aplicativo vai começar no processador. Esta placa também pode usar o modo “{}”, que é mais preciso: você pode escolhê-lo abaixo ou depois na janela principal.",
+  "New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance in the main window. It is more accurate than Processor and Light, because the heavy half of the big speech model runs on the card. If subtitles come late or your game stutters, switch back to Light.": "Novidade para placas de vídeo AMD e Intel com 4 GB ou mais: o modo “{}”, em Desempenho, na janela principal. Ele é mais preciso que o Processador e o Leve, porque a metade mais pesada do modelo de fala grande roda na placa. Se as legendas atrasarem ou o seu jogo travar, volte para o Leve.",
+  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "A pequena lua e o sol no canto superior direito da janela principal agora são um desenho nítido em vez de um caractere borrado."
  },
  "languages": {
   "en": "Inglês",

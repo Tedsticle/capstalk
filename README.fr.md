@@ -21,14 +21,20 @@ CapsTalk est un projet indépendant, sans lien avec Discord.
 
 - **Windows 10 (version 2004 ou plus récente) ou Windows 11**, 64 bits.
 - **Une connexion Internet au premier lancement**, pour télécharger une seule fois les modèles vocaux.
-- **De l'espace disque :** environ 2,5 Go sans carte graphique NVIDIA, jusqu'à 6 Go avec.
+- **De l'espace disque :** environ 2,5 Go pour les modes sur le processeur, jusqu'à 6 Go pour un
+  mode sur la carte graphique.
 - **Carte graphique :**
   - **NVIDIA :** les modes rapides et les plus précis.
-  - **AMD, Intel ou aucune :** l'application fonctionne alors sur le processeur. Le mode
-    **Processeur** est à peu près aussi précis que le mode NVIDIA intermédiaire, avec des
+  - **Carte AMD ou Intel avec 4 Go ou plus :** l'application démarre sur le processeur et propose
+    un mode de plus, **Carte AMD / Intel (expérimental)**, qui fait tourner la partie lourde du
+    grand modèle vocal sur la carte. Il est plus précis que les modes sur le processeur, mais ne
+    soulage pas le processeur. Essayé sur une seule carte AMD pour l'instant (une Radeon
+    RX 6700 XT) et sur aucune carte Intel. Si les sous-titres arrivent en retard ou si le jeu
+    saccade, revenez au mode **Léger**.
+  - **Puce graphique intégrée, ou aucune carte :** l'application fonctionne sur le processeur. Le
+    mode **Processeur** est à peu près aussi précis que le mode NVIDIA intermédiaire, avec des
     sous-titres quelques secondes après chaque phrase ; le mode **Léger** sollicite moins le
-    processeur et est moins précis. La prise en charge des cartes AMD pour les modes rapides est
-    prévue, mais pas encore disponible.
+    processeur et est moins précis.
 
   Au premier lancement, l'application regarde votre carte graphique et propose un mode. Vous
   pouvez le changer ensuite.

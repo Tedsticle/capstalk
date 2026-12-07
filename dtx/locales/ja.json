@@ -214,7 +214,12 @@
   "New option: show how late each subtitle is ({}).": "新しいオプション：各字幕の遅れを表示できます（{}）。",
   "New option for NVIDIA cards: a bigger translation model, more accurate for about 1 GB more video memory ({}).": "NVIDIA グラフィックボード向けの新しいオプション：より大きい翻訳モデル。ビデオメモリを約 1 GB 多く使う代わりに精度が上がります（{}）。",
   "New button “{}”: for anything you want to tell us, for example when a translation is poor.": "新しいボタン「{}」：翻訳の質が悪いときなど、伝えたいことは何でもお送りください。",
-  "Dark or light with one click: the small moon or sun at the top right of the main window.": "ワンクリックでダーク／ライトを切り替え：メインウィンドウ右上の小さな月または太陽のボタンです。"
+  "Dark or light with one click: the small moon or sun at the top right of the main window.": "ワンクリックでダーク／ライトを切り替え：メインウィンドウ右上の小さな月または太陽のボタンです。",
+  "AMD / Intel card (experimental)": "AMD / Intel グラフィックボード（試験的）",
+  "AMD / Intel card (experimental): the big speech model, with its heavy half on your graphics card. More accurate than Processor and Light. If subtitles come late or your game stutters, switch back to Light.": "AMD / Intel グラフィックボード（試験的）：大きい音声認識モデルを使い、負荷の大きい部分をグラフィックボードで処理します。CPU や軽量より正確です。字幕が遅れたりゲームがカクついたりする場合は、軽量に戻してください。",
+  "The app will start on the processor. This card can also run the mode “{}”, which is more accurate: you can pick it below or later in the main window.": "アプリは CPU で動作を開始します。このグラフィックボードでは、より正確な「{}」モードも使えます。下の一覧から、またはあとでメインウィンドウから選べます。",
+  "New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance in the main window. It is more accurate than Processor and Light, because the heavy half of the big speech model runs on the card. If subtitles come late or your game stutters, switch back to Light.": "4 GB 以上の AMD / Intel グラフィックボード向けの新機能：メインウィンドウの「パフォーマンス」に「{}」モードが加わりました。大きい音声認識モデルの負荷の大きい部分をグラフィックボードで処理するため、CPU や軽量より正確です。字幕が遅れたりゲームがカクついたりする場合は、軽量に戻してください。",
+  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "メインウィンドウ右上の小さな月と太陽のボタンが、ぼやけた文字ではなく、くっきりした絵になりました。"
  },
  "languages": {
   "en": "英語",

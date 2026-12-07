@@ -7,7 +7,7 @@ from . import hardware, i18n, theme
 from .appinfo import APP_NAME
 from .i18n import tr
 from .languages import LANGUAGES, base, label as lang_label, name_for, system_language
-from .tiers import TIER_LABELS, TIER_NOTE, TIERS
+from .tiers import CARD_NOTE, TIER_LABELS, TIER_NOTE, TIERS, offered
 from .widgets import natural_size
 
 COMMON = ["en", "zh", "es", "fr", "de", "pt", "ru", "ja", "ko", "it", "tr", "pl", "ar", "hi", "vi", "th"]
@@ -21,6 +21,8 @@ class SetupDialog(QDialog):
         # Look at the graphics card once and suggest the mode that suits it.
         self._found = hardware.detect()
         self._recommended = hardware.recommend(self._found)
+        # An AMD or Intel card that can run the experimental mode: offered, never chosen for them.
+        self._other = None if self._found["cuda"] else hardware.this_pc_card()
         self._root = QVBoxLayout(self)
         self._body = None
         self._language = system_language()
@@ -80,7 +82,7 @@ class SetupDialog(QDialog):
 
         heading("Performance mode")
         tier = QComboBox()
-        for name in TIERS:
+        for name in offered(bool(self._other)):
             if TIERS[name]["device"] == "cuda" and not self._found["cuda"]:
                 continue
             text = tr(TIER_LABELS[name])
@@ -90,8 +92,10 @@ class SetupDialog(QDialog):
         tier.setCurrentIndex(max(0, tier.findData(self._tier)))
         tier.currentIndexChanged.connect(lambda _i: setattr(self, "_tier", tier.currentData()))
         box.addWidget(tier)
-        note(hardware.why(self._found, self._recommended))
+        note(hardware.why(self._found, self._recommended, self._other))
         note(tr(TIER_NOTE))
+        if self._other:
+            note(tr(CARD_NOTE))
 
         box.addSpacing(8)
         log = QCheckBox(tr("Save transcripts of conversations to a file"))

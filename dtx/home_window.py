@@ -9,11 +9,11 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
                                QProgressBar, QPushButton, QScrollArea, QSpinBox, QStyle, QToolButton,
                                QVBoxLayout, QWidget)
 
-from . import theme, vocab, winsys
+from . import hardware, theme, vocab, winsys
 from .appinfo import APP_NAME, IS_BETA, version_label
 from .i18n import interface_for, tr, tr_in
 from .languages import LANGUAGES, base, label as lang_label, name_for
-from .tiers import TIER_LABELS, TIERS, current_tier, processor_tier
+from .tiers import TIER_LABELS, TIERS, current_tier, offered, processor_tier
 from .widgets import TITLE_BAR
 
 MIN_WIDTH = 480
@@ -462,7 +462,7 @@ class HomeWindow(QWidget):
         self.lang.setCurrentIndex(max(0, self.lang.findData(cfg["my_language"])))
         self.tier.clear()
         current = current_tier(cfg)
-        for name in TIERS:
+        for name in offered(bool(hardware.this_pc_card()), current):
             self.tier.addItem(tr(TIER_LABELS[name]), name)
         if current == "custom":
             self.tier.addItem(tr("Custom (set in Advanced)"), "custom")

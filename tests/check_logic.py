@@ -261,6 +261,55 @@ check("every mode the detector can pick exists",
       all(tiers.processor_tier(n) in tiers.TIERS for n in (1, 2, 4, 8, 16, 32)))
 check("every mode has a name", set(tiers.TIERS) == set(tiers.TIER_LABELS))
 
+# ---- the mode for AMD and Intel cards (DirectML, experimental) ----------------------
+import tempfile  # noqa: E402
+
+from dtx import dml  # noqa: E402
+
+
+def adapter(name, vendor, gb, software=False, index=0):
+    """A graphics adapter as dml.adapters() lists them."""
+    return {"index": index, "name": name, "vendor": vendor, "memory_mb": int(gb * 1024),
+            "luid": "", "software": software}
+
+
+CARD = tiers.TIERS.get("card", {})
+RX6700 = adapter("AMD Radeon RX 6700 XT", "AMD", 12)
+BASIC = adapter("Microsoft Basic Render Driver", "Microsoft", 0, software=True, index=1)
+check("there is a mode for cards that are not NVIDIA's",
+      CARD.get("device") == "dml" and CARD.get("model") in dml.ENCODERS and CARD.get("mt_device") == "cpu")
+check("its settings are recognised as that mode", tiers.current_tier(dict(DEFAULTS, **CARD)) == "card")
+radeon = hardware.other_card([RX6700, BASIC], shipped=True)
+check("an AMD card with memory of its own can run it", bool(radeon) and radeon["name"] == RX6700["name"])
+check("so can an Intel card", bool(hardware.other_card([adapter("Intel(R) Arc(TM) A770", "Intel", 16)], shipped=True)))
+check("graphics built into the processor are not offered it",
+      hardware.other_card([adapter("AMD Radeon(TM) Graphics", "AMD", 0.5), BASIC], shipped=True) is None)
+check("a PC whose strongest card is NVIDIA's is not offered it",
+      hardware.other_card([adapter("NVIDIA GeForce RTX 5080", "NVIDIA", 16),
+                           adapter("AMD Radeon(TM) Graphics", "AMD", 0.5, index=1)], shipped=True) is None)
+check("a PC with no real card is not offered it",
+      hardware.other_card([BASIC], shipped=True) is None and hardware.other_card([], shipped=True) is None)
+check("a copy of the app without DirectML inside does not offer it",
+      hardware.other_card([RX6700], shipped=False) is None)
+check("the mode is listed only where it can run",
+      "card" not in tiers.offered(False) and "card" in tiers.offered(True)
+      and set(tiers.offered(False)) == set(tiers.TIERS) - {"card"})
+check("settings that already use it keep it in the list", "card" in tiers.offered(False, current="card"))
+check("the detector never picks the experimental mode by itself",
+      all(hardware.recommend(pc, n) != "card" for pc in (amd, nothing, broken, small) for n in (4, 8, 16)))
+told_amd = hardware.why(amd, "light", other=radeon)
+check("someone with such a card is told that the mode exists",
+      tiers.TIER_LABELS.get("card", "(no name)") in told_amd and "16 GB" in told_amd, told_amd)
+check("without such a card nothing is promised",
+      tiers.TIER_LABELS.get("card", "(no name)") not in hardware.why(amd, "light"))
+with tempfile.TemporaryDirectory() as folder:
+    check("a folder without DirectML.dll is not taken for DirectML", not dml.shipped(folder))
+    os.makedirs(os.path.join(folder, "capi"))
+    open(os.path.join(folder, "capi", "DirectML.dll"), "wb").close()
+    check("DirectML.dll in the ONNX Runtime folder is recognised", dml.shipped(folder))
+check("this copy of the app has DirectML inside (onnxruntime-directml, not onnxruntime)",
+      dml.shipped() and dml.available())
+
 # ---- listening window fitted to the sentence ---------------------------------------
 import numpy as np  # noqa: E402
 
@@ -577,6 +626,8 @@ check("unticked, Balanced keeps its own model",
       translate.model_of(dict(DEFAULTS, **BALANCED)) == BALANCED["mt_model"] != translate.BIG_MODEL)
 check("on the processor the tick changes nothing",
       translate.model_of(dict(DEFAULTS, **tiers.TIERS["light"], mt_big=True)) == tiers.TIERS["light"]["mt_model"])
+check("nor in the mode for AMD and Intel cards, which translates on the processor",
+      bool(CARD) and translate.model_of(dict(DEFAULTS, **CARD, mt_big=True)) == CARD.get("mt_model"))
 check("the big model is one whose files are pinned", translate.BIG_MODEL in pins.MODELS,
       "translate.BIG_MODEL is not in dtx/pins.py")
 check("a glitch report names the translation model really asked for",
@@ -623,7 +674,7 @@ check("no internet while fetching the big model is left to the engine's retry, n
 from dtx import whatsnew  # noqa: E402
 from dtx.appinfo import VERSION  # noqa: E402
 
-noted = next(iter(whatsnew.NOTES))
+noted = "0.4.0-beta.3"
 check("someone who updates is told once what is new",
       whatsnew.due(dict(DEFAULTS, seen_version="0.0.1"), False, noted)
       and whatsnew.due(dict(DEFAULTS), False, noted))
@@ -638,6 +689,11 @@ check("every note is a finished sentence that names its place",
       len(told) == len(whatsnew.NOTES[noted]) and all(line and "{}" not in line for line in told)
       and any("Advanced settings → Translation" in line for line in told)
       and any("“Send feedback”" in line for line in told), f"{told}")
+check("the notes of every version are finished sentences",
+      all(line and "{}" not in line for version in whatsnew.NOTES for line in whatsnew.lines(version)))
+check("beta 4 tells people about the mode for AMD and Intel cards",
+      any(tiers.TIER_LABELS.get("card", "(no name)") in line for line in whatsnew.lines("0.4.0-beta.4")),
+      f"{whatsnew.lines('0.4.0-beta.4')}")
 
 print("\n" + (f"{len(failures)} FAILED: {failures}" if failures else "all checks passed"))
 sys.exit(1 if failures else 0)

@@ -1962,7 +1962,7 @@ numpy 2.5.4
 
 ------------------------------------------------------------------------------
 
-onnxruntime 1.31.1
+onnxruntime-directml 1.24.4
   Licence: MIT License
   https://onnxruntime.ai
 
@@ -2923,11 +2923,22 @@ FFmpeg libraries (inside the PyAV package)
   Licence: LGPL-2.1-or-later / GPL-2.0-or-later depending on the components built in.
   Source code: https://ffmpeg.org/  and  https://github.com/PyAV-Org/pyav-ffmpeg
 
+DirectML (the file DirectML.dll, inside the ONNX Runtime package), by Microsoft
+  Used only by the mode for AMD and Intel graphics cards. Not open source: it is passed on
+  unchanged under the Microsoft Software License Terms for Microsoft DirectX Machine Learning
+  (DirectML), which allow distributing it inside applications for Windows. It is not covered by
+  this program's licence (see the additional permission in the README).
+  https://www.nuget.org/packages/Microsoft.AI.DirectML/1.15.4/License
+
 SPEECH AND TRANSLATION MODELS (downloaded on first use, not part of the installer)
 
 Whisper speech models, by OpenAI. Licence: MIT. https://github.com/openai/whisper
   Converted for CTranslate2 by SYSTRAN (small, medium, large-v3) and Mobius Labs (large-v3-turbo):
   https://huggingface.co/Systran  https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo
+
+Whisper large-v3-turbo as ONNX files (only for the mode for AMD and Intel graphics cards), by
+  OpenAI, converted by the ONNX Community. Licence: MIT.
+  https://huggingface.co/onnx-community/whisper-large-v3-turbo
 
 M2M-100 translation models, by Meta AI (Fan et al., "Beyond English-Centric Multilingual Machine
   Translation", 2020). Licence: MIT. Converted for CTranslate2 by jncraton:

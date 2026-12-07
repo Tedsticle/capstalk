@@ -214,7 +214,12 @@
   "New option: show how late each subtitle is ({}).": "新选项：显示每条字幕的延迟（{}）。",
   "New option for NVIDIA cards: a bigger translation model, more accurate for about 1 GB more video memory ({}).": "适用于 NVIDIA 显卡的新选项：更大的翻译模型，更准确，多占用约 1 GB 显存（{}）。",
   "New button “{}”: for anything you want to tell us, for example when a translation is poor.": "新按钮“{}”：想告诉我们什么都可以，例如翻译效果不好的时候。",
-  "Dark or light with one click: the small moon or sun at the top right of the main window.": "一键切换深色或浅色：主窗口右上角的小月亮或太阳。"
+  "Dark or light with one click: the small moon or sun at the top right of the main window.": "一键切换深色或浅色：主窗口右上角的小月亮或太阳。",
+  "AMD / Intel card (experimental)": "AMD / Intel 显卡（实验性）",
+  "AMD / Intel card (experimental): the big speech model, with its heavy half on your graphics card. More accurate than Processor and Light. If subtitles come late or your game stutters, switch back to Light.": "AMD / Intel 显卡（实验性）：使用大型语音模型，其中较重的一半在显卡上运行。比处理器和轻量模式更准确。如果字幕延迟或游戏卡顿，请切换回轻量模式。",
+  "The app will start on the processor. This card can also run the mode “{}”, which is more accurate: you can pick it below or later in the main window.": "程序将先使用处理器运行。这块显卡还可以运行更准确的“{}”模式：可以在下方选择，也可以之后在主窗口中选择。",
+  "New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance in the main window. It is more accurate than Processor and Light, because the heavy half of the big speech model runs on the card. If subtitles come late or your game stutters, switch back to Light.": "适用于 4 GB 及以上显存的 AMD 和 Intel 显卡的新功能：主窗口“性能”中的“{}”模式。大型语音模型较重的一半在显卡上运行，因此比处理器和轻量模式更准确。如果字幕延迟或游戏卡顿，请切换回轻量模式。",
+  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "主窗口右上角的小月亮和太阳现在是清晰的图形，不再是模糊的字符。"
  },
  "languages": {
   "en": "英语",

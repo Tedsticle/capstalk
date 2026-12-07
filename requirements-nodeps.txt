@@ -1,0 +1,10 @@
+# Installed by setup.bat with "pip install --no-deps -r requirements-nodeps.txt", after
+# requirements.txt. Without their dependencies, because:
+#
+# onnxruntime-directml is ONNX Runtime with DirectML inside (voice detector, speaker grouping, and
+#   the speech model's listening half on AMD and Intel graphics cards). It names sympy as a
+#   dependency; the app never uses that part, and it would add tens of MB to the program.
+# faster-whisper asks for "onnxruntime", which would land next to onnxruntime-directml (the same
+#   module name) and take its place. Never install both.
+onnxruntime-directml==1.24.4
+faster-whisper==1.2.1

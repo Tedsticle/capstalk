@@ -11,7 +11,6 @@ make it is written in tools\\gpu_test\\requirements.txt) and the test recordings
 What must never be inside: the key of "Report a glitch" (the kit sends nothing anywhere), and
 anything about the PC that builds it. Both are checked here, and the build stops if one is found.
 """
-import importlib.metadata as md
 import json
 import os
 import shutil
@@ -51,14 +50,6 @@ Test recordings (the folder gpu_test_samples): from FLEURS, by Google Research (
   Licence: Creative Commons Attribution 4.0 (CC BY 4.0). Converted to 16 kHz WAV, otherwise unchanged.
   https://huggingface.co/datasets/google/fleurs   https://creativecommons.org/licenses/by/4.0/
 
-Whisper large-v3-turbo as ONNX files (downloaded by the test, not inside this kit), by OpenAI,
-  converted by the ONNX Community. Licence: MIT.
-  https://huggingface.co/onnx-community/whisper-large-v3-turbo
-
-DirectML (DirectML.dll, inside the ONNX Runtime package), by Microsoft. Not open source:
-  redistributed unchanged under the Microsoft DirectML licence terms.
-  https://www.nuget.org/packages/Microsoft.AI.DirectML/
-
 """
 
 
@@ -89,23 +80,6 @@ def samples():
         json.dump({lang: {i: t for i, t in texts.items() if i in ids} for lang, texts in refs.items()},
                   f, ensure_ascii=False)
     return target, len(chosen)
-
-
-def licence_of(package):
-    """The licence text a package carries in its installed files."""
-    try:
-        dist = md.distribution(package)
-    except md.PackageNotFoundError:
-        return ""
-    for file in dist.files or []:
-        name = str(file).replace("\\", "/").rsplit("/", 1)[-1].lower()
-        if name.startswith(("license", "licence", "copying")) and not name.endswith((".py", ".pyc")):
-            try:
-                text = dist.locate_file(file).read_text(encoding="utf-8", errors="strict")
-            except (OSError, UnicodeDecodeError):
-                continue
-            return f"{package} {dist.version}\n\n{text.strip()}\n"
-    return f"{package} {dist.version}: see https://pypi.org/project/{package}/\n"
 
 
 def build():
@@ -144,7 +118,7 @@ def finish():
     shutil.copyfile(os.path.join(ROOT, "LICENSE"), os.path.join(KIT, "LICENSE.txt"))
     with open(os.path.join(ROOT, "THIRD_PARTY_NOTICES.txt"), encoding="utf-8") as f:
         notices = f.read()
-    notices += "\n" + EXTRA_NOTICES + "\n".join(licence_of(p) for p in ("onnxruntime-directml", "psutil"))
+    notices += "\n" + EXTRA_NOTICES  # ONNX Runtime, DirectML and psutil are in the app's own notices
     with open(os.path.join(KIT, "THIRD_PARTY_NOTICES.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write(notices)
 

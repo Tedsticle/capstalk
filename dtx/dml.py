@@ -91,6 +91,26 @@ def best_adapter(listed=None):
     return max(real, key=lambda a: a["memory_mb"]) if real else None
 
 
+def shipped(folder=None):
+    """True when DirectML.dll sits inside the ONNX Runtime package (`folder`, by default the one
+    this app would load): that is the onnxruntime-directml build. Only looks at files, because
+    the windows ask this when they open and importing ONNX Runtime takes a moment."""
+    if folder is None:
+        import importlib.util
+        import sys
+        try:
+            spec = importlib.util.find_spec("onnxruntime")
+        except (ImportError, ValueError):
+            spec = None
+        if spec is not None and spec.origin:
+            folder = os.path.dirname(spec.origin)
+        elif getattr(sys, "frozen", False):
+            folder = os.path.join(getattr(sys, "_MEIPASS", ""), "onnxruntime")
+        else:
+            return False
+    return os.path.isfile(os.path.join(folder, "capi", "DirectML.dll"))
+
+
 def available():
     """True when the installed ONNX Runtime can use DirectML."""
     try:
