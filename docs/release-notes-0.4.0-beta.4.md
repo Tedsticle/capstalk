@@ -33,6 +33,8 @@ This is an early test version. Expect rough edges, and please use **Report a gli
     if you try it, **Send feedback…** with how it went is very welcome.
 - **The small moon and sun button** at the top right of the main window is now a sharp drawing
   instead of a blurry character.
+- **Advanced settings** no longer shows bands of empty space under its small-print notes, and
+  its window is shorter for it.
 
 ## Install
 
@@ -64,6 +66,6 @@ The full guide is in the [README](https://github.com/Tedsticle/capstalk#readme)
 SHA-256, to compare with `Get-FileHash .\CapsTalkSetup.exe -Algorithm SHA256`:
 
 ```
-ed939b8eb52ca9b8a8a080922645f339e14d2299a70b1d8e8699aa6576ea4f0b  CapsTalkSetup.exe
-780f761c4482bd79614364f04f78c0ca7a9b5bb2fd571cdea094a219df06b723  CapsTalk.zip
+bbbba4e2734a86be0c4896ed2143687d7fae8bbd6d15dae24595db8152142a7a  CapsTalkSetup.exe
+7b12afd3310c85750d62ae56e8770259a153ca1dcd1f7802a93422aacc4acfef  CapsTalk.zip
 ```
