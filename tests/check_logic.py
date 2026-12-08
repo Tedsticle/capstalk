@@ -450,8 +450,23 @@ check("with the switch on, a sound of no clear language is hidden", quiet._unsur
 check("with the switch on, clear speech is still shown", not quiet._unsure(["en", "de"], [("de", 0.92), ("en", 0.03)]))
 check("without expected languages the best guess decides",
       quiet._unsure([], guess) and not quiet._unsure([], [("ko", 0.8), ("ja", 0.1)]))
-check("a stuck phrase is cut to three",
+check("a phrase a few times too often is cut to three",
       engine.tidy_repeats("Behind us. I know, I know, I know, I know, I know, I know, I know.") == "Behind us. I know, I know, I know.")
+check("a phrase the model is stuck on (dozens of times) is written once, not three times",
+      engine.tidy_repeats("Take cover. " + "Well played, " * 74 + "well played") == "Take cover. Well played")
+check("one word dozens of times is written once", engine.tidy_repeats("Oh! " * 112) == "Oh!")
+check("the one copy left is the first, without the comma the model broke off at",
+      engine.tidy_repeats("Oh, " * 111 + "oh,") == "Oh")
+check("what was said after a stuck phrase follows it as before",
+      engine.tidy_repeats("Well played, " * 30 + "he stayed alone in the building.") == "Well played, he stayed alone in the building.")
+check("a person shouting it five times keeps three",
+      engine.tidy_repeats("Come on, come on, come on, come on, come on. Placement!") == "Come on, come on, come on. Placement!")
+check("stuck Chinese text of dozens is written once", engine.tidy_repeats("知道" * 40 + "，别慌") == "知道，别慌")
+check("the zeros of a number are not a repeat (Japanese, Chinese)",
+      engine.tidy_repeats("彼は10000円を持っている") == "彼は10000円を持っている"
+      and engine.tidy_repeats("他赢了1000000美元") == "他赢了1000000美元")
+check("digits said one by one are not a repeat", engine.tidy_repeats("The code is 0 0 0 0 0 7.") == "The code is 0 0 0 0 0 7.")
+check("long laughter in one character keeps three", engine.tidy_repeats("哈" * 12) == "哈哈哈")
 check("a whole sentence said twice is kept once",
       engine.tidy_repeats("It celebrates the birth of Jesus. It celebrates the birth of Jesus.") == "It celebrates the birth of Jesus.")
 check("real short repeats stay as they are",

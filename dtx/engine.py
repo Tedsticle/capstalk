@@ -106,23 +106,37 @@ def says_it_twice(text):
     return any(text.find(text[i:i + span], i + span) >= 0 for i in range(0, len(text) - 2 * span + 1, 3))
 
 
-def _cut_repeats(items, key, long_unit, max_unit):
-    """items with any unit of 1..max_unit items that comes back again and again cut short."""
+# A short phrase this many times in a row is the model, not a person. On the gameplay recordings
+# people repeated a word 3 to 5 times; a stuck model wrote it 53 to 112 times (it goes on until
+# its room for one sentence is full), and what was really said then was once or nothing.
+RUNAWAY = 10
+
+
+def _cut_repeats(items, key, long_unit, max_unit, runaway_unit=1):
+    """items with any unit of 1..max_unit items that comes back again and again cut short.
+
+    runaway_unit: the shortest unit the RUNAWAY rule applies to. Where items are single
+    characters it is 2: one character many times is laughter ("哈哈哈哈哈哈"), and three of it
+    read as one laugh, not as a word said three times.
+    """
     out, i, n = [], 0, len(items)
     while i < n:
         for size in range(1, min(max_unit, (n - i) // 2) + 1):  # shortest first: the true repeat
             unit = key[i:i + size]
-            if not any(unit):
+            if not any(unit) or "".join(unit).isdigit():  # the zeros of 10000 are a number
                 continue
             count = 1
             while key[i + count * size:i + (count + 1) * size] == unit:
                 count += 1
             # A whole phrase twice in a row is the model stuttering: keep one. A word or two may
-            # really have been shouted several times ("behind, behind, behind"): keep three.
-            keep = 1 if size >= long_unit else 3
+            # really have been shouted several times ("behind, behind, behind"): keep three,
+            # unless it comes so often that it can only be the model stuck: keep one.
+            stuck = count >= RUNAWAY and size >= runaway_unit
+            keep = 1 if size >= long_unit or stuck else 3
             if count > keep:
                 out += items[i:i + size * keep]
-                out[-1] = items[i + size * count - 1]  # the last copy carries the closing punctuation
+                if not stuck:  # a stuck model breaks off anywhere: its last copy closes nothing
+                    out[-1] = items[i + size * count - 1]  # the last copy carries the closing punctuation
                 i += size * count
                 break
         else:
@@ -136,15 +150,19 @@ def tidy_repeats(text):
 
     Speech models get stuck: "I know, I know, I know" becomes forty of them, or a whole sentence
     comes out twice. Gamers also really do repeat themselves, so short repeats are kept up to
-    three times; only the excess goes.
+    three times; only the excess goes. From RUNAWAY copies on it is the model alone, and one
+    copy stays: three would read as if the word had been said three times.
     """
     words = text.split()
     if len(words) >= 4:
         key = [w.strip(".,!?…;:\"'“”‘’()[]-—。，！？、").lower() for w in words]
-        return " ".join(_cut_repeats(words, key, 4, 40))
+        kept = _cut_repeats(words, key, 4, 40)
+        # Cut at the very end, the text would stop on the comma between two copies.
+        return text if len(kept) == len(words) else " ".join(kept).rstrip(",，、 ")
     if len(text) >= 8 and not text.isascii():  # Chinese, Japanese: no spaces between words
         chars = list(text)
-        return "".join(_cut_repeats(chars, [c if c.isalnum() else "" for c in chars], 6, 40))
+        kept = _cut_repeats(chars, [c if c.isalnum() else "" for c in chars], 6, 40, runaway_unit=2)
+        return text if len(kept) == len(chars) else "".join(kept).rstrip(",，、 ")
     return text
 
 
