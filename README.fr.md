@@ -67,9 +67,13 @@ liste **Écouter**.
 
 ### Mettre à jour, désinstaller
 
-- **Mise à jour :** l'application vous prévient quand une nouvelle version est sortie. Téléchargez
-  le nouveau `CapsTalkSetup.exe` et lancez-le par-dessus l'ancien ; vos réglages et les modèles
-  déjà téléchargés sont conservés.
+- **Mise à jour :** l'application vous prévient quand une nouvelle version est sortie. Cliquez sur
+  **Mettre à jour** dans cet avis : l'application télécharge le nouvel installateur depuis les
+  versions publiées de ce projet, vérifie que c'est exactement le fichier indiqué par GitHub
+  (taille et SHA-256), puis l'installe. Vos réglages et les modèles déjà téléchargés sont
+  conservés. Elle ne se met jamais à jour toute seule. Jusqu'à la 0.4.0 bêta 4, l'avis ouvre
+  seulement la page de téléchargement : téléchargez-y le nouveau `CapsTalkSetup.exe` et lancez-le
+  par-dessus l'ancien.
 - **Désinstaller :** Paramètres Windows → Applications → Applications installées → CapsTalk →
   Désinstaller. Les modèles téléchargés sont supprimés aussi.
 
@@ -103,7 +107,8 @@ Fermer la fenêtre ne quitte pas l'application : elle reste à côté de l'horlo
 - Le son est traité en mémoire sur votre PC et n'en sort jamais.
 - L'application n'utilise Internet que pour trois choses : le téléchargement des modèles (une
   seule fois), la recherche d'une nouvelle version au démarrage (désactivable dans Paramètres
-  avancés → À propos), et l'envoi d'un rapport, uniquement quand vous cliquez sur **Envoyer le rapport**.
+  avancés → À propos) et son téléchargement quand vous cliquez sur **Mettre à jour**, et l'envoi
+  d'un rapport, uniquement quand vous cliquez sur **Envoyer le rapport**.
 - L'enregistrement des conversations dans un fichier est **désactivé** par défaut.
 
 ## Précision

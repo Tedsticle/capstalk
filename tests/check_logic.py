@@ -39,7 +39,7 @@ def releases(*tags, drafts=(), pages=PAGES):
 order = ["0.3.1", "0.4.0-beta.1", "0.4.0-beta.2", "0.4.0-beta.10", "0.4.0-rc.1", "0.4.0", "0.4.1", "1.0.0"]
 check("versions sort in release order", sorted(order, key=updates.parse) == order)
 check("beta sees a newer beta",
-      updates.newer_release("0.4.0-beta.1", releases("v0.3.1", "v0.4.0-beta.2")) ==
+      updates.newer_release("0.4.0-beta.1", releases("v0.3.1", "v0.4.0-beta.2"))[:2] ==
       ("0.4.0-beta.2", PAGES + "v0.4.0-beta.2"))
 check("the Download button never leaves the project's own pages",
       updates.newer_release("0.4.0", releases("v0.5.0", pages="https://evil.example/"))[1] == RELEASES_URL)
@@ -56,6 +56,120 @@ def offline():
 
 
 check("no internet means no notice, no crash", updates.newer_release("0.4.0", offline) is None)
+
+# ---- updating from inside the app -------------------------------------------------
+import hashlib  # noqa: E402
+import tempfile  # noqa: E402
+
+SETUP = b"pretend installer"
+SETUP_SHA = hashlib.sha256(SETUP).hexdigest()
+FILES = f"https://github.com/{REPO}/releases/download/"
+
+
+def published(tag="v0.5.0", **changes):
+    """A release as GitHub lists it, with its two files. `changes` alter the installer's entry."""
+    setup = {"name": "CapsTalkSetup.exe", "size": len(SETUP), "state": "uploaded",
+             "digest": "sha256:" + SETUP_SHA, "browser_download_url": FILES + tag + "/CapsTalkSetup.exe"}
+    setup.update(changes)
+    other = {"name": "CapsTalk.zip", "size": 5, "state": "uploaded", "digest": "sha256:" + "1" * 64,
+             "browser_download_url": FILES + tag + "/CapsTalk.zip"}
+    return lambda: [{"tag_name": tag, "prerelease": "-" in tag, "draft": False, "html_url": PAGES + tag,
+                     "assets": [other, setup]}]
+
+
+def installer(**changes):
+    return updates.newer_release("0.4.0", published(**changes))[2]
+
+
+check("a release's installer is found with its size and fingerprint",
+      installer() == {"url": FILES + "v0.5.0/CapsTalkSetup.exe", "size": len(SETUP), "sha256": SETUP_SHA})
+check("a release without files still gives the notice, with no installer",
+      updates.newer_release("0.4.0", releases("v0.5.0")) == ("0.5.0", PAGES + "v0.5.0", None))
+check("an installer kept anywhere but this project's releases is refused",
+      installer(browser_download_url="https://evil.example/CapsTalkSetup.exe") is None
+      and installer(browser_download_url=FILES.replace(REPO, "someone/else") + "v0.5.0/CapsTalkSetup.exe") is None
+      and installer(browser_download_url=FILES + "v0.1.0/CapsTalkSetup.exe") is None
+      and installer(browser_download_url=FILES + "v0.5.0/../../x/CapsTalkSetup.exe") is None)
+check("an installer without a published fingerprint is refused",
+      installer(digest=None) is None and installer(digest="md5:" + "0" * 32) is None
+      and installer(digest="sha256:xyz") is None)
+check("an installer of no size, of an absurd size or still being uploaded is refused",
+      installer(size=0) is None and installer(size=5 << 30) is None and installer(state="starter") is None)
+check("the installer's fingerprint is taken in small letters",
+      installer(digest="sha256:" + SETUP_SHA.upper())["sha256"] == SETUP_SHA)
+check("a copy run from the source cannot update itself", not updates.can_install())
+sys.frozen = True
+try:
+    check("an installed copy can update itself", updates.can_install())
+finally:
+    del sys.frozen
+
+
+def fake_download(content, calls=None):
+    def download(url, dest, size, on_bytes):
+        if calls is not None:
+            calls.append(url)
+        with open(dest, "wb") as f:
+            f.write(content)
+        on_bytes(len(content))
+    return download
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    found = installer()
+    seen, calls = [], []
+    path = updates.fetch_installer(found, lambda done, total: seen.append((done, total)),
+                                   folder=tmp, download=fake_download(SETUP, calls))
+    check("the installer is downloaded into the update folder",
+          os.path.dirname(path) == tmp and open(path, "rb").read() == SETUP and path.lower().endswith(".exe"))
+    check("the download reports how far it is", seen and seen[-1] == (len(SETUP), len(SETUP)))
+    check("it is fetched from the address GitHub listed", calls == [found["url"]])
+    again = updates.fetch_installer(found, folder=tmp, download=fake_download(b"not asked for", calls))
+    check("an installer already downloaded and intact is not fetched twice",
+          again == path and len(calls) == 1 and open(path, "rb").read() == SETUP)
+
+    for name, content in (("altered", b"pretend installeR"), ("cut short", SETUP[:5]), ("too long", SETUP + b"x")):
+        with tempfile.TemporaryDirectory() as other:
+            try:
+                updates.fetch_installer(found, folder=other, download=fake_download(content))
+                check(f"an installer that arrives {name} is refused", False)
+            except updates.UpdateProblem:
+                check(f"an installer that arrives {name} is refused and deleted", os.listdir(other) == [])
+
+    def stopped(url, dest, size, on_bytes):
+        raise downloads.Cancelled()
+
+    with tempfile.TemporaryDirectory() as other:
+        try:
+            updates.fetch_installer(found, folder=other, download=stopped)
+            check("a cancelled update download is not reported as a failure", False)
+        except downloads.Cancelled:
+            check("a cancelled update download is not reported as a failure", True)
+
+    def no_network(url, dest, size, on_bytes):
+        raise urllib.error.URLError("simulated: no network")
+
+    with tempfile.TemporaryDirectory() as other:
+        try:
+            updates.fetch_installer(found, folder=other, download=no_network)
+            check("no internet during the update is a problem the window can show", False)
+        except updates.UpdateProblem:
+            check("no internet during the update is a problem the window can show", True)
+
+    for bad in ({"url": "https://evil.example/CapsTalkSetup.exe"}, {"sha256": "../../x"}, {"size": 0}):
+        try:
+            updates.fetch_installer(dict(found, **bad), folder=tmp, download=fake_download(SETUP))
+            check(f"the download itself refuses what the list would refuse ({list(bad)[0]})", False)
+        except updates.UpdateProblem:
+            check(f"the download itself refuses what the list would refuse ({list(bad)[0]})", True)
+
+    open(os.path.join(tmp, "CapsTalkSetup-0000.exe"), "wb").write(b"an older update")
+    open(os.path.join(tmp, "CapsTalkSetup-0000.exe.part"), "wb").write(b"half")
+    updates.tidy(tmp, keep=path)
+    check("old update files are cleared away, the current one stays", os.listdir(tmp) == [os.path.basename(path)])
+    updates.tidy(tmp)
+    check("after the update nothing is left behind", os.listdir(tmp) == [])
+    updates.tidy(os.path.join(tmp, "never made"))  # a folder that does not exist is no error
 
 # ---- download problems ---------------------------------------------------------
 check("no internet is recognised", downloads.kind_of(urllib.error.URLError("x")) == "offline")
@@ -74,9 +188,6 @@ except downloads.DownloadProblem as e:
 downloads.check_space(ROOT, 1)
 
 # ---- downloads are checked before they are trusted ---------------------------------
-import hashlib  # noqa: E402
-import tempfile  # noqa: E402
-
 with tempfile.TemporaryDirectory() as tmp:
     for bad in ("..\\..\\Startup\\x.bat", "a/../../x.txt", "vocabulary.x\\..\\..\\x.bat", "C:/x.txt", "a//b.txt", "../x"):
         try:

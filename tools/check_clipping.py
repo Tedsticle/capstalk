@@ -201,6 +201,21 @@ def main():
         if small.height() != 560 or not small.scroller.verticalScrollBar().isVisible():
             found.append(("main, small screen", "window height", f"should be 560 px with a scroll bar, is {small.height()}"))
         small.hide()
+        # The update notice in each of its states (an installed copy that updates itself).
+        installs = []
+        home.install_requested.connect(lambda: installs.append(1))
+        for state, change in (("offered", lambda: home.show_update("9.9.9-beta.9", "", True)),
+                              ("downloading", lambda: home.show_update_progress(87 << 20, 150 << 20)),
+                              ("downloaded", home.show_update_ready),
+                              ("failed", home.show_update_failed)):
+            change()
+            settle(app)
+            found += clipped(home, f"main, update {state}") + fitted(home, f"main, update {state}")
+        # This window is open, and Qt calls it active, but it is on a desktop nobody looks at: it
+        # is not the window in front, so the update must wait for the click.
+        if installs:
+            found.append(("main, update downloaded", "install", "started by itself in a window that is not in front"))
+        home.update_banner.hide()
         home.hide()
         # Every language ticked: the button that lists them must shorten the list, not widen the window.
         crowd = Config()
@@ -365,6 +380,78 @@ def behaviour(app):
     line["late_s"] = 14.6
     if written(show_delay=True) != "FR→EN · 15 s  Behind you.":
         wrong.append(f"a long delay is written as {written(show_delay=True)!r}")
+
+    # The update notice. An installed copy fetches the new version at one click; the download
+    # page is what is left when it cannot.
+    cfg.data["update_dismissed"] = ""
+    home = HomeWindow(cfg)  # never shown
+    asked = []
+    home.update_requested.connect(lambda: asked.append("update"))
+    home.update_cancelled.connect(lambda: asked.append("cancel"))
+    home.install_requested.connect(lambda: asked.append("install"))
+    home.open_url.connect(asked.append)
+    banner = home.update_banner
+
+    def press(expected_button, expected_result, what):
+        asked.clear()
+        if banner.action.text() != expected_button or banner.isHidden():
+            wrong.append(f"update notice, {what}: the button says {banner.action.text()!r}, not {expected_button!r}")
+        banner.action.click()
+        if asked != [expected_result]:
+            wrong.append(f"update notice, {what}: pressing the button gave {asked}, not {expected_result!r}")
+
+    home.show_update("9.9.9-beta.2", "the page", True)
+    if "9.9.9 beta 2" not in banner.label.text():
+        wrong.append(f"update notice writes the version as in {banner.label.text()!r}, not as the window's last line does")
+    home.show_update("9.9.9", "the page", True)
+    press("Update now", "update", "installed copy")
+    home.show_update_progress(50 << 20, 150 << 20)
+    if "50" not in banner.label.text() or "150" not in banner.label.text() or "9.9.9" not in banner.label.text():
+        wrong.append(f"update notice while downloading says {banner.label.text()!r}")
+    press("Cancel", "cancel", "downloading")
+    if banner.action.text() != "Update now":
+        wrong.append("update notice: after Cancel the offer is not back")
+    home.show_update_progress(150 << 20, 150 << 20)
+    asked.clear()
+    home.show_update_ready()  # this window is not the one in front: it waits for a click
+    if asked:
+        wrong.append(f"update notice: installed by itself while the window was not in front ({asked})")
+    press("Install now", "install", "downloaded")
+    # "In front" is Windows' word, not Qt's: a window Qt calls active can sit behind a game (seen in
+    # the installed copy on 2026-12-07: it installed at once with another window in front).
+    home.isActiveWindow = lambda: True
+    asked.clear()
+    home.show_update_ready()
+    if asked:
+        wrong.append("update notice: installed by itself in a window Qt calls active but Windows has not in front")
+    from dtx import winsys
+    real_front = winsys.foreground_window
+    winsys.foreground_window = lambda: int(home.winId())
+    home.isVisible = lambda: True  # (it is never really shown here)
+    try:
+        home.show_update_ready()
+    finally:
+        winsys.foreground_window = real_front
+        del home.isVisible
+    if asked != ["install"]:
+        wrong.append(f"update notice: with the window in front the update should install at once, got {asked}")
+    home.show_update_failed()
+    press("Download", "the page", "download failed")
+    home.show_update("9.9.9", "the page", False)
+    press("Download", "the page", "copy that cannot update itself")
+    # The cross: during a download it stops the download and the offer comes back next time;
+    # on the offer itself it means "not this version".
+    home.show_update("9.9.9", "the page", True)
+    home.show_update_progress(1 << 20, 150 << 20)
+    asked.clear()
+    banner._close()
+    if asked != ["cancel"] or cfg["update_dismissed"]:
+        wrong.append(f"update notice closed while downloading: {asked}, dismissed {cfg['update_dismissed']!r}")
+    home.show_update("9.9.9", "the page", True)
+    banner._close()
+    home.show_update("9.9.9", "the page", True)
+    if cfg["update_dismissed"] != "9.9.9" or not banner.isHidden():
+        wrong.append("update notice closed on the offer: the version is offered again")
     return wrong
 
 

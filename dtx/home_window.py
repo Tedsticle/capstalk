@@ -161,6 +161,9 @@ class HomeWindow(QWidget):
     restart_requested = Signal()
     quit_requested = Signal()
     hidden_to_tray = Signal()
+    update_requested = Signal()      # "Update now": fetch the new version
+    update_cancelled = Signal()      # stop fetching it
+    install_requested = Signal()     # it is downloaded and checked: install it
 
     def __init__(self, cfg):
         super().__init__()
@@ -231,7 +234,8 @@ class HomeWindow(QWidget):
         self.update_banner = Banner("info")
         self.update_banner.closed.connect(self._update_dismissed)
         root.addWidget(self.update_banner)
-        self._update_version = ""
+        self._update = ("", "", False)  # version, its page, can this copy fetch it itself
+        self._update_state = ""         # "offered", "downloading", "ready" or "failed"
         self.language_banner = Banner("info")
         root.addWidget(self.language_banner)
 
@@ -608,15 +612,62 @@ class HomeWindow(QWidget):
                "current. A lighter performance mode helps, and so does closing other programs.").format(
                 time.strftime("%H:%M")))
 
-    def show_update(self, version, url):
+    def show_update(self, version, url, in_app=False):
+        """A newer version exists. `in_app`: this copy can fetch and install it itself, so the
+        button does that; otherwise it opens the version's page."""
         if version == self.cfg["update_dismissed"]:
             return
-        self._update_version = version
-        self.update_banner.show_text(tr("Version {} is available.").format(version),
-                                     tr("Download"), lambda: self.open_url.emit(url))
+        self._update = (version, url, in_app)
+        self._update_state = "offered"
+        if in_app:
+            self.update_banner.show_text(tr("Version {} is available.").format(version_label(version)),
+                                         tr("Update now"), self.update_requested.emit)
+        else:
+            self.update_banner.show_text(tr("Version {} is available.").format(version_label(version)),
+                                         tr("Download"), self._open_update_page)
+
+    def show_update_progress(self, done, total):
+        self._update_state = "downloading"
+        self.update_banner.show_text(
+            tr("Downloading version {}: {} of {} MB").format(version_label(self._update[0]), done >> 20, total >> 20),
+            tr("Cancel"), self._cancel_update)
+
+    def show_update_ready(self, at_once=None):
+        """The new version is downloaded and checked. Installing closes this app, shows the
+        installer's window and opens the new version, so it happens by itself only while the
+        user is looking at this window. Someone who went back to their game meanwhile gets a
+        button for when it suits them."""
+        self._update_state = "ready"
+        self.update_banner.show_text(
+            tr("Version {} is ready to install. The app will close and open again.").format(version_label(self._update[0])),
+            tr("Install now"), self.install_requested.emit)
+        if at_once is None:
+            # Windows' word for it, not Qt's "active": that one stays true behind a game.
+            at_once = self.isVisible() and not self.isMinimized() \
+                and winsys.foreground_window() == int(self.winId())
+        if at_once:
+            self.install_requested.emit()
+
+    def show_update_failed(self):
+        self._update_state = "failed"
+        self.update_banner.show_text(
+            tr("The update could not be downloaded. You can get it from the download page instead."),
+            tr("Download"), self._open_update_page)
+
+    def _open_update_page(self):
+        self.open_url.emit(self._update[1])
+
+    def _cancel_update(self):
+        self.update_cancelled.emit()
+        self.show_update(*self._update)
 
     def _update_dismissed(self):
-        self._set("update_dismissed", self._update_version)
+        """The cross. On the offer it means "not this version". Later it only puts the notice
+        away (and stops a download): the next start offers the version again."""
+        if self._update_state == "downloading":
+            self.update_cancelled.emit()
+        elif self._update_state == "offered":
+            self._set("update_dismissed", self._update[0])
 
     def show_language_notice(self, always=False):
         """Subtitles follow a new "My language" at once; the windows were built in the old one and

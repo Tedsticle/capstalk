@@ -145,6 +145,18 @@ def apps_with_windows():
     return found
 
 
+def foreground_window():
+    """The handle of the window the user is working in right now, as a number (0 if none).
+
+    Qt's "active window" is not this: a window can be the active one of its own program while
+    another program, a game say, has the screen."""
+    try:
+        _user32.GetForegroundWindow.restype = wintypes.HWND
+        return int(_user32.GetForegroundWindow() or 0)
+    except Exception:  # noqa: BLE001
+        return 0
+
+
 def exclusive_fullscreen_running():
     """True while a program holds the screen in exclusive fullscreen (Windows' own answer).
 

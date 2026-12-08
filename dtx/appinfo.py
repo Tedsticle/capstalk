@@ -18,6 +18,6 @@ IS_BETA = "-" in VERSION
 RELEASES_URL = f"https://github.com/{REPO}/releases"
 
 
-def version_label():
-    """Version as shown in the window, e.g. '0.4.0 beta 1'."""
-    return VERSION.replace("-beta.", " beta ").replace("-rc.", " rc ")
+def version_label(version=VERSION):
+    """A version as shown in the window, e.g. '0.4.0 beta 1' (this copy's own unless one is given)."""
+    return version.replace("-beta.", " beta ").replace("-rc.", " rc ")

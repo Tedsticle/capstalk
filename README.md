@@ -72,8 +72,11 @@ to read, and the section [Privacy](#privacy) lists every time the app uses the i
 
 - **Without installing:** download `CapsTalk.zip` from the same page, unzip it completely, and run
   `CapsTalk.exe` inside.
-- **Updating:** the app tells you when a newer version is out. Download the new
-  `CapsTalkSetup.exe` and run it over the old one; your settings and downloaded models stay.
+- **Updating:** the app tells you when a newer version is out. Click **Update now** in that
+  notice: the app downloads the new installer from this project's releases, checks that it is
+  exactly the file GitHub lists (size and SHA-256), and installs it. Your settings and downloaded
+  models stay. It never updates by itself. Up to 0.4.0 beta 4 the notice only opens the download
+  page: download the new `CapsTalkSetup.exe` there and run it over the old one.
 - **Upgrading from "Discord Translator":** the same. The new installer replaces the old program
   and keeps your settings and models.
 - **Removing:** Windows Settings → Apps → Installed apps → CapsTalk → Uninstall. This also deletes
@@ -197,8 +200,8 @@ Treat the subtitles as a strong hint, not a certified translation.
 - Audio is processed in memory on your PC and never leaves it.
 - The app uses the internet for three things only: the one-time model and library downloads
   (Hugging Face and PyPI); a check for a newer version when it starts (one request to GitHub,
-  which can be turned off under Advanced settings → About); and a glitch report, only when you
-  click **Send report**.
+  which can be turned off under Advanced settings → About), and the download of that version
+  when you click **Update now**; and a glitch report, only when you click **Send report**.
 - A glitch report holds the app version, your Windows version and graphics card, the settings that
   affect behaviour, and the last lines of the app's status log. It never holds subtitles or
   anything anyone said, your Windows user name is removed, and the window shows you the exact text
@@ -271,7 +274,7 @@ shortcut) and start it with `Start Translator.bat`. `build.bat` produces the ins
 | `dtx/vocab.py` | Game vocabulary lists |
 | `dtx/report.py`, `dtx/report_dialog.py` | "Report a glitch" and "Send feedback": what is sent, and the window that shows it |
 | `dtx/theme.py` | The light and dark looks of the windows |
-| `dtx/updates.py` | The new-version notice |
+| `dtx/updates.py` | The new-version notice, and fetching and checking the new installer for "Update now" |
 | `installer/setup_main.py` | The per-user installer |
 | `dtx/i18n.py`, `dtx/languages.py` | Interface translations and the language list |
 | `dtx/hotkeys.py`, `dtx/app.py` | Global hotkeys, tray icon, wiring |

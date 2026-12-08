@@ -11,11 +11,11 @@ from PySide6.QtCore import QObject, QPoint, QProcess, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QColor, QDesktopServices, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-from . import i18n, theme, updates, whatsnew, winsys
+from . import downloads, i18n, theme, updates, whatsnew, winsys
 from .appinfo import APP_ID, APP_NAME, PUBLISHER, VERSION
 from .config import DATA_DIR, LOG_DIR, Config
 from .i18n import tr
-from .engine import Engine
+from .engine import Engine, describe_error
 from .home_window import HomeWindow
 from .hotkeys import Hotkeys
 from .languages import base
@@ -61,7 +61,10 @@ def _make_icon():
 
 class _Background(QObject):
     """Carries results from worker threads back to the window thread."""
-    update_found = Signal(str, str)  # version, page address
+    update_found = Signal(str, str, object)  # version, page address, installer (see updates.installer_of)
+    update_progress = Signal(object, int, int)  # which download, bytes done, bytes in all
+    update_ready = Signal(object, str)          # which download, the installer's path
+    update_failed = Signal(object)              # which download
 
 
 class App:
@@ -82,7 +85,14 @@ class App:
         self._tray_tip_shown = False
         self._fullscreen = False
         self._background = _Background()
-        self._background.update_found.connect(self.home.show_update)
+        self._background.update_found.connect(self._on_update_found)
+        self._background.update_progress.connect(self._on_update_progress)
+        self._background.update_ready.connect(self._on_update_ready)
+        self._background.update_failed.connect(self._on_update_failed)
+        self._update = None          # the newer release found: (version, page, installer)
+        self._update_stop = None     # set to stop the download of it that is running
+        self._update_thread = None
+        self._update_file = ""       # the downloaded and checked installer
 
         # Saving is debounced so dragging a spin box doesn't hammer the disk.
         self._save_timer = QTimer()
@@ -124,6 +134,9 @@ class App:
         h.retry_requested.connect(self.engine.restart)
         h.open_url.connect(self._open_url)
         h.restart_requested.connect(self.restart)
+        h.update_requested.connect(self._download_update)
+        h.update_cancelled.connect(self._cancel_update)
+        h.install_requested.connect(self._install_update)
         h.quit_requested.connect(self.quit)
         h.hidden_to_tray.connect(self._on_hidden)
         o.geometry_edited.connect(self._on_geometry_edited)
@@ -361,8 +374,90 @@ class App:
             found = updates.newer_release()
             if found:
                 self._background.update_found.emit(*found)
+            if updates.can_install() and not (found and found[2]):
+                updates.tidy()  # the installer of the update that has just been made
 
         threading.Thread(target=work, name="update-check", daemon=True).start()
+
+    # ---- updating from inside the app ------------------------------------
+    # Only ever on the user's click, never by itself: they may be in a game.
+    def _on_update_found(self, version, page, installer):
+        self._update = (version, page, installer)
+        self.home.show_update(version, page, bool(installer) and updates.can_install())
+
+    def _download_update(self):
+        if not self._update or not self._update[2]:
+            return
+        self._cancel_update()
+        installer = self._update[2]
+        stop = self._update_stop = threading.Event()
+        previous, background = self._update_thread, self._background
+        self.home.show_update_progress(0, installer["size"])
+
+        def work():
+            if previous:
+                previous.join()  # two downloads must never write into one file
+            downloads.stop_when(stop.is_set)
+            try:
+                path = updates.fetch_installer(
+                    installer, lambda done, total: background.update_progress.emit(stop, done, total))
+            except downloads.Cancelled:
+                return
+            except Exception as e:  # noqa: BLE001
+                # An UpdateProblem's own words are fixed text; what caused it goes through describe_error.
+                what = str(e) if isinstance(e, updates.UpdateProblem) else describe_error(e)
+                why = f" ({describe_error(e.__cause__)})" if e.__cause__ else ""
+                _log(f"Update to {self._update[0]} not downloaded: {what}{why}")
+                background.update_failed.emit(stop)
+            else:
+                background.update_ready.emit(stop, path)
+
+        self._update_thread = threading.Thread(target=work, name="update-download", daemon=True)
+        self._update_thread.start()
+
+    def _cancel_update(self):
+        if self._update_stop:
+            self._update_stop.set()
+        self._update_file = ""
+
+    def _current(self, download):
+        """Is this news from the download that is wanted now (not from one that was cancelled)?"""
+        return download is self._update_stop and not download.is_set()
+
+    def _on_update_progress(self, download, done, total):
+        if self._current(download):
+            self.home.show_update_progress(done, total)
+
+    def _on_update_ready(self, download, path):
+        if self._current(download):
+            self._update_file = path
+            _log(f"Update to {self._update[0]} downloaded and checked")
+            self.home.show_update_ready()
+
+    def _on_update_failed(self, download):
+        if self._current(download):
+            self.home.show_update_failed()
+
+    def _install_update(self):
+        """Run the downloaded installer and close: it replaces this copy, keeps the settings and
+        the downloaded models, and starts the new version."""
+        path, installer = self._update_file, self._update[2] if self._update else None
+        if not path or not installer:
+            return
+        # It may have waited a while for the click: it must still be the file that was checked.
+        if not updates.intact(path, installer):
+            _log("The downloaded update is no longer the published file; not installed")
+            self._update_file = ""
+            self.home.show_update_failed()
+            return
+        self.cfg.save()
+        started = QProcess.startDetached(path, ["/silent"], os.path.dirname(path))
+        if started[0] if isinstance(started, tuple) else started:
+            _log(f"Installing version {self._update[0]}")
+            self.quit()
+        else:
+            _log("The update's installer could not be started")
+            self.home.show_update_failed()
 
     @staticmethod
     def _open_url(url):
