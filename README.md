@@ -22,6 +22,9 @@ CapsTalk is an independent project. It is not made by, affiliated with or endors
 - **Windows 10 (version 2004 or newer) or Windows 11**, 64-bit.
 - **An internet connection for the first start**, to download the speech models once.
 - **Free disk space:** about 2.5 GB for the processor modes, up to 6 GB for a graphics card mode.
+  Nearly all of it is the downloaded models, which can be kept on another drive (from 0.4.0
+  beta 5: **Advanced settings… → About → Downloaded files**). The program itself, about 0.4 GB,
+  is always on the Windows drive.
 - **Graphics card:**
   - **NVIDIA:** the fast, most accurate modes (tested on recent RTX cards only so far).
   - **AMD or Intel card with 4 GB or more:** the app starts on the processor and offers one more
@@ -80,7 +83,8 @@ to read, and the section [Privacy](#privacy) lists every time the app uses the i
 - **Upgrading from "Discord Translator":** the same. The new installer replaces the old program
   and keeps your settings and models.
 - **Removing:** Windows Settings → Apps → Installed apps → CapsTalk → Uninstall. This also deletes
-  the downloaded models.
+  the downloaded models, also when they are kept on another drive (there, only the app's own
+  `CapsTalk` folder is touched).
 
 ### If something goes wrong
 
@@ -89,7 +93,8 @@ to read, and the section [Privacy](#privacy) lists every time the app uses the i
 | No subtitles over the game | Set the game to Borderless or Windowed mode. |
 | "Waiting for Discord to start…" | Start Discord, or pick another program under **Listen to**. |
 | "No internet connection…" on first start | Check the connection. The app retries by itself; **Try again** retries now. |
-| "Not enough free disk space…" | Free up the amount it names. It continues by itself. |
+| "Not enough free disk space…" | Free up the amount it names, or click **Use another drive…** under the message and pick a drive with room: the models are kept there, and what is already downloaded is moved. It continues by itself. (Up to 0.4.0 beta 4 there is no such button: install the newest version over it.) |
+| The app says "no internet connection" while your internet works (the update notice never comes, a report cannot be sent; up to 0.4.0 beta 4) | Download the newest `CapsTalkSetup.exe` from the [releases page](https://github.com/Tedsticle/capstalk/releases) and run it over the old one. From 0.4.0 beta 5 the app no longer depends on which security certificates Windows happens to have fetched. |
 | Subtitles lag or the game stutters | Choose a lighter mode under **Performance**. |
 | Words from your game are misspelt | Pick the game under **Game vocabulary** (Hunt: Showdown is included). |
 | Anything else | Click **Report a glitch…**. It shows exactly what will be sent, and never includes what anyone said. |

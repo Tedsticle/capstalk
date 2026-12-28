@@ -186,6 +186,204 @@ try:
 except downloads.DownloadProblem as e:
     check("too little disk space is caught before downloading", e.kind == "space" and "GB" in str(e))
 downloads.check_space(ROOT, 1)
+try:
+    downloads.check_space(ROOT, 10 ** 15)
+except downloads.DownloadProblem as e:
+    check("the message names the drive once, without a second colon", "::" not in str(e), str(e))
+
+# ---- the big downloads can live on another drive -----------------------------------
+# (A tester's C: had 1.0 GB free; everything the app downloads went there and nothing could be
+# changed, so the app could never load its models.)
+from dtx import gpu_runtime, storage  # noqa: E402
+from dtx.appinfo import APP_ID  # noqa: E402
+
+check("without a choice the downloads stay with the settings", storage.folder() == storage.HOME
+      and storage.models_dir() == os.path.join(storage.HOME, "models"))
+with tempfile.TemporaryDirectory() as tmp:
+    first, second = os.path.join(tmp, "first drive"), os.path.join(tmp, "second drive")
+    os.makedirs(first)
+    os.makedirs(second)
+    spot = storage.chosen(second)
+    check("the app keeps to a folder of its own inside the one that was picked",
+          spot == os.path.join(second, APP_ID) and storage.chosen(spot) == spot, spot)
+    check("a drive itself can be picked", storage.chosen("D:\\") == "D:\\" + APP_ID)
+    check("an ordinary folder is accepted", storage.refusal(spot) == "" and os.path.isdir(spot))
+    program = os.path.join(tmp, "Programs", APP_ID)
+    os.makedirs(program)
+    check("the program's own folder is refused: an update replaces everything in it",
+          storage.refusal(os.path.join(program, "data", APP_ID), program=program) == "program")
+    check("a folder that cannot be made is refused",
+          storage.refusal(os.path.join(tmp, 'not<>a|name', APP_ID)) == "unwritable")
+
+    # What was downloaded before the change: one finished model, one half-fetched, the card's files.
+    old = os.path.join(first, APP_ID)
+    done = os.path.join(old, "models", "org__finished")
+    half = os.path.join(old, "models", "org__half")
+    os.makedirs(os.path.join(done, "sub"))
+    os.makedirs(half)
+    os.makedirs(os.path.join(old, "nvidia"))
+    open(os.path.join(done, "model.bin"), "wb").write(b"m" * 5000)
+    open(os.path.join(done, "sub", "vocab.txt"), "wb").write(b"words")
+    open(os.path.join(done, ".complete"), "w").write("ok")
+    open(os.path.join(half, "model.bin.part"), "wb").write(b"h" * 700)
+    open(os.path.join(old, "nvidia", "cublas64_12.dll"), "wb").write(b"c" * 300)
+    open(os.path.join(old, "nvidia", "cudnn64_9.dll"), "wb").write(b"d" * 300)
+    open(os.path.join(old, "config.json"), "w").write("{}")  # the settings are not a download
+
+    real_home = storage.HOME
+    try:
+        storage.HOME = old
+        storage.use("")
+        check("a model already fetched is found where it is",
+              downloads.model_dir("org/finished", ["*"], ["model.bin"]) == done)
+        storage.use(spot)
+        check("after the choice, new downloads go to the new folder",
+              storage.models_dir() == os.path.join(spot, "models")
+              and storage.gpu_dir() == os.path.join(spot, "nvidia"))
+        check("what is still in the old place goes on working until it is moved",
+              downloads.model_dir("org/finished", ["*"], ["model.bin"]) == done
+              and gpu_runtime.libs_present())
+        check("the old place is known to hold files", storage.waiting() == [old], str(storage.waiting()))
+        left = storage.gather()
+        moved = os.path.join(spot, "models", "org__finished")
+        check("the files are moved to the new folder, finished and half-fetched alike",
+              left == [] and open(os.path.join(moved, "model.bin"), "rb").read() == b"m" * 5000
+              and os.path.exists(os.path.join(moved, "sub", "vocab.txt"))
+              and os.path.exists(os.path.join(moved, ".complete"))
+              and os.path.getsize(os.path.join(spot, "models", "org__half", "model.bin.part")) == 700
+              and os.path.exists(os.path.join(spot, "nvidia", "cudnn64_9.dll")), str(left))
+        check("nothing of it stays on the full drive, and the settings are left alone",
+              sorted(os.listdir(old)) == ["config.json"], str(sorted(os.listdir(old))))
+        check("the moved model is used from the new folder",
+              downloads.model_dir("org/finished", ["*"], ["model.bin"]) == moved and gpu_runtime.libs_present())
+
+        # Back again, with one file that is in use (a library the running app has loaded) and so
+        # cannot be taken away: it is copied, the old one stays until the next start, nothing breaks.
+        storage.use("", [spot])
+        busy = os.path.join(spot, "nvidia", "cublas64_12.dll")
+        real_remove, real_same = os.remove, storage.same_drive
+        storage.os.remove = lambda path: (_ for _ in ()).throw(PermissionError(13, "in use")) \
+            if os.path.normcase(path) == os.path.normcase(busy) else real_remove(path)
+        storage.same_drive = lambda a, b: False  # as between two drives: files are copied, not renamed
+        try:
+            left = storage.gather()
+        finally:
+            storage.os.remove, storage.same_drive = real_remove, real_same
+        check("a file that is in use is copied and its old copy waits for the next start",
+              left == [spot] and os.path.exists(busy)
+              and os.path.exists(os.path.join(old, "nvidia", "cublas64_12.dll"))
+              and os.path.exists(os.path.join(old, "models", "org__finished", ".complete")), str(left))
+        check("the next start clears away what was left", storage.gather() == [] and not os.path.exists(busy)
+              and not os.path.exists(os.path.join(spot, "models")))
+
+        # Stopped half-way (the app is closing): nothing half-written is left looking like a file.
+        storage.use(spot)
+        calls = []
+
+        def stop_soon():
+            calls.append(1)
+            if len(calls) > 2:
+                raise downloads.Cancelled()
+
+        try:
+            storage.gather(stop_soon)
+            check("a move can be stopped", False)
+        except downloads.Cancelled:
+            scraps = [name for _d, _s, names in os.walk(spot) for name in names if name.endswith(".moving")]
+            check("a move can be stopped, and leaves no half-written file", scraps == [], str(scraps))
+        check("a stopped move carries on at the next try", storage.gather() == []
+              and os.path.exists(os.path.join(moved, ".complete")) and sorted(os.listdir(old)) == ["config.json"])
+
+        # Too little room over there: nothing is moved, and what is here goes on working.
+        storage.use("", [spot])
+        real_usage = storage.shutil.disk_usage
+        storage.shutil.disk_usage = lambda _path: type("U", (), {"free": 10})()
+        storage.same_drive = lambda a, b: False
+        try:
+            left = storage.gather()
+        finally:
+            storage.shutil.disk_usage = real_usage
+            storage.same_drive = real_same
+        check("with too little room in the new place nothing is moved",
+              left == [spot] and os.path.exists(os.path.join(moved, "model.bin"))
+              and not os.path.exists(os.path.join(old, "models")), str(left))
+    finally:
+        storage.HOME = real_home
+        storage.use("")
+
+# Uninstalling: the downloads on the other drive go too, and nothing else that is there.
+import subprocess  # noqa: E402
+
+sys.path.insert(0, os.path.join(ROOT, "installer"))
+import setup_main  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    roaming = os.path.join(tmp, "Roaming")
+    kept = os.path.join(tmp, "D", "Jeux d'été", APP_ID)          # the app's own folder on the other drive
+    before = os.path.join(tmp, "E", APP_ID)                      # an earlier choice, not yet emptied
+    with_own = os.path.join(tmp, "F", APP_ID)                    # ... in which the person put something
+    not_ours = os.path.join(tmp, "G", "Games")                   # a settings file gone wrong points here
+    for place in (kept, before, with_own, not_ours):
+        os.makedirs(os.path.join(place, "models", "org__model"))
+        os.makedirs(os.path.join(place, "nvidia"))
+        open(os.path.join(place, "models", "org__model", "model.bin"), "wb").write(b"x")
+    open(os.path.join(tmp, "D", "Jeux d'été", "save.dat"), "wb").write(b"mine")
+    open(os.path.join(with_own, "notes.txt"), "wb").write(b"mine")
+    os.makedirs(os.path.join(roaming, APP_ID))
+    with open(os.path.join(roaming, APP_ID, "config.json"), "w", encoding="utf-8") as f:
+        json.dump({"storage_dir": kept, "storage_left": [before, with_own, not_ours]}, f, ensure_ascii=False)
+    check("the uninstaller is plain text Windows can run whatever the user's name",
+          setup_main.uninstall_script().isascii() and "%APPDATA%" in setup_main.uninstall_script())
+    order = setup_main.uninstall_script()
+    check("the downloads are removed before the settings that say where they are",
+          order.index("storage_dir") < order.index(f'rmdir /s /q "%APPDATA%\\{APP_ID}"'))
+    subprocess.run(setup_main.remove_downloads_line(), shell=True, env=dict(os.environ, APPDATA=roaming),
+                   capture_output=True, check=False)
+    check("uninstalling removes the downloads kept on another drive, and the app's folder there",
+          not os.path.exists(kept) and not os.path.exists(before))
+    check("uninstalling leaves everything else on that drive alone",
+          os.path.exists(os.path.join(tmp, "D", "Jeux d'été", "save.dat"))
+          and os.path.exists(os.path.join(with_own, "notes.txt")) and not os.path.exists(os.path.join(with_own, "models")))
+    check("a folder that is not the app's own is never touched, whatever the settings say",
+          os.path.exists(os.path.join(not_ours, "models", "org__model", "model.bin")))
+    open(os.path.join(roaming, APP_ID, "config.json"), "w").write("not json at all")
+    done = subprocess.run(setup_main.remove_downloads_line(), shell=True, env=dict(os.environ, APPDATA=roaming),
+                          capture_output=True, check=False)
+    check("unreadable settings do not stop the uninstaller", done.returncode == 0, str(done.returncode))
+
+# ---- checking a site's certificate does not depend on what Windows happens to have ---------
+# (Windows fetches the certificates of the certificate authorities when one of its own programs
+# first needs them. Python reads only what is already there, so on a PC that had never needed
+# GitHub's, sending a report failed with "no internet connection" while the internet was fine.)
+import socket  # noqa: E402
+import ssl  # noqa: E402
+
+from dtx import i18n  # noqa: E402
+
+home_dir = os.path.expanduser("~")
+own = downloads.https_context(system=False)
+known = {dict(pair[0] for pair in cert.get("subject", ())).get("commonName") for cert in own.get_ca_certs()}
+check("the app brings the certificate authorities' list itself",
+      {"ISRG Root X1", "ISRG Root X2", "Starfield Services Root Certificate Authority - G2",
+       "GlobalSign Root R46"} <= known, f"{len(known)} known")
+check("Windows' own list is used as well (an antivirus or a company may add theirs there)",
+      downloads.https_context().cert_store_stats()["x509_ca"] >= own.cert_store_stats()["x509_ca"])
+check("certificates are still checked, and the site's name with them",
+      own.verify_mode == ssl.CERT_REQUIRED and own.check_hostname)
+
+unverified = urllib.error.URLError(ssl.SSLCertVerificationError(
+    1, "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate"))
+no_network = urllib.error.URLError(socket.gaierror(11001, "getaddrinfo failed"))
+i18n.set_language("en")
+check("a report that fails for another reason than no internet does not claim no internet",
+      "no internet" not in report.why_not_sent(unverified).lower()
+      and "CERTIFICATE_VERIFY_FAILED" in report.why_not_sent(unverified), report.why_not_sent(unverified))
+check("no internet is still called no internet", report.why_not_sent(no_network) == "no internet connection",
+      report.why_not_sent(no_network))
+check("a refusal by GitHub keeps its number",
+      "401" in report.why_not_sent(urllib.error.HTTPError("u", 401, "Unauthorized", None, None)))
+check("the reason shown never carries this PC's folders or user name",
+      home_dir.lower() not in report.why_not_sent(OSError(2, "No such file", home_dir + "\\x")).lower())
 
 # ---- downloads are checked before they are trusted ---------------------------------
 with tempfile.TemporaryDirectory() as tmp:

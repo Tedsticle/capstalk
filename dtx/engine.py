@@ -14,7 +14,7 @@ from collections import deque
 import numpy as np
 from PySide6.QtCore import QObject, Signal
 
-from . import downloads, winsys
+from . import downloads, storage, winsys
 from .audio_capture import SAMPLE_RATE, AudioCapture
 from .i18n import tr
 from .languages import base
@@ -190,6 +190,7 @@ class Transcriber:
         self.on_cpu = False
         self.on_dml = False  # experimental: the encoder on any DirectX 12 card (see dml.py)
         self.retryable = False  # the last failure was a download problem worth trying again
+        self.problem = ""  # which one: 'space', 'offline', 'server' (downloads.kind_of), '' = none or another
         self.gpu_failed = False  # the graphics card was asked for and could not be used
         self.tidied = 0  # sentences in which runaway repetition was cut short
         self.unsure = 0  # sounds dropped because the model could not tell what language they were
@@ -206,6 +207,7 @@ class Transcriber:
             return True
         self.model = None
         self.gpu_failed = False
+        self.problem = ""
         from faster_whisper import WhisperModel
 
         attempts = []
@@ -249,7 +251,8 @@ class Transcriber:
             except Exception as e:  # noqa: BLE001
                 error = e
         # No internet or a full disk can be put right by the user: the engine keeps retrying those.
-        self.retryable = bool(downloads.kind_of(error))
+        self.problem = downloads.kind_of(error)
+        self.retryable = bool(self.problem)
         # The card itself (driver, memory) said no: the main window offers the processor instead.
         self.gpu_failed = not self.retryable and bool(attempts) and attempts[-1][0] in ("cuda", "dml")
         self.on_status(tr("Could not load the speech model: {}").format(downloads.explain(error)), "error")
@@ -325,7 +328,8 @@ class Transcriber:
             self._text_translator().translate("hello", "en", "fr")
             return True
         except Exception as e:  # noqa: BLE001
-            self.retryable = bool(downloads.kind_of(e))
+            self.problem = downloads.kind_of(e)
+            self.retryable = bool(self.problem)
             self.on_status(tr("Could not load the translation model: {}").format(downloads.explain(e)),
                            "error")
             return False
@@ -656,8 +660,23 @@ class Engine(QObject):
                 if capture:
                     capture.stop()
 
+    def _settle(self):
+        """Bring downloads that are still somewhere else to the folder now chosen for them: after
+        the person picked another drive, or what a file in use held back last time. Runs before
+        anything is loaded, in the one worker that downloads, so nothing else is writing them."""
+        try:
+            if storage.waiting():
+                self._status(tr("Moving the downloaded files to {}…").format(storage.folder()), "loading")
+                left = [p for p in storage.gather(downloads._check_stop)
+                        if os.path.normcase(p) != os.path.normcase(storage.HOME)]
+                self.cfg["storage_left"] = left
+                storage.use(self.cfg["storage_dir"], left)
+        except Exception:  # noqa: BLE001 - whatever stays behind goes on working from where it is
+            pass
+
     def _work(self, stop, q):
         t = self.transcriber
+        self._settle()
         while not stop.is_set():
             # A translation model that will not load does not stop own-language subtitles,
             # unless it is a download problem: then wait for it like for the speech model.

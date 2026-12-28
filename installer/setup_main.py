@@ -192,6 +192,45 @@ def remove_old_name():
         pass
 
 
+def remove_downloads_line():
+    """The uninstaller's line for models kept on another drive (setting `storage_dir`, and
+    `storage_left` for a folder they were still being moved out of).
+
+    The folders are read from the settings when the uninstaller runs. Only a folder named after
+    the app is touched, in it only the two folders that are downloads, and the folder itself
+    goes only when nothing else is in it: whatever the settings file says, nothing of the
+    person's own can be removed. It must run before the settings are deleted."""
+    script = (
+        f"try {{ $c = Get-Content -LiteralPath (Join-Path $env:APPDATA '{FOLDER}\\config.json') -Raw "
+        "-Encoding UTF8 | ConvertFrom-Json; "
+        "foreach ($d in @($c.storage_dir) + @($c.storage_left)) { "
+        f"if ($d -and (Split-Path $d -Leaf) -eq '{FOLDER}') {{ "
+        "foreach ($n in 'models', 'nvidia') { Remove-Item -LiteralPath (Join-Path $d $n) -Recurse -Force "
+        "-ErrorAction SilentlyContinue }; "
+        "if (-not (Get-ChildItem -LiteralPath $d -Force -ErrorAction SilentlyContinue)) { "
+        "Remove-Item -LiteralPath $d -Force -ErrorAction SilentlyContinue } } } } catch {}; exit 0")
+    return ("\"%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile "
+            f"-NonInteractive -Command \"{script}\"")
+
+
+def uninstall_script():
+    """What the uninstaller runs. It names the folders through Windows' own variables instead of
+    spelling them out, so it also works when the user name has letters this plain-text script
+    could not hold (é, ü, 山)."""
+    tools = "%SystemRoot%\\System32"
+    return ("@echo off\r\n"
+            f"\"{tools}\\taskkill.exe\" /IM {EXE} /F >nul 2>&1\r\n"
+            f"rmdir /s /q \"%LOCALAPPDATA%\\Programs\\{FOLDER}\"\r\n"
+            f"{remove_downloads_line()} >nul 2>&1\r\n"
+            f"rmdir /s /q \"%APPDATA%\\{FOLDER}\"\r\n"
+            f"del \"%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\{APP}.lnk\" >nul 2>&1\r\n"
+            f"\"{tools}\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -Command "
+            f"\"Remove-Item (Join-Path ([Environment]::GetFolderPath('Desktop')) "
+            f"'{APP}.lnk') -ErrorAction SilentlyContinue\"\r\n"
+            f"\"{tools}\\reg.exe\" delete \"HKCU\\{UNINSTALL_KEY}\" /f >nul 2>&1\r\n"
+            "(goto) 2>nul & del \"%~f0\"\r\n")
+
+
 def install(target, on_progress):
     remove_old_name()
     # Close a running copy so its files can be replaced.
@@ -231,21 +270,9 @@ def install(target, on_progress):
         f"$l.WorkingDirectory = {quoted(target)}; $l.Save() }}")
 
     # Uninstaller: a small script outside the program folder, so it can delete that folder.
-    # It names the folders through Windows' own variables instead of spelling them out, so it
-    # also works when the user name has letters this plain-text script could not hold (é, ü, 山).
     uninstaller = os.path.join(os.path.dirname(target), FOLDER + "-uninstall.cmd")
-    tools = "%SystemRoot%\\System32"
     with open(uninstaller, "w", encoding="ascii") as f:
-        f.write("@echo off\r\n"
-                f"\"{tools}\\taskkill.exe\" /IM {EXE} /F >nul 2>&1\r\n"
-                f"rmdir /s /q \"%LOCALAPPDATA%\\Programs\\{FOLDER}\"\r\n"
-                f"rmdir /s /q \"%APPDATA%\\{FOLDER}\"\r\n"
-                f"del \"%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\{APP}.lnk\" >nul 2>&1\r\n"
-                f"\"{tools}\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -Command "
-                f"\"Remove-Item (Join-Path ([Environment]::GetFolderPath('Desktop')) "
-                f"'{APP}.lnk') -ErrorAction SilentlyContinue\"\r\n"
-                f"\"{tools}\\reg.exe\" delete \"HKCU\\{UNINSTALL_KEY}\" /f >nul 2>&1\r\n"
-                "(goto) 2>nul & del \"%~f0\"\r\n")
+        f.write(uninstall_script())
     size_kb = sum(os.path.getsize(os.path.join(root, name))
                   for root, _dirs, names in os.walk(target) for name in names) // 1024
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, UNINSTALL_KEY) as key:

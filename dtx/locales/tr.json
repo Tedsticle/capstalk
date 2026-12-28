@@ -225,7 +225,19 @@
   "AMD / Intel card (experimental): the big speech model, with its heavy half on your graphics card. More accurate than Processor and Light. If subtitles come late or your game stutters, switch back to Light.": "AMD / Intel kart (deneysel): büyük konuşma modeli; ağır yarısı ekran kartında çalışır. İşlemci ve Hafif modlarından daha doğru. Altyazılar geç gelirse veya oyunun takılırsa Hafif moduna geri dön.",
   "The app will start on the processor. This card can also run the mode “{}”, which is more accurate: you can pick it below or later in the main window.": "Uygulama işlemcide başlayacak. Bu kart, daha doğru olan “{}” modunu da çalıştırabilir: aşağıdan veya daha sonra ana pencereden seçebilirsin.",
   "New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance in the main window. It is more accurate than Processor and Light, because the heavy half of the big speech model runs on the card. If subtitles come late or your game stutters, switch back to Light.": "4 GB veya daha fazla belleği olan AMD ve Intel ekran kartları için yeni: ana penceredeki Performans listesinde “{}” modu. Büyük konuşma modelinin ağır yarısı kartta çalıştığı için İşlemci ve Hafif modlarından daha doğru. Altyazılar geç gelirse veya oyunun takılırsa Hafif moduna geri dön.",
-  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "Ana pencerenin sağ üst köşesindeki küçük ay ve güneş artık bulanık bir karakter yerine net bir çizim."
+  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "Ana pencerenin sağ üst köşesindeki küçük ay ve güneş artık bulanık bir karakter yerine net bir çizim.",
+  "Use another drive…": "Başka bir sürücü kullan…",
+  "Where to keep the downloaded files": "İndirilen dosyaların saklanacağı yer",
+  "Downloaded files": "İndirilen dosyalar",
+  "Change…": "Değiştir…",
+  "The speech and translation models take several GB. If this drive is short of space, keep them on another one: what is already downloaded is moved there.": "Konuşma ve çeviri modelleri birkaç GB yer kaplar. Bu sürücüde yer azsa onları başka bir sürücüde sakla: daha önce indirilenler oraya taşınır.",
+  "{} cannot keep its files in that folder. Please choose another one.": "{} dosyalarını o klasörde saklayamıyor. Lütfen başka bir klasör seç.",
+  "Moving the downloaded files to {}…": "İndirilen dosyalar {} konumuna taşınıyor…",
+  "the project's page on GitHub could not be reached": "projenin GitHub sayfasına ulaşılamadı",
+  "Updating takes one click from now on: when a new version is out, the notice at the top of the main window has the button “{}”.": "Artık güncelleme tek tıkla yapılıyor: yeni bir sürüm çıktığında ana pencerenin üstündeki bildirimde “{}” düğmesi bulunur.",
+  "Windows drive nearly full? The downloaded models can be kept on another drive ({}).": "Windows sürücüsü neredeyse dolu mu? İndirilen modeller başka bir sürücüde saklanabilir ({}).",
+  "“{}” and the update notice now work on PCs where they wrongly said there was no internet connection.": "“{}” ve güncelleme bildirimi, yanlışlıkla internet bağlantısı olmadığını söyledikleri bilgisayarlarda artık çalışıyor.",
+  "A word the speech model got stuck on is written once, not three times.": "Konuşma modelinin takılıp kaldığı bir sözcük artık üç kez değil, bir kez yazılıyor."
  },
  "languages": {
   "en": "İngilizce",

@@ -9,7 +9,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout
 
-from . import downloads, report, theme
+from . import report, theme
 from .i18n import tr
 
 _last_sent = [0.0]
@@ -19,9 +19,10 @@ MIN_GAP_S = 60  # one report a minute is plenty; this also stops a stuck button 
 class ReportDialog(QDialog):
     _finished = Signal(bool, str)
 
-    def __init__(self, cfg, status="", parent=None, kind="glitch"):
+    def __init__(self, cfg, status="", parent=None, kind="glitch", log=None):
         super().__init__(parent)
         self.cfg = cfg
+        self._log = log  # app.log's writer: a report that fails says why there, for the next one
         self._status = status
         self._kind = kind
         idea = kind == "idea"
@@ -104,8 +105,10 @@ class ReportDialog(QDialog):
                 report.send(title, body, self._kind)
                 self._finished.emit(True, "")
             except Exception as e:  # noqa: BLE001
-                offline = downloads.kind_of(e) == "offline"
-                self._finished.emit(False, tr("no internet connection") if offline else str(e))
+                why = report.why_not_sent(e)
+                if self._log:
+                    self._log("Report not sent: " + why)
+                self._finished.emit(False, why)
 
         threading.Thread(target=work, name="report", daemon=True).start()
 

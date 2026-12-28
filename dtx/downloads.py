@@ -19,12 +19,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import pins
+from . import pins, storage
 from .appinfo import APP_ID
-from .config import DATA_DIR
 from .i18n import tr
 
-MODELS_DIR = os.path.join(DATA_DIR, "models")
 HEADERS = {"User-Agent": APP_ID}
 SPACE_MARGIN = 300 << 20  # keep this much free beyond the download itself
 
@@ -104,16 +102,41 @@ def check_space(folder, needed):
     os.makedirs(folder, exist_ok=True)
     free = shutil.disk_usage(folder).free
     if free < needed + SPACE_MARGIN:
-        drive = os.path.splitdrive(os.path.abspath(folder))[0] or folder
+        drive = (os.path.splitdrive(os.path.abspath(folder))[0] or folder).rstrip(":")
         raise DownloadProblem(
             tr("Not enough free disk space on drive {}: {} GB needed, {} GB free. Free up some space; "
                "the app keeps trying by itself.").format(
                 drive, f"{(needed + SPACE_MARGIN) / 2 ** 30:.1f}", f"{free / 2 ** 30:.1f}"), "space")
 
 
+_contexts = {}
+
+
+def https_context(system=True):
+    """How the app checks that a site is the one it claims to be: against the list of certificate
+    authorities it brings itself (certifi, the list Firefox uses) plus the one in Windows.
+
+    Windows alone is not enough. It fetches an authority's certificate the first time one of its
+    own programs needs it, and Python only reads what is already there: on a PC that had never
+    needed the authority behind GitHub, the update check and "Report a glitch" failed while the
+    internet was fine. Windows' list still counts, because an antivirus or a company network
+    that inspects connections puts its own certificate there. system=False leaves it out (tests).
+    """
+    if system not in _contexts:
+        context = ssl.create_default_context() if system else ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        try:
+            import certifi
+            context.load_verify_locations(certifi.where())
+        except (ImportError, OSError, ssl.SSLError):
+            if not system:
+                raise
+        _contexts[system] = context
+    return _contexts[system]
+
+
 def _open(url, extra=None):
     return urllib.request.urlopen(urllib.request.Request(url, headers={**HEADERS, **(extra or {})}),
-                                  timeout=60)
+                                  timeout=60, context=https_context())
 
 
 def _matches(path, patterns):
@@ -209,10 +232,14 @@ def model_dir(repo, patterns, required, label="", on_progress=None):
     on_progress(label, done_bytes, total_bytes) is called while downloading and
     once with total_bytes=0 when finished.
     """
-    target = os.path.join(MODELS_DIR, repo.replace("/", "__"))
+    name = repo.replace("/", "__")
+    # A complete copy is used wherever it is: in the folder for the downloads, or where they
+    # were kept before that folder was changed (storage.gather moves those over in time).
+    for place in storage.places():
+        if os.path.exists(os.path.join(place, "models", name, ".complete")):
+            return os.path.join(place, "models", name)
+    target = os.path.join(storage.models_dir(), name)
     done_marker = os.path.join(target, ".complete")
-    if os.path.exists(done_marker):
-        return target
     cached = _cached_elsewhere(repo, patterns, required)
     if cached:
         return cached

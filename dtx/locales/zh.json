@@ -225,7 +225,19 @@
   "AMD / Intel card (experimental): the big speech model, with its heavy half on your graphics card. More accurate than Processor and Light. If subtitles come late or your game stutters, switch back to Light.": "AMD / Intel 显卡（实验性）：使用大型语音模型，其中较重的一半在显卡上运行。比处理器和轻量模式更准确。如果字幕延迟或游戏卡顿，请切换回轻量模式。",
   "The app will start on the processor. This card can also run the mode “{}”, which is more accurate: you can pick it below or later in the main window.": "程序将先使用处理器运行。这块显卡还可以运行更准确的“{}”模式：可以在下方选择，也可以之后在主窗口中选择。",
   "New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance in the main window. It is more accurate than Processor and Light, because the heavy half of the big speech model runs on the card. If subtitles come late or your game stutters, switch back to Light.": "适用于 4 GB 及以上显存的 AMD 和 Intel 显卡的新功能：主窗口“性能”中的“{}”模式。大型语音模型较重的一半在显卡上运行，因此比处理器和轻量模式更准确。如果字幕延迟或游戏卡顿，请切换回轻量模式。",
-  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "主窗口右上角的小月亮和太阳现在是清晰的图形，不再是模糊的字符。"
+  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "主窗口右上角的小月亮和太阳现在是清晰的图形，不再是模糊的字符。",
+  "Use another drive…": "改用其他磁盘…",
+  "Where to keep the downloaded files": "下载的文件保存在哪里",
+  "Downloaded files": "下载的文件",
+  "Change…": "更改…",
+  "The speech and translation models take several GB. If this drive is short of space, keep them on another one: what is already downloaded is moved there.": "语音模型和翻译模型要占用数 GB。如果这个磁盘空间不足，可以把它们保存到其他磁盘：已下载的内容会移过去。",
+  "{} cannot keep its files in that folder. Please choose another one.": "{}无法把文件保存在那个文件夹里。请另选一个。",
+  "Moving the downloaded files to {}…": "正在把下载的文件移到 {}…",
+  "the project's page on GitHub could not be reached": "无法连接 GitHub 上的项目页面",
+  "Updating takes one click from now on: when a new version is out, the notice at the top of the main window has the button “{}”.": "从现在起，一键即可更新：有新版本时，主窗口顶部的提示里会有“{}”按钮。",
+  "Windows drive nearly full? The downloaded models can be kept on another drive ({}).": "Windows 所在的磁盘快满了？下载的模型可以保存到其他磁盘（{}）。",
+  "“{}” and the update notice now work on PCs where they wrongly said there was no internet connection.": "“{}”和更新提示以前在某些电脑上会误报没有网络连接，现在可以正常使用了。",
+  "A word the speech model got stuck on is written once, not three times.": "语音模型卡在某个词上时，该词现在只显示一次，而不是三次。"
  },
  "languages": {
   "en": "英语",

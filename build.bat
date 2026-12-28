@@ -27,13 +27,20 @@ if errorlevel 1 exit /b 1
 %PY% -m PyInstaller --noconfirm --windowed --name %APP_ID% --icon icon.ico ^
   --version-file build\version_app.txt --noupx ^
   --collect-all faster_whisper --collect-all ctranslate2 --collect-all onnxruntime ^
-  --collect-data opencc --collect-all sentencepiece --add-data "dtx\locales;dtx\locales" ^
+  --collect-data opencc --collect-data certifi --collect-all sentencepiece ^
+  --add-data "dtx\locales;dtx\locales" ^
   --add-data "THIRD_PARTY_NOTICES.txt;." ^
   --hidden-import dtx._report_key ^
   --exclude-module nvidia --exclude-module hf_xet --exclude-module tkinter --exclude-module pytest ^
   --exclude-module psutil ^
   main.py
 if errorlevel 1 exit /b 1
+rem Without its list of certificate authorities the app would quietly fall back on Windows' own,
+rem which is what made reports and the update check fail on some PCs (dtx\downloads.py).
+if not exist "dist\%APP_ID%\_internal\certifi\cacert.pem" (
+  echo The certificate list is missing from the build.
+  exit /b 1
+)
 rem The licence and the notices also sit next to the program, where people can find them.
 copy /y LICENSE "dist\%APP_ID%\LICENSE.txt" >nul
 copy /y THIRD_PARTY_NOTICES.txt "dist\%APP_ID%\THIRD_PARTY_NOTICES.txt" >nul

@@ -225,7 +225,19 @@
   "AMD / Intel card (experimental): the big speech model, with its heavy half on your graphics card. More accurate than Processor and Light. If subtitles come late or your game stutters, switch back to Light.": "Placa AMD / Intel (experimental): o modelo de fala grande, com a metade mais pesada na sua placa de vídeo. Mais preciso que o Processador e o Leve. Se as legendas atrasarem ou o seu jogo travar, volte para o Leve.",
   "The app will start on the processor. This card can also run the mode “{}”, which is more accurate: you can pick it below or later in the main window.": "O aplicativo vai começar no processador. Esta placa também pode usar o modo “{}”, que é mais preciso: você pode escolhê-lo abaixo ou depois na janela principal.",
   "New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance in the main window. It is more accurate than Processor and Light, because the heavy half of the big speech model runs on the card. If subtitles come late or your game stutters, switch back to Light.": "Novidade para placas de vídeo AMD e Intel com 4 GB ou mais: o modo “{}”, em Desempenho, na janela principal. Ele é mais preciso que o Processador e o Leve, porque a metade mais pesada do modelo de fala grande roda na placa. Se as legendas atrasarem ou o seu jogo travar, volte para o Leve.",
-  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "A pequena lua e o sol no canto superior direito da janela principal agora são um desenho nítido em vez de um caractere borrado."
+  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "A pequena lua e o sol no canto superior direito da janela principal agora são um desenho nítido em vez de um caractere borrado.",
+  "Use another drive…": "Usar outra unidade…",
+  "Where to keep the downloaded files": "Onde guardar os arquivos baixados",
+  "Downloaded files": "Arquivos baixados",
+  "Change…": "Alterar…",
+  "The speech and translation models take several GB. If this drive is short of space, keep them on another one: what is already downloaded is moved there.": "Os modelos de fala e de tradução ocupam vários GB. Se esta unidade estiver com pouco espaço, guarde-os em outra: o que já foi baixado é movido para lá.",
+  "{} cannot keep its files in that folder. Please choose another one.": "O {} não pode guardar seus arquivos nessa pasta. Escolha outra.",
+  "Moving the downloaded files to {}…": "Movendo os arquivos baixados para {}…",
+  "the project's page on GitHub could not be reached": "não foi possível acessar a página do projeto no GitHub",
+  "Updating takes one click from now on: when a new version is out, the notice at the top of the main window has the button “{}”.": "A partir de agora, atualizar leva um clique: quando sai uma versão nova, o aviso no alto da janela principal tem o botão “{}”.",
+  "Windows drive nearly full? The downloaded models can be kept on another drive ({}).": "Unidade do Windows quase cheia? Os modelos baixados podem ficar em outra unidade ({}).",
+  "“{}” and the update notice now work on PCs where they wrongly said there was no internet connection.": "“{}” e o aviso de atualização agora funcionam nos PCs em que diziam, por engano, que não havia conexão com a internet.",
+  "A word the speech model got stuck on is written once, not three times.": "Uma palavra em que o modelo de fala travava é escrita uma vez, e não três."
  },
  "languages": {
   "en": "Inglês",

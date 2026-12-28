@@ -89,6 +89,10 @@ DEFAULTS = {
     "seen_version": "",
     # the look of the windows: "system" (follow Windows), "light" or "dark" (see theme.py)
     "theme": "system",
+    # Where the models and the NVIDIA libraries are kept: "" = with the settings, else a folder
+    # the person chose (another drive when this one is full). storage_left: earlier folders that
+    # still hold some of them, until they have been moved over (see storage.py).
+    "storage_dir": "", "storage_left": [],
 }
 
 
@@ -103,6 +107,8 @@ class Config:
             self._migrate(saved)
         except (OSError, ValueError):
             pass
+        from . import storage  # here, not at the top: storage itself needs this module
+        storage.use(self.data["storage_dir"], self.data["storage_left"])
 
     def _migrate(self, saved):
         """Bring settings saved by an older version up to date."""

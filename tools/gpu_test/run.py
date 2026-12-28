@@ -121,9 +121,9 @@ def describe_pc():
         info["app_settings"] = None
     try:
         import shutil
-        from dtx.downloads import MODELS_DIR
-        os.makedirs(MODELS_DIR, exist_ok=True)
-        info["free_disk_gb"] = round(shutil.disk_usage(MODELS_DIR).free / (1 << 30), 1)
+        from dtx import storage
+        os.makedirs(storage.models_dir(), exist_ok=True)
+        info["free_disk_gb"] = round(shutil.disk_usage(storage.models_dir()).free / (1 << 30), 1)
     except OSError:
         pass
     return info
@@ -374,9 +374,9 @@ def step_live(args):
 
 def writer_file():
     """The decoder file, downloaded once and checked against its fingerprint."""
-    from dtx import downloads
+    from dtx import downloads, storage
     repo, revision, name, size, digest = WRITER
-    dest = os.path.join(downloads.MODELS_DIR, "gpu-test-only", os.path.basename(name))
+    dest = os.path.join(storage.models_dir(), "gpu-test-only", os.path.basename(name))
     if not (os.path.exists(dest) and os.path.getsize(dest) == size):
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         downloads.check_space(os.path.dirname(dest), size)

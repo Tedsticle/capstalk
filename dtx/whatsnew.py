@@ -26,6 +26,15 @@ def N_(text):
 # tiers.TIER_LABELS. All are translated where they are used, so a line can never name a place
 # differently from the window itself.
 NOTES = {
+    "0.4.0-beta.5": (
+        (N_("Updating takes one click from now on: when a new version is out, the notice at the top "
+            "of the main window has the button “{}”."), "button", "Update now"),
+        (N_("Windows drive nearly full? The downloaded models can be kept on another drive ({})."),
+         "tab", "About"),
+        (N_("“{}” and the update notice now work on PCs where they wrongly said there was no internet "
+            "connection."), "button", "Report a glitch…"),
+        (N_("A word the speech model got stuck on is written once, not three times."), None, None),
+    ),
     "0.4.0-beta.4": (
         (N_("New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance "
             "in the main window. It is more accurate than Processor and Light, because the heavy half "

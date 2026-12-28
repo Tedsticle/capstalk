@@ -236,7 +236,7 @@ def main():
         home.set_progress(i18n.tr("speech model"), 512, 1547)
         # Everything that can appear at once: all the one-click fixes, the three notices, the checklist.
         home.set_state("error", i18n.tr("Could not load the speech model: {}").format(
-            downloads.explain(urllib.error.URLError("offline"))), gpu_failed=True)
+            downloads.explain(urllib.error.URLError("offline"))), gpu_failed=True, no_room=True)
         home.switch_btn.show()
         home.show_fullscreen_warning()
         home.show_behind()
@@ -452,6 +452,39 @@ def behaviour(app):
     home.show_update("9.9.9", "the page", True)
     if cfg["update_dismissed"] != "9.9.9" or not banner.isHidden():
         wrong.append("update notice closed on the offer: the version is offered again")
+
+    # A full drive: the main window offers another one for the downloads, only then, and the
+    # folder the person picks becomes the setting (a tester's C: was full and nothing could be changed).
+    from dtx import home_window as home_module, storage
+    failed = "Could not load the speech model: Not enough free disk space on drive C"
+    home.set_state("error", failed, no_room=True)
+    if home.drive_btn.isHidden() or home.retry_btn.isHidden():
+        wrong.append("full drive: the main window does not offer another drive next to Try again")
+    home.set_state("error", failed)
+    if not home.drive_btn.isHidden():
+        wrong.append("another drive is offered for a failure that is not about room")
+    home.set_state("listening", "Listening to Discord", no_room=True)
+    if not home.drive_btn.isHidden():
+        wrong.append("another drive is offered while everything works")
+    told = []
+    home.changed.connect(told.append)
+    real_pick, before = home_module.pick_storage, cfg["storage_dir"]
+    try:
+        home_module.pick_storage = lambda _parent: None  # the person closed the question
+        home.drive_btn.click()
+        if told or cfg["storage_dir"] != before:
+            wrong.append(f"closing the folder question changed the setting ({told})")
+        home_module.pick_storage = lambda _parent: "X:\\Elsewhere\\CapsTalk"
+        home.drive_btn.click()
+        if told != ["storage_dir"] or cfg["storage_dir"] != "X:\\Elsewhere\\CapsTalk":
+            wrong.append(f"picking a folder gave {told} and {cfg['storage_dir']!r}")
+    finally:
+        home_module.pick_storage = real_pick
+        cfg.data["storage_dir"] = before
+    from dtx.settings_window import SettingsWindow
+    shown = SettingsWindow(cfg).storage_path  # never shown
+    if shown.text() != storage.folder() or not shown.isReadOnly():
+        wrong.append(f"Advanced settings shows the downloads in {shown.text()!r}, they are in {storage.folder()!r}")
     return wrong
 
 

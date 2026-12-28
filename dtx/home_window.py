@@ -14,7 +14,7 @@ from .appinfo import APP_NAME, IS_BETA, version_label
 from .i18n import interface_for, tr, tr_in
 from .languages import LANGUAGES, base, label as lang_label, name_for
 from .tiers import TIER_LABELS, TIERS, current_tier, offered, processor_tier
-from .widgets import TITLE_BAR
+from .widgets import TITLE_BAR, pick_storage
 
 MIN_WIDTH = 480
 STATE_COLORS = {"listening": "good", "loading": "warn", "waiting": "warn",
@@ -215,14 +215,19 @@ class HomeWindow(QWidget):
         self.switch_btn.clicked.connect(lambda: self._choose_source(True, self.cfg["source_exe"]))
         self.cpu_btn = QPushButton(tr("Use the processor instead"))
         self.cpu_btn.clicked.connect(self._use_processor)
+        # The drive is full: keep the models on another one (also in Advanced settings > About).
+        self.drive_btn = QPushButton(tr("Use another drive…"))
+        self.drive_btn.clicked.connect(self._choose_storage)
         fix_row.addWidget(self.retry_btn)
         fix_row.addWidget(self.switch_btn)
         fix_row.addWidget(self.cpu_btn)
+        fix_row.addWidget(self.drive_btn)
         fix_row.addStretch(1)
         root.addLayout(fix_row)
         self.retry_btn.hide()
         self.switch_btn.hide()
         self.cpu_btn.hide()
+        self.drive_btn.hide()
         self.progress = QProgressBar()
         self.progress.hide()
         root.addWidget(self.progress)
@@ -724,7 +729,12 @@ class HomeWindow(QWidget):
         self.preset_applied.emit()
         self.refresh()
 
-    def set_state(self, kind, text, gpu_failed=False):
+    def _choose_storage(self):
+        value = pick_storage(self)
+        if value is not None:
+            self._set("storage_dir", value)
+
+    def set_state(self, kind, text, gpu_failed=False, no_room=False):
         self._state_kind = kind
         self._paint_dot()
         # An error reads "what failed: why and what to do". The headline takes the first part,
@@ -737,6 +747,7 @@ class HomeWindow(QWidget):
             self.detail.setText(rest)  # the same sentence twice helps nobody
         self.retry_btn.setVisible(kind == "error")
         self.cpu_btn.setVisible(kind == "error" and gpu_failed)
+        self.drive_btn.setVisible(kind == "error" and no_room)
         # The chosen app is not open: offer the one thing that works without it.
         self.switch_btn.setVisible(kind == "waiting" and not self.cfg["capture_all"])
 

@@ -8,13 +8,13 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDoubleSpinBo
                                QProgressBar, QPushButton, QSpinBox, QTabWidget, QVBoxLayout,
                                QWidget)
 
-from . import hardware, theme, vocab
+from . import hardware, storage, theme, vocab
 from .appinfo import APP_NAME, IS_BETA, RELEASES_URL, REPO, version_label
 from .config import APP_DIR
 from .i18n import tr
 from .languages import LANGUAGES, label as lang_label
 from .tiers import CARD_NOTE, TIER_LABELS, TIER_NOTE, TIERS, current_tier, offered
-from .widgets import Note, ScrollPage, natural_size, share_width
+from .widgets import Note, ScrollPage, natural_size, pick_storage, share_width
 
 
 class SettingsWindow(QWidget):
@@ -345,6 +345,18 @@ class SettingsWindow(QWidget):
         self._add(form, "", self._check("check_updates", "Look for a newer version when the app starts"))
         self._add(form, "Appearance", self._combo("theme", [("Same as Windows", "system"),
                                                             ("Light mode", "light"), ("Dark mode", "dark")]))
+        # Where the gigabytes are: shown in a box that scrolls, so a long path never widens the window.
+        self.storage_path = QLineEdit(storage.folder())
+        self.storage_path.setReadOnly(True)
+        self._register("storage_dir", self.storage_path, lambda _v: self.storage_path.setText(storage.folder()))
+        change = QPushButton(tr("Change…"))
+        change.clicked.connect(self._choose_storage)
+        where = QHBoxLayout()
+        where.addWidget(self.storage_path, 1)
+        where.addWidget(change)
+        self._add(form, "Downloaded files", where)
+        form.addRow(self._note("The speech and translation models take several GB. If this drive is short "
+                               "of space, keep them on another one: what is already downloaded is moved there."))
         report = QPushButton(tr("Report a glitch…"))
         report.clicked.connect(self.report_requested)
         idea = QPushButton(tr("Send feedback…"))
@@ -361,6 +373,11 @@ class SettingsWindow(QWidget):
         row.addStretch(1)
         form.addRow(row)
         return page
+
+    def _choose_storage(self):
+        value = pick_storage(self)
+        if value is not None:
+            self._set("storage_dir", value)
 
     def _open_notices(self):
         """Show the licences of everything the app is built on (a text file shipped with it)."""

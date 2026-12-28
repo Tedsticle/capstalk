@@ -11,7 +11,7 @@ from PySide6.QtCore import QObject, QPoint, QProcess, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QColor, QDesktopServices, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-from . import downloads, i18n, theme, updates, whatsnew, winsys
+from . import downloads, i18n, storage, theme, updates, whatsnew, winsys
 from .appinfo import APP_ID, APP_NAME, PUBLISHER, VERSION
 from .config import DATA_DIR, LOG_DIR, Config
 from .i18n import tr
@@ -211,10 +211,11 @@ class App:
         self._save_timer.start(400)
 
     def report_glitch(self):
-        ReportDialog(self.cfg, self._status_text, self.home if self.home.isVisible() else None).exec()
+        ReportDialog(self.cfg, self._status_text, self.home if self.home.isVisible() else None, log=_log).exec()
 
     def suggest_idea(self):
-        ReportDialog(self.cfg, self._status_text, self.home if self.home.isVisible() else None, "idea").exec()
+        ReportDialog(self.cfg, self._status_text, self.home if self.home.isVisible() else None, "idea",
+                     log=_log).exec()
 
     def set_overlay_visible(self, on):
         self.overlay.setVisible(on)
@@ -241,7 +242,8 @@ class App:
         if on:
             self.home.set_state("paused", tr("Paused"))
         else:
-            self.home.set_state(*self._state, gpu_failed=self.engine.transcriber.gpu_failed)
+            self.home.set_state(*self._state, gpu_failed=self.engine.transcriber.gpu_failed,
+                                no_room=self._no_room())
 
     def clear(self):
         """Clear the overlay and forget the voices heard so far (speaker letters start again at A)."""
@@ -288,6 +290,19 @@ class App:
             self.home.restyle()
         elif key.startswith("hotkey_"):
             self._register_hotkeys()
+        elif key == "storage_dir":
+            # Another folder for the downloads: remember the one before it until its files have
+            # been moved (the engine does that when it starts again, see Engine._settle).
+            new = self.cfg["storage_dir"] or storage.HOME
+            left = []
+            for place in [*self.cfg["storage_left"], storage.folder()]:
+                same = [os.path.normcase(p) for p in (new, storage.HOME, *left)]
+                if os.path.normcase(place) not in same:
+                    left.append(place)
+            self.cfg["storage_left"] = left
+            storage.use(self.cfg["storage_dir"], left)
+            self.settings.refresh_all()
+            self._restart_timer.start(600)
         elif key in ENGINE_KEYS:
             self._restart_timer.start(600)
         else:
@@ -319,7 +334,13 @@ class App:
         if kind in ("listening", "waiting"):
             self.home.tick("model")  # the engine only gets this far once the models are loaded
         if not self.engine.paused:
-            self.home.set_state(kind, text, gpu_failed=self.engine.transcriber.gpu_failed)
+            self.home.set_state(kind, text, gpu_failed=self.engine.transcriber.gpu_failed,
+                                no_room=self._no_room())
+
+    def _no_room(self):
+        """The models could not be fetched because their drive is full, or is not there (an
+        unplugged drive): the main window then offers to keep them somewhere else."""
+        return self.engine.transcriber.problem == "space" or not os.path.isdir(storage.folder())
 
     def _on_behind(self, skipped):
         # Log the first one and then every tenth: the log says how often, never what was said.

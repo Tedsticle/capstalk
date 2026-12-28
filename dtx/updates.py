@@ -47,7 +47,7 @@ def _fetch():
     url = override or f"https://api.github.com/repos/{REPO}/releases?per_page=30"
     request = urllib.request.Request(url, headers={"User-Agent": APP_ID,
                                                    "Accept": "application/vnd.github+json"})
-    with urllib.request.urlopen(request, timeout=15) as r:
+    with urllib.request.urlopen(request, timeout=15, context=downloads.https_context()) as r:
         return json.load(r)
 
 

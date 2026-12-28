@@ -225,7 +225,19 @@
   "AMD / Intel card (experimental): the big speech model, with its heavy half on your graphics card. More accurate than Processor and Light. If subtitles come late or your game stutters, switch back to Light.": "AMD / Intel 그래픽 카드(실험적): 큰 음성 인식 모델을 사용하며, 부담이 큰 절반을 그래픽 카드에서 처리합니다. CPU와 경량보다 정확합니다. 자막이 늦거나 게임이 끊기면 경량으로 되돌리세요.",
   "The app will start on the processor. This card can also run the mode “{}”, which is more accurate: you can pick it below or later in the main window.": "앱은 CPU로 시작합니다. 이 그래픽 카드는 더 정확한 “{}” 모드도 실행할 수 있습니다. 아래에서 또는 나중에 메인 창에서 선택할 수 있습니다.",
   "New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance in the main window. It is more accurate than Processor and Light, because the heavy half of the big speech model runs on the card. If subtitles come late or your game stutters, switch back to Light.": "4GB 이상의 AMD / Intel 그래픽 카드를 위한 새 기능: 메인 창의 성능 목록에 “{}” 모드가 추가되었습니다. 큰 음성 인식 모델의 부담이 큰 절반을 그래픽 카드에서 처리하므로 CPU와 경량보다 정확합니다. 자막이 늦거나 게임이 끊기면 경량으로 되돌리세요.",
-  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "메인 창 오른쪽 위의 작은 달과 해 버튼이 흐릿한 글자 대신 선명한 그림으로 바뀌었습니다."
+  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "메인 창 오른쪽 위의 작은 달과 해 버튼이 흐릿한 글자 대신 선명한 그림으로 바뀌었습니다.",
+  "Use another drive…": "다른 드라이브 사용…",
+  "Where to keep the downloaded files": "다운로드한 파일을 보관할 위치",
+  "Downloaded files": "다운로드한 파일",
+  "Change…": "변경…",
+  "The speech and translation models take several GB. If this drive is short of space, keep them on another one: what is already downloaded is moved there.": "음성 인식 모델과 번역 모델은 몇 GB를 차지합니다. 이 드라이브에 공간이 부족하면 다른 드라이브에 보관하세요. 이미 다운로드한 파일도 그곳으로 옮겨집니다.",
+  "{} cannot keep its files in that folder. Please choose another one.": "{}는 그 폴더에 파일을 보관할 수 없습니다. 다른 폴더를 선택해 주세요.",
+  "Moving the downloaded files to {}…": "다운로드한 파일을 {} 위치로 옮기는 중…",
+  "the project's page on GitHub could not be reached": "GitHub의 프로젝트 페이지에 연결할 수 없습니다",
+  "Updating takes one click from now on: when a new version is out, the notice at the top of the main window has the button “{}”.": "이제 클릭 한 번으로 업데이트할 수 있습니다. 새 버전이 나오면 메인 창 위쪽 알림에 “{}” 버튼이 표시됩니다.",
+  "Windows drive nearly full? The downloaded models can be kept on another drive ({}).": "Windows 드라이브가 거의 찼나요? 다운로드한 모델을 다른 드라이브에 보관할 수 있습니다({}).",
+  "“{}” and the update notice now work on PCs where they wrongly said there was no internet connection.": "“{}” 기능과 업데이트 알림이, 인터넷 연결이 없다고 잘못 표시되던 PC에서도 이제 작동합니다.",
+  "A word the speech model got stuck on is written once, not three times.": "음성 인식 모델이 한 단어에서 멈춰 반복하던 경우, 이제 세 번이 아니라 한 번만 표시합니다."
  },
  "languages": {
   "en": "영어",

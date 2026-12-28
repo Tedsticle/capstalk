@@ -225,7 +225,19 @@
   "AMD / Intel card (experimental): the big speech model, with its heavy half on your graphics card. More accurate than Processor and Light. If subtitles come late or your game stutters, switch back to Light.": "Karta AMD / Intel (eksperymentalny): duży model mowy, którego cięższa połowa działa na karcie graficznej. Dokładniejszy niż Procesor i Lekki. Jeśli napisy się spóźniają albo gra się przycina, wróć do trybu Lekki.",
   "The app will start on the processor. This card can also run the mode “{}”, which is more accurate: you can pick it below or later in the main window.": "Aplikacja uruchomi się na procesorze. Ta karta obsługuje też tryb „{}”, który jest dokładniejszy: możesz go wybrać poniżej albo później w oknie głównym.",
   "New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance in the main window. It is more accurate than Processor and Light, because the heavy half of the big speech model runs on the card. If subtitles come late or your game stutters, switch back to Light.": "Nowość dla kart graficznych AMD i Intel z co najmniej 4 GB pamięci: tryb „{}”, w polu Wydajność w oknie głównym. Jest dokładniejszy niż Procesor i Lekki, bo cięższa połowa dużego modelu mowy działa na karcie. Jeśli napisy się spóźniają albo gra się przycina, wróć do trybu Lekki.",
-  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "Mały księżyc i słońce w prawym górnym rogu głównego okna to teraz ostry rysunek zamiast rozmytego znaku."
+  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "Mały księżyc i słońce w prawym górnym rogu głównego okna to teraz ostry rysunek zamiast rozmytego znaku.",
+  "Use another drive…": "Użyj innego dysku…",
+  "Where to keep the downloaded files": "Gdzie przechowywać pobrane pliki",
+  "Downloaded files": "Pobrane pliki",
+  "Change…": "Zmień…",
+  "The speech and translation models take several GB. If this drive is short of space, keep them on another one: what is already downloaded is moved there.": "Modele mowy i tłumaczenia zajmują kilka GB. Jeśli na tym dysku brakuje miejsca, przechowuj je na innym: to, co już pobrano, zostanie tam przeniesione.",
+  "{} cannot keep its files in that folder. Please choose another one.": "{} nie może przechowywać plików w tym folderze. Wybierz inny.",
+  "Moving the downloaded files to {}…": "Przenoszenie pobranych plików do {}…",
+  "the project's page on GitHub could not be reached": "nie udało się połączyć ze stroną projektu w serwisie GitHub",
+  "Updating takes one click from now on: when a new version is out, the notice at the top of the main window has the button “{}”.": "Od teraz aktualizacja to jedno kliknięcie: gdy pojawi się nowa wersja, powiadomienie u góry okna głównego ma przycisk „{}”.",
+  "Windows drive nearly full? The downloaded models can be kept on another drive ({}).": "Dysk z systemem Windows jest prawie pełny? Pobrane modele można przechowywać na innym dysku ({}).",
+  "“{}” and the update notice now work on PCs where they wrongly said there was no internet connection.": "„{}” i powiadomienie o aktualizacji działają teraz także na komputerach, na których błędnie zgłaszały brak połączenia z internetem.",
+  "A word the speech model got stuck on is written once, not three times.": "Słowo, na którym model mowy się zacinał, jest teraz zapisywane raz, a nie trzy razy."
  },
  "languages": {
   "en": "Angielski",

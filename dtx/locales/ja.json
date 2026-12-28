@@ -225,7 +225,19 @@
   "AMD / Intel card (experimental): the big speech model, with its heavy half on your graphics card. More accurate than Processor and Light. If subtitles come late or your game stutters, switch back to Light.": "AMD / Intel グラフィックボード（試験的）：大きい音声認識モデルを使い、負荷の大きい部分をグラフィックボードで処理します。CPU や軽量より正確です。字幕が遅れたりゲームがカクついたりする場合は、軽量に戻してください。",
   "The app will start on the processor. This card can also run the mode “{}”, which is more accurate: you can pick it below or later in the main window.": "アプリは CPU で動作を開始します。このグラフィックボードでは、より正確な「{}」モードも使えます。下の一覧から、またはあとでメインウィンドウから選べます。",
   "New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance in the main window. It is more accurate than Processor and Light, because the heavy half of the big speech model runs on the card. If subtitles come late or your game stutters, switch back to Light.": "4 GB 以上の AMD / Intel グラフィックボード向けの新機能：メインウィンドウの「パフォーマンス」に「{}」モードが加わりました。大きい音声認識モデルの負荷の大きい部分をグラフィックボードで処理するため、CPU や軽量より正確です。字幕が遅れたりゲームがカクついたりする場合は、軽量に戻してください。",
-  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "メインウィンドウ右上の小さな月と太陽のボタンが、ぼやけた文字ではなく、くっきりした絵になりました。"
+  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "メインウィンドウ右上の小さな月と太陽のボタンが、ぼやけた文字ではなく、くっきりした絵になりました。",
+  "Use another drive…": "別のドライブを使う…",
+  "Where to keep the downloaded files": "ダウンロードしたファイルの保存先",
+  "Downloaded files": "ダウンロードしたファイル",
+  "Change…": "変更…",
+  "The speech and translation models take several GB. If this drive is short of space, keep them on another one: what is already downloaded is moved there.": "音声認識モデルと翻訳モデルは数 GB あります。このドライブの空き容量が少ない場合は、別のドライブに保存できます。ダウンロード済みのファイルもそこへ移動されます。",
+  "{} cannot keep its files in that folder. Please choose another one.": "{} はそのフォルダーにファイルを保存できません。別のフォルダーを選んでください。",
+  "Moving the downloaded files to {}…": "ダウンロードしたファイルを {} に移動しています…",
+  "the project's page on GitHub could not be reached": "GitHub のプロジェクトページに接続できませんでした",
+  "Updating takes one click from now on: when a new version is out, the notice at the top of the main window has the button “{}”.": "これからは 1 クリックで更新できます。新しいバージョンが出ると、メインウィンドウ上部のお知らせに「{}」ボタンが表示されます。",
+  "Windows drive nearly full? The downloaded models can be kept on another drive ({}).": "Windows のドライブがいっぱいになりそうですか？ダウンロードしたモデルは別のドライブに保存できます（{}）。",
+  "“{}” and the update notice now work on PCs where they wrongly said there was no internet connection.": "「{}」と更新のお知らせが、誤って「インターネットに接続されていません」と表示されていた PC でも動作するようになりました。",
+  "A word the speech model got stuck on is written once, not three times.": "音声認識モデルが同じ言葉を繰り返してしまったとき、3 回ではなく 1 回だけ表示するようになりました。"
  },
  "languages": {
   "en": "英語",

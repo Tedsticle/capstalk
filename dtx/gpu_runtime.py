@@ -12,11 +12,9 @@ import site
 import time
 import zipfile
 
-from . import downloads, pins
-from .config import DATA_DIR
+from . import downloads, pins, storage
 from .i18n import tr
 
-GPU_DIR = os.path.join(DATA_DIR, "nvidia")
 PACKAGES = {"nvidia-cublas-cu12": "12.9.2.10", "nvidia-cudnn-cu12": "9.28.1.4"}
 _added = False
 
@@ -25,8 +23,10 @@ def _dll_dirs():
     dirs = []
     for root in getattr(site, "getsitepackages", lambda: [])():
         dirs += glob.glob(os.path.join(root, "nvidia", "*", "bin"))
-    if os.path.isdir(GPU_DIR):
-        dirs.append(GPU_DIR)
+    # the folder for the downloads, and where they were before it was changed (see storage.py)
+    for place in storage.places():
+        if os.path.isdir(os.path.join(place, "nvidia")):
+            dirs.append(os.path.join(place, "nvidia"))
     return dirs
 
 
@@ -57,6 +57,7 @@ def ensure(on_status=lambda text, kind=None: None, on_progress=None):
         add_dll_dirs()
         return True
     label = tr("GPU libraries")
+    GPU_DIR = storage.gpu_dir()
     try:
         os.makedirs(GPU_DIR, exist_ok=True)
         for package, version in PACKAGES.items():

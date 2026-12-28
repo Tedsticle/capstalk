@@ -225,7 +225,19 @@
   "AMD / Intel card (experimental): the big speech model, with its heavy half on your graphics card. More accurate than Processor and Light. If subtitles come late or your game stutters, switch back to Light.": "Видеокарта AMD / Intel (экспериментальный): большая модель распознавания речи, тяжёлая половина которой работает на видеокарте. Точнее, чем «Процессор» и «Лёгкий». Если субтитры запаздывают или игра подтормаживает, вернитесь к режиму «Лёгкий».",
   "The app will start on the processor. This card can also run the mode “{}”, which is more accurate: you can pick it below or later in the main window.": "Приложение запустится на процессоре. Эта видеокарта поддерживает и режим «{}», более точный: его можно выбрать ниже или позже в главном окне.",
   "New for AMD and Intel graphics cards with 4 GB or more: the mode “{}”, under Performance in the main window. It is more accurate than Processor and Light, because the heavy half of the big speech model runs on the card. If subtitles come late or your game stutters, switch back to Light.": "Новое для видеокарт AMD и Intel с 4 ГБ памяти и больше: режим «{}» в списке «Производительность» в главном окне. Он точнее, чем «Процессор» и «Лёгкий», потому что тяжёлая половина большой модели распознавания речи работает на видеокарте. Если субтитры запаздывают или игра подтормаживает, вернитесь к режиму «Лёгкий».",
-  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "Маленькая луна и солнце в правом верхнем углу главного окна теперь чёткий рисунок, а не размытый символ."
+  "The small moon and sun at the top right of the main window is now a sharp drawing instead of a blurry character.": "Маленькая луна и солнце в правом верхнем углу главного окна теперь чёткий рисунок, а не размытый символ.",
+  "Use another drive…": "Использовать другой диск…",
+  "Where to keep the downloaded files": "Где хранить скачанные файлы",
+  "Downloaded files": "Скачанные файлы",
+  "Change…": "Изменить…",
+  "The speech and translation models take several GB. If this drive is short of space, keep them on another one: what is already downloaded is moved there.": "Модели распознавания речи и перевода занимают несколько ГБ. Если на этом диске мало места, храните их на другом: уже скачанное будет перенесено туда.",
+  "{} cannot keep its files in that folder. Please choose another one.": "{} не может хранить свои файлы в этой папке. Выберите другую.",
+  "Moving the downloaded files to {}…": "Перенос скачанных файлов в {}…",
+  "the project's page on GitHub could not be reached": "не удалось открыть страницу проекта на GitHub",
+  "Updating takes one click from now on: when a new version is out, the notice at the top of the main window has the button “{}”.": "Теперь обновление устанавливается одним нажатием: когда выходит новая версия, в уведомлении вверху главного окна есть кнопка «{}».",
+  "Windows drive nearly full? The downloaded models can be kept on another drive ({}).": "Диск с Windows почти заполнен? Скачанные модели можно хранить на другом диске ({}).",
+  "“{}” and the update notice now work on PCs where they wrongly said there was no internet connection.": "«{}» и уведомление об обновлении теперь работают на компьютерах, где они ошибочно сообщали об отсутствии подключения к интернету.",
+  "A word the speech model got stuck on is written once, not three times.": "Слово, на котором модель распознавания речи зацикливалась, теперь пишется один раз, а не три."
  },
  "languages": {
   "en": "Английский",

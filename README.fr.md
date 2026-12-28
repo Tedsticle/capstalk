@@ -22,7 +22,10 @@ CapsTalk est un projet indépendant, sans lien avec Discord.
 - **Windows 10 (version 2004 ou plus récente) ou Windows 11**, 64 bits.
 - **Une connexion Internet au premier lancement**, pour télécharger une seule fois les modèles vocaux.
 - **De l'espace disque :** environ 2,5 Go pour les modes sur le processeur, jusqu'à 6 Go pour un
-  mode sur la carte graphique.
+  mode sur la carte graphique. Presque tout cela, ce sont les modèles téléchargés, qui peuvent
+  être conservés sur un autre disque (à partir de la 0.4.0 bêta 5 : **Paramètres avancés… →
+  À propos → Fichiers téléchargés**). Le programme lui-même, environ 0,4 Go, reste sur le disque
+  de Windows.
 - **Carte graphique :**
   - **NVIDIA :** les modes rapides et les plus précis.
   - **Carte AMD ou Intel avec 4 Go ou plus :** l'application démarre sur le processeur et propose
@@ -75,7 +78,8 @@ liste **Écouter**.
   seulement la page de téléchargement : téléchargez-y le nouveau `CapsTalkSetup.exe` et lancez-le
   par-dessus l'ancien.
 - **Désinstaller :** Paramètres Windows → Applications → Applications installées → CapsTalk →
-  Désinstaller. Les modèles téléchargés sont supprimés aussi.
+  Désinstaller. Les modèles téléchargés sont supprimés aussi, y compris s'ils sont conservés sur
+  un autre disque (là, seul le dossier `CapsTalk` de l'application est touché).
 
 ### En cas de problème
 
@@ -84,7 +88,8 @@ liste **Écouter**.
 | Pas de sous-titres par-dessus le jeu | Mettez le jeu en mode Sans bordure ou Fenêtré. |
 | « En attente du démarrage de Discord… » | Lancez Discord, ou choisissez un autre programme dans **Écouter**. |
 | « Pas de connexion Internet… » au premier lancement | Vérifiez la connexion. L'application réessaie toute seule ; **Réessayer** relance tout de suite. |
-| « Espace disque insuffisant… » | Libérez la quantité indiquée. L'application continue toute seule. |
+| « Espace disque insuffisant… » | Libérez la quantité indiquée, ou cliquez sur **Utiliser un autre disque…** sous le message et choisissez un disque qui a de la place : les modèles y sont conservés, et ce qui est déjà téléchargé y est déplacé. L'application continue toute seule. (Jusqu'à la 0.4.0 bêta 4, ce bouton n'existe pas : installez la dernière version par-dessus.) |
+| L'application annonce « pas de connexion Internet » alors qu'Internet fonctionne (l'avis de mise à jour n'arrive jamais, un signalement ne part pas ; jusqu'à la 0.4.0 bêta 4) | Téléchargez le dernier `CapsTalkSetup.exe` sur la [page des versions](https://github.com/Tedsticle/capstalk/releases) et lancez-le par-dessus l'ancien. À partir de la 0.4.0 bêta 5, l'application ne dépend plus des certificats de sécurité que Windows a déjà récupérés ou non. |
 | Les sous-titres ont du retard ou le jeu saccade | Choisissez un mode plus léger dans **Performances**. |
 | Les mots de votre jeu sont mal écrits | Choisissez le jeu dans **Vocabulaire de jeu** (Hunt: Showdown est inclus). |
 | Autre chose | Cliquez sur **Signaler un problème…**. La fenêtre montre exactement ce qui sera envoyé, et jamais ce que quelqu'un a dit. |

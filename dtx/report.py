@@ -16,12 +16,15 @@ import json
 import os
 import platform
 import re
+import socket
 import sys
 import urllib.error
 import urllib.request
 
+from . import downloads
 from .appinfo import APP_ID, APP_NAME, REPO, VERSION
 from .config import APP_DIR, DATA_DIR
+from .i18n import tr
 from .languages import base
 from .tiers import current_tier
 from .translate import model_of
@@ -149,7 +152,7 @@ def send(title, body, kind="glitch"):
 
     def post(payload):
         request = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers, method="POST")
-        with urllib.request.urlopen(request, timeout=30) as r:
+        with urllib.request.urlopen(request, timeout=30, context=downloads.https_context()) as r:
             return json.load(r).get("number", 0)
 
     try:
@@ -158,3 +161,22 @@ def send(title, body, kind="glitch"):
         if e.code != 422:
             raise
         return post({"title": title, "body": body})  # the label could not be applied: send without it
+
+
+def why_not_sent(error):
+    """Why a report did not go out, in words that are true and that help whoever is shown them.
+
+    It used to say "no internet connection" for every failure to connect, also when the internet
+    was fine and this PC could not check GitHub's certificate. Now only a PC that cannot look up
+    an address at all is called offline; anything else names what really happened.
+    """
+    if isinstance(error, urllib.error.HTTPError):
+        return scrub(str(error))  # GitHub answered and said no: "HTTP Error 401: Unauthorized"
+    cause = getattr(error, "reason", None)
+    cause = cause if isinstance(cause, BaseException) else error
+    if isinstance(cause, socket.gaierror):
+        return tr("no internet connection")
+    detail = scrub(f"{type(cause).__name__}: {str(cause)[:200]}")
+    if downloads.kind_of(error) == "offline":
+        return tr("the project's page on GitHub could not be reached") + f" ({detail})"
+    return detail

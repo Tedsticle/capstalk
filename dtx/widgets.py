@@ -1,8 +1,32 @@
 """Small pieces the windows share: sizes that suit the screen, pages that scroll, a calmer wheel."""
+import os
+
 from PySide6.QtCore import QEvent, QObject, QSize, Qt
-from PySide6.QtWidgets import QAbstractSpinBox, QComboBox, QFrame, QLabel, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (QAbstractSpinBox, QComboBox, QFileDialog, QFrame, QLabel, QMessageBox,
+                               QScrollArea, QVBoxLayout, QWidget)
+
+from . import storage
+from .appinfo import APP_NAME
+from .i18n import tr
 
 TITLE_BAR = 40  # room kept for a window's title bar and borders, before Windows has drawn them
+
+
+def pick_storage(parent):
+    """Ask in which folder the big downloads (models, NVIDIA libraries) should be kept.
+
+    Returns the new value of the setting `storage_dir` ("" = with the settings, the default), or
+    None when the person closed the question. The app takes a folder of its own inside the one
+    that was picked (storage.chosen), so a whole drive can be pointed at."""
+    while True:
+        picked = QFileDialog.getExistingDirectory(parent, tr("Where to keep the downloaded files"))
+        if not picked:
+            return None
+        path = storage.chosen(picked)
+        if not storage.refusal(path):
+            return "" if os.path.normcase(path) == os.path.normcase(storage.HOME) else path
+        QMessageBox.warning(parent, APP_NAME, tr("{} cannot keep its files in that folder. Please choose "
+                                                 "another one.").format(APP_NAME))
 
 
 def natural_size(window):
