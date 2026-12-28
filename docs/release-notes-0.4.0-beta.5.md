@@ -41,6 +41,11 @@ This is an early test version. Expect rough edges, and please use **Report a gli
   really happened instead of blaming the internet.
   **If you have beta 4 or older and were never told about an update, this is why: install this
   version by hand once.**
+- **Translation with an accent in the user name or the folder.** The translation model could not
+  be loaded when the folder it is in had a letter outside plain English in its name, which
+  includes a Windows user name such as José, Zoë or 山田: the app then showed "Could not load the
+  translation model" and did not translate (only into English, in some modes, it still did).
+  Fixed.
 - **Update with one click.** When a newer version is out, the notice at the top of the main
   window now has an **Update now** button: the app downloads the new installer from this
   project's releases, checks that it is exactly the file GitHub lists (size and SHA-256) and

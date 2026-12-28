@@ -1178,6 +1178,32 @@ check("beta 4 tells people about the mode for AMD and Intel cards",
       any(tiers.TIER_LABELS.get("card", "(no name)") in line for line in whatsnew.lines("0.4.0-beta.4")),
       f"{whatsnew.lines('0.4.0-beta.4')}")
 
+# ---- a translation model in a folder with letters outside plain English ------------------------
+# (found with the installed app on 2026-12-27, in a folder named "été": the translation model
+# would not load. The same goes for a Windows user name such as José or 山田, where the models
+# have always been.) A tiny word-piece file is made here; the real one is 2 MB and a download.
+import shutil  # noqa: E402
+
+import sentencepiece  # noqa: E402
+
+from dtx import translate  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    words = ["tower", "barn", "river", "bridge", "house", "boat", "church", "swamp", "hill", "gate"]
+    with open(os.path.join(tmp, "text.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(f"the enemy is behind the {a} near the {b}" for a in words for b in words))
+    sentencepiece.SentencePieceTrainer.train(input=os.path.join(tmp, "text.txt"), model_prefix=os.path.join(tmp, "pieces"),
+                                             vocab_size=60, hard_vocab_limit=False, minloglevel=2)
+    for kind, folder in (("a plain", "plain"), ("an accented", "Jeux d'été"), ("a Chinese", "游戏")):
+        os.makedirs(os.path.join(tmp, folder))
+        made = shutil.copy(os.path.join(tmp, "pieces.model"), os.path.join(tmp, folder, "sentencepiece.bpe.model"))
+        try:
+            split = translate.load_pieces(made).encode("the enemy is near the tower", out_type=str)
+            problem = "" if split else "nothing came out"
+        except Exception as e:  # noqa: BLE001
+            problem = f"{type(e).__name__}: {str(e)[:50]}"
+        check(f"the translation model's word pieces load from a folder with {kind} name", not problem, problem)
+
 # ---- the app forgets a place its downloads have left ------------------------------------------
 # (found with the installed app on 2026-12-27: the settings went on naming the old folder)
 class _Settings(dict):

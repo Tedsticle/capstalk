@@ -45,6 +45,18 @@ def model_of(cfg):
     return cfg["mt_model"]
 
 
+def load_pieces(path):
+    """The splitter of text into word pieces that belongs to a translation model.
+
+    It is handed the file's content, not its name: on Windows SentencePiece cannot open a file
+    whose folder has a letter outside plain ASCII in its name ("NOT_FOUND"), and the models sit
+    below the user's name (José, 山田) or in a folder the person picked. Every other library the
+    app loads models with takes such names."""
+    import sentencepiece
+    with open(path, "rb") as f:
+        return sentencepiece.SentencePieceProcessor(model_proto=f.read())
+
+
 class TextTranslator:
     def __init__(self, cfg, on_status=lambda text, kind=None: None, on_progress=None):
         self.cfg = cfg
@@ -92,7 +104,6 @@ class TextTranslator:
 
     def _open(self, name):
         import ctranslate2
-        import sentencepiece
         from . import downloads
 
         cfg = self.cfg
@@ -107,7 +118,7 @@ class TextTranslator:
             intra_threads=int(cfg["cpu_threads"]))
         sp_name = "spiece.model" if os.path.exists(os.path.join(path, "spiece.model")) \
             else "sentencepiece.bpe.model"
-        self._sp = sentencepiece.SentencePieceProcessor(model_file=os.path.join(path, sp_name))
+        self._sp = load_pieces(os.path.join(path, sp_name))
         self._family = family_of(name)
         self._translator = translator
 
