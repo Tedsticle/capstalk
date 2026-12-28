@@ -17,14 +17,20 @@ This is an early test version. Expect rough edges, and please use **Report a gli
 
 ## What is new since beta 4
 
-- **The downloaded models can be kept on another drive.** Until now everything the app downloads
-  (2 to 6 GB) went to the Windows drive, and nothing could be changed: with a nearly full C: the
-  app could never load its models. Now, when there is not enough room, the main window offers
-  **Use another drive…** under the message. Pick a drive or a folder: the app makes a `CapsTalk`
-  folder of its own there, downloads into it, and moves over what it had already downloaded.
-  The same choice is in **Advanced settings… → About → Downloaded files** at any time.
-  Uninstalling removes that folder too, and nothing else on that drive. The program itself
-  (about 0.4 GB) is still installed on the Windows drive.
+- **You choose the drive.** Until now the program and everything it downloads (2 to 6 GB) went
+  to the Windows drive, and nothing could be changed: with a nearly full C: the app could never
+  load its models.
+  - **The installer asks where to install.** It shows the folder and how much room that drive
+    has. Click **Change…** to pick another drive or folder: CapsTalk makes a `CapsTalk` folder
+    of its own there for the program and its models. Updates go where the app is, without
+    asking again. Run the installer again to move it.
+  - **The models can also be moved from inside the app.** When a download does not fit, the
+    main window offers **Use another drive…** under the message, and the same choice is in
+    **Advanced settings… → About → Downloaded files** at any time. What was already
+    downloaded is moved over. The program keeps working with its models on another drive
+    than itself.
+  - Uninstalling removes the program and the models wherever they are, and nothing else on
+    that drive.
 - **"No internet connection" while the internet works.** On some PCs **Report a glitch…** and
   **Send feedback…** refused to send with "no internet connection", and the notice about a new
   version never came. The cause: the app checked a site's security certificate against the list
@@ -51,19 +57,22 @@ This is an early test version. Expect rough edges, and please use **Report a gli
 1. Download **CapsTalkSetup.exe** below and run it.
 2. Windows shows a blue "Windows protected your PC" box, because the app is not signed with a paid
    certificate. Click **More info**, then **Run anyway**.
-3. Pick your language and the languages you hear, then click **Start**.
-4. Wait for the one-time download (a few GB, with a progress bar). If the app says there is not
+3. The installer shows where CapsTalk will go and how much room that drive has. Click
+   **Install**, or **Change…** first to put it on another drive.
+4. Pick your language and the languages you hear, then click **Start**.
+5. Wait for the one-time download (a few GB, with a progress bar). If the app says there is not
    enough free disk space, click **Use another drive…** and pick a drive with room.
-5. Drag the dashed box to where you want subtitles and click **Lock subtitles in place**.
-6. Set your game to **Borderless** or **Windowed**. In exclusive fullscreen the subtitles stay hidden.
+6. Drag the dashed box to where you want subtitles and click **Lock subtitles in place**.
+7. Set your game to **Borderless** or **Windowed**. In exclusive fullscreen the subtitles stay hidden.
 
 The full guide is in the [README](https://github.com/Tedsticle/capstalk#readme)
 ([français](https://github.com/Tedsticle/capstalk/blob/main/README.fr.md)).
 
 ## Known limits
 
-- The program itself cannot be installed on another drive yet; only its downloads can be moved.
-  It needs about 0.4 GB on the Windows drive, and about 0.6 GB free while installing.
+- Installed on another drive, CapsTalk still needs about 0.3 GB free on the Windows drive while
+  it installs or updates (the installer unpacks itself there), and its settings (a few MB) stay
+  there.
 - An NVIDIA graphics card still gives the best results. The mode for AMD and Intel cards is
   experimental; built-in graphics are not used, and on those PCs the app runs on the processor.
 - On an older processor in a demanding game the subtitles can still be many seconds late.
@@ -76,6 +85,6 @@ The full guide is in the [README](https://github.com/Tedsticle/capstalk#readme)
 SHA-256, to compare with `Get-FileHash .\CapsTalkSetup.exe -Algorithm SHA256`:
 
 ```
-31f5b93c0eeece5da2a55f505a364fcac8ac6a8ff3bb2e4250271c94d37f9cd4  CapsTalkSetup.exe
-3dd6e6c6fcfd8f22fe70274b7204fec383a4ae08d8b3d3235278717fb19ca37c  CapsTalk.zip
+75a025030a378f94d266141adf179f774f590525fedb48cd5e19946eb9f7b290  CapsTalkSetup.exe
+5262c4ddefdad9486d5776fd0765f5c7d4849a3d9bb0ecf90a1474cc6918b247  CapsTalk.zip
 ```

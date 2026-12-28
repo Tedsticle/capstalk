@@ -22,9 +22,10 @@ CapsTalk is an independent project. It is not made by, affiliated with or endors
 - **Windows 10 (version 2004 or newer) or Windows 11**, 64-bit.
 - **An internet connection for the first start**, to download the speech models once.
 - **Free disk space:** about 2.5 GB for the processor modes, up to 6 GB for a graphics card mode.
-  Nearly all of it is the downloaded models, which can be kept on another drive (from 0.4.0
-  beta 5: **Advanced settings… → About → Downloaded files**). The program itself, about 0.4 GB,
-  is always on the Windows drive.
+  From 0.4.0 beta 5 the installer asks where to put it, so all of it can go on another drive
+  than the Windows one (which then only needs about 0.3 GB free while installing or updating).
+  The downloaded models, nearly all of the space, can also be moved later: **Advanced
+  settings… → About → Downloaded files**.
 - **Graphics card:**
   - **NVIDIA:** the fast, most accurate modes (tested on recent RTX cards only so far).
   - **AMD or Intel card with 4 GB or more:** the app starts on the processor and offers one more
@@ -42,8 +43,11 @@ CapsTalk is an independent project. It is not made by, affiliated with or endors
 1. Go to the **[Releases](../../releases)** page and download **`CapsTalkSetup.exe`**.
 2. Run it. Windows shows a blue **"Windows protected your PC"** box, because a hobby project like
    this one is not signed with a paid certificate. Click **More info**, then **Run anyway**.
-3. Click **OK** to install. It takes a few seconds, needs no administrator rights, and adds
-   CapsTalk to the Start menu and the desktop.
+3. The installer shows where CapsTalk will go and how much room that drive has. Click
+   **Install**, or **Change…** first to put the program and its models on another drive. It
+   takes a few seconds, needs no administrator rights, and adds CapsTalk to the Start menu and
+   the desktop. (Up to 0.4.0 beta 4 there is only an **OK** button and everything goes on the
+   Windows drive.)
 4. Answer the setup questions: **your language**, the **languages you expect to hear**, and a
    **performance mode** (it recommends one for your PC). Click **Start**.
 5. Wait for the one-time downloads, shown with a progress bar: the speech model (1–3 GB) and, with
@@ -78,13 +82,17 @@ to read, and the section [Privacy](#privacy) lists every time the app uses the i
 - **Updating:** the app tells you when a newer version is out. Click **Update now** in that
   notice: the app downloads the new installer from this project's releases, checks that it is
   exactly the file GitHub lists (size and SHA-256), and installs it. Your settings and downloaded
-  models stay. It never updates by itself. Up to 0.4.0 beta 4 the notice only opens the download
+  models stay, and a program installed on another drive is updated where it is. It never
+  updates by itself. Up to 0.4.0 beta 4 the notice only opens the download
   page: download the new `CapsTalkSetup.exe` there and run it over the old one.
 - **Upgrading from "Discord Translator":** the same. The new installer replaces the old program
   and keeps your settings and models.
-- **Removing:** Windows Settings → Apps → Installed apps → CapsTalk → Uninstall. This also deletes
-  the downloaded models, also when they are kept on another drive (there, only the app's own
-  `CapsTalk` folder is touched).
+- **Moving it to another drive:** run the installer again and pick the new place with
+  **Change…**. The program moves, and the models follow at the next start (unless you chose a
+  place for them yourself in the app).
+- **Removing:** Windows Settings → Apps → Installed apps → CapsTalk → Uninstall. This removes the
+  program and the downloaded models wherever they are; on another drive only the app's own
+  `CapsTalk` folder is touched.
 
 ### If something goes wrong
 
@@ -224,9 +232,10 @@ What the app does to keep an install safe, and where the limits are:
 - **Nothing downloaded is run as a program**, except those NVIDIA libraries, which is why they get
   the strictest check. The models are plain data files.
 - **No administrator rights, no background service, no start with Windows.** It installs into your
-  own user folder and only runs when you start it.
-- **The new-version notice only shows a message.** It never downloads or installs anything, and
-  its button can only open this project's pages on GitHub.
+  own user folder, or a folder you pick, and only runs when you start it.
+- **Updating happens only when you click.** The new-version notice never downloads or installs
+  anything by itself. **Update now** fetches the installer only from this project's releases on
+  GitHub and runs it only when its size and SHA-256 are the ones GitHub lists.
 - **The libraries it is built on** are checked against the public vulnerability database
   ([pip-audit](https://pypi.org/project/pip-audit/)); none had a known vulnerability at the time
   of the last release.

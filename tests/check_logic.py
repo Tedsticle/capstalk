@@ -351,6 +351,165 @@ with tempfile.TemporaryDirectory() as tmp:
                           capture_output=True, check=False)
     check("unreadable settings do not stop the uninstaller", done.returncode == 0, str(done.returncode))
 
+# ---- the installer asks where to install -------------------------------------------------
+# Without a choice everything is where it always was. With one, the app gets a folder of its own
+# in the picked place: the program in "program" inside it, the downloads next to it.
+import winreg  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    usual = setup_main.default_target()
+    check("without a choice the program goes where it always went",
+          usual == os.path.join(os.environ["LOCALAPPDATA"], "Programs", APP_ID)
+          and setup_main.base_for("") == usual and setup_main.target_of(usual) == usual
+          and setup_main.downloads_of(usual) == "")
+    drive = os.path.join(tmp, "D")
+    base = setup_main.base_for(drive)
+    check("a picked drive or folder gets a folder of the app's own",
+          base == os.path.join(drive, APP_ID) and setup_main.base_for(base) == base)
+    check("there the program has a folder of its own, next to the downloads",
+          setup_main.target_of(base) == os.path.join(base, "program") and setup_main.downloads_of(base) == base
+          and setup_main.base_of(os.path.join(base, "program")) == base)
+    check("picking the usual place again is no choice at all",
+          setup_main.base_for(os.path.dirname(usual)) == usual and setup_main.base_for(usual) == usual)
+    check("a program folder that does not look like ours counts as not installed",
+          setup_main.base_of(os.path.join(tmp, "Games", "bin")) is None and setup_main.base_of(usual) == usual)
+
+    # Where the settings say the downloads are. They follow the program, unless the person
+    # chose a place for them inside the app: that choice is never undone by an installer.
+    settings = os.path.join(tmp, "Roaming", APP_ID, "config.json")
+
+    def saved():
+        with open(settings, encoding="utf-8") as f:
+            return json.load(f)
+
+    def save(data):
+        os.makedirs(os.path.dirname(settings), exist_ok=True)
+        with open(settings, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+
+    other = os.path.join(tmp, "E", APP_ID)
+    setup_main.place_downloads(settings, usual, base)
+    check("installing on another drive, with no settings yet, sends the downloads there too",
+          saved() == {"storage_dir": base, "config_version": DEFAULTS["config_version"]})
+    # (Settings without their version number are taken for those of a very old copy, which
+    # skips the first-run setup: the app must see these as a new install's.)
+    from dtx import config as config_module  # noqa: E402
+    real_path = config_module.CONFIG_PATH
+    config_module.CONFIG_PATH = settings
+    try:
+        fresh = config_module.Config()
+    finally:
+        config_module.CONFIG_PATH = real_path
+        storage.use("")
+    check("with the settings the installer starts, the app still runs its first-time setup",
+          fresh["setup_done"] is False and fresh["storage_dir"] == base and saved()["storage_dir"] == base)
+    save({"setup_done": True, "my_language": "fr"})
+    setup_main.place_downloads(settings, usual, base)
+    check("an update to another drive keeps the settings and moves the downloads over",
+          saved() == {"setup_done": True, "my_language": "fr", "storage_dir": base})
+    setup_main.place_downloads(settings, base, base)
+    check("an update in place changes nothing", saved()["storage_dir"] == base and "storage_left" not in saved())
+    setup_main.place_downloads(settings, base, other)
+    check("moving the program to a third drive takes the downloads along, the old place still looked at",
+          saved()["storage_dir"] == other and saved()["storage_left"] == [base])
+    setup_main.place_downloads(settings, other, usual)
+    check("moving back to the usual place brings the downloads back",
+          saved()["storage_dir"] == "" and sorted(saved()["storage_left"]) == sorted([base, other]))
+    # The case the owner asked about: the program on the Windows drive, the models on another
+    # one because there was no room. No installer may ever undo that.
+    save({"setup_done": True, "storage_dir": other, "storage_left": []})
+    setup_main.place_downloads(settings, usual, usual)
+    check("program on the Windows drive, models on another: an update leaves it so",
+          saved() == {"setup_done": True, "storage_dir": other, "storage_left": []})
+    setup_main.place_downloads(settings, usual, base)
+    check("... and so does installing the program somewhere else", saved()["storage_dir"] == other)
+    with open(settings, "w") as f:
+        f.write("not json at all")
+    setup_main.place_downloads(settings, usual, base)
+    check("settings that cannot be read are left as they are", open(settings).read() == "not json at all")
+
+    # Can it be installed there?
+    taken = os.path.join(tmp, "F", APP_ID)
+    os.makedirs(os.path.join(taken, "program"))
+    open(os.path.join(taken, "program", "thesis.docx"), "wb").write(b"mine")
+    ours = os.path.join(tmp, "G", APP_ID)
+    os.makedirs(os.path.join(ours, "program"))
+    open(os.path.join(ours, "program", APP_ID + ".exe"), "wb").write(b"x")
+    check("a folder that holds something else is refused, an earlier copy of the app is not",
+          setup_main.refusal(taken) == "cannot" and setup_main.refusal(ours) == "" and setup_main.refusal(base) == "")
+    check("asking whether it can be installed somewhere leaves nothing behind", not os.path.exists(base))
+    file_in_the_way = os.path.join(tmp, "a file")
+    open(file_in_the_way, "wb").write(b"x")
+    check("a place where no folder can be made is refused",
+          setup_main.refusal(os.path.join(file_in_the_way, APP_ID)) == "cannot")
+    real_usage = setup_main.shutil.disk_usage
+    setup_main.shutil.disk_usage = lambda _path: type("U", (), {"free": 100 << 20})()
+    try:
+        check("too little room for the program is seen before anything is unpacked",
+              setup_main.refusal(base, need=350 << 20) == "room" and setup_main.refusal(base, need=50 << 20) == "")
+        check("the room an earlier copy takes up counts as free: it is replaced",
+              setup_main.free_for(ours) == (100 << 20) + 1)
+    finally:
+        setup_main.shutil.disk_usage = real_usage
+
+    # Uninstalling a copy that is somewhere else. The uninstaller asks Windows where the program
+    # is (a scratch entry here, never the real one).
+    scratch_key = f"Software\\{APP_ID}Check{os.getpid()}"
+    program = os.path.join(base, "program")
+
+    def installed_at(folder, with_exe=True):
+        os.makedirs(folder, exist_ok=True)
+        if with_exe:
+            open(os.path.join(folder, APP_ID + ".exe"), "wb").write(b"x")
+        os.makedirs(os.path.join(folder, "_internal"), exist_ok=True)
+        open(os.path.join(folder, "_internal", "lib.dll"), "wb").write(b"x")
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, scratch_key) as key:
+            winreg.SetValueEx(key, "InstallLocation", 0, winreg.REG_SZ, folder)
+
+    def uninstall_program():
+        return subprocess.run(setup_main.remove_program_line(scratch_key), shell=True, capture_output=True,
+                              check=False).returncode
+
+    try:
+        installed_at(program)
+        open(os.path.join(drive, "save.dat"), "wb").write(b"mine")
+        code = uninstall_program()
+        check("uninstalling removes a program installed on another drive, and the app's empty folder",
+              code == 0 and not os.path.exists(base) and os.path.exists(os.path.join(drive, "save.dat")),
+              f"{code} {os.path.exists(program)} {os.path.exists(base)}")
+        installed_at(program)
+        open(os.path.join(base, "notes.txt"), "wb").write(b"mine")
+        uninstall_program()
+        check("... but not that folder when the person put something in it",
+              not os.path.exists(program) and os.path.exists(os.path.join(base, "notes.txt")))
+        accent = os.path.join(tmp, "Jeux d'été", APP_ID, "program")
+        installed_at(accent)
+        uninstall_program()
+        check("... also from a folder with an apostrophe and an accent", not os.path.exists(os.path.dirname(accent)))
+        stranger = os.path.join(tmp, "Documents")
+        installed_at(stranger, with_exe=False)
+        uninstall_program()
+        check("a folder without the program in it is never removed, whatever Windows was told",
+              os.path.exists(os.path.join(stranger, "_internal", "lib.dll")))
+        winreg.DeleteKey(winreg.HKEY_CURRENT_USER, scratch_key)
+        check("no entry in Windows does not stop the uninstaller", uninstall_program() == 0)
+    finally:
+        try:
+            winreg.DeleteKey(winreg.HKEY_CURRENT_USER, scratch_key)
+        except OSError:
+            pass
+    script = setup_main.uninstall_script()
+    check("the uninstaller removes the program wherever it is, before the models and the settings",
+          script.isascii() and script.index("InstallLocation") < script.index("storage_dir")
+          < script.index(f'rmdir /s /q "%APPDATA%\\{APP_ID}"') and script.index("InstallLocation") < script.index("reg.exe"))
+    check("the installer has every one of its texts in every language",
+          all(set(texts) == set(setup_main.TEXT["en"]) for texts in setup_main.TEXT.values())
+          and all("{" + name + "}" in text or "{" + name + "}" not in setup_main.TEXT["en"][key]
+                  for texts in setup_main.TEXT.values() for key, text in texts.items()
+                  for name in ("app", "drive", "free", "need")))
+    check("the installer can ask where to install", {"where", "change", "note", "no_room", "cannot", "install",
+                                                    "cancel", "pick"} <= set(setup_main.TEXT["en"]))
+
 # ---- checking a site's certificate does not depend on what Windows happens to have ---------
 # (Windows fetches the certificates of the certificate authorities when one of its own programs
 # first needs them. Python reads only what is already there, so on a PC that had never needed

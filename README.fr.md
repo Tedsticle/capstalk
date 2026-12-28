@@ -22,10 +22,11 @@ CapsTalk est un projet indépendant, sans lien avec Discord.
 - **Windows 10 (version 2004 ou plus récente) ou Windows 11**, 64 bits.
 - **Une connexion Internet au premier lancement**, pour télécharger une seule fois les modèles vocaux.
 - **De l'espace disque :** environ 2,5 Go pour les modes sur le processeur, jusqu'à 6 Go pour un
-  mode sur la carte graphique. Presque tout cela, ce sont les modèles téléchargés, qui peuvent
-  être conservés sur un autre disque (à partir de la 0.4.0 bêta 5 : **Paramètres avancés… →
-  À propos → Fichiers téléchargés**). Le programme lui-même, environ 0,4 Go, reste sur le disque
-  de Windows.
+  mode sur la carte graphique. À partir de la 0.4.0 bêta 5, l'installateur demande où tout
+  mettre : tout peut donc aller sur un autre disque que celui de Windows (qui n'a alors besoin
+  que d'environ 0,3 Go libres pendant l'installation ou une mise à jour). Les modèles
+  téléchargés, presque toute la place, peuvent aussi être déplacés plus tard : **Paramètres
+  avancés… → À propos → Fichiers téléchargés**.
 - **Carte graphique :**
   - **NVIDIA :** les modes rapides et les plus précis.
   - **Carte AMD ou Intel avec 4 Go ou plus :** l'application démarre sur le processeur et propose
@@ -48,8 +49,11 @@ CapsTalk est un projet indépendant, sans lien avec Discord.
 2. Lancez-le. Windows affiche un cadre bleu **« Windows a protégé votre ordinateur »**, parce
    qu'un projet amateur comme celui-ci n'est pas signé avec un certificat payant. Cliquez sur
    **Informations complémentaires**, puis sur **Exécuter quand même**.
-3. Cliquez sur **OK** pour installer. Cela prend quelques secondes, ne demande aucun droit
-   d'administrateur, et ajoute CapsTalk au menu Démarrer et sur le bureau.
+3. L'installateur indique où CapsTalk sera installé et la place libre sur ce disque. Cliquez
+   sur **Installer**, ou d'abord sur **Modifier…** pour mettre le programme et ses modèles sur
+   un autre disque. Cela prend quelques secondes, ne demande aucun droit d'administrateur, et
+   ajoute CapsTalk au menu Démarrer et sur le bureau. (Jusqu'à la 0.4.0 bêta 4, il n'y a qu'un
+   bouton **OK** et tout va sur le disque de Windows.)
 4. Répondez aux questions : **votre langue**, les **langues que vous allez entendre**, et un
    **mode de performance** (l'application en recommande un pour votre PC). Cliquez sur **Démarrer**.
 5. Attendez la fin des téléchargements, affichés avec une barre de progression : le modèle vocal
@@ -74,12 +78,16 @@ liste **Écouter**.
   **Mettre à jour** dans cet avis : l'application télécharge le nouvel installateur depuis les
   versions publiées de ce projet, vérifie que c'est exactement le fichier indiqué par GitHub
   (taille et SHA-256), puis l'installe. Vos réglages et les modèles déjà téléchargés sont
-  conservés. Elle ne se met jamais à jour toute seule. Jusqu'à la 0.4.0 bêta 4, l'avis ouvre
+  conservés, et un programme installé sur un autre disque est mis à jour là où il se trouve.
+  Elle ne se met jamais à jour toute seule. Jusqu'à la 0.4.0 bêta 4, l'avis ouvre
   seulement la page de téléchargement : téléchargez-y le nouveau `CapsTalkSetup.exe` et lancez-le
   par-dessus l'ancien.
+- **Déplacer sur un autre disque :** relancez l'installateur et choisissez le nouvel emplacement
+  avec **Modifier…**. Le programme est déplacé, et les modèles suivent au démarrage suivant
+  (sauf si vous leur avez choisi vous-même un emplacement dans l'application).
 - **Désinstaller :** Paramètres Windows → Applications → Applications installées → CapsTalk →
-  Désinstaller. Les modèles téléchargés sont supprimés aussi, y compris s'ils sont conservés sur
-  un autre disque (là, seul le dossier `CapsTalk` de l'application est touché).
+  Désinstaller. Le programme et les modèles téléchargés sont supprimés, où qu'ils soient ; sur
+  un autre disque, seul le dossier `CapsTalk` de l'application est touché.
 
 ### En cas de problème
 
