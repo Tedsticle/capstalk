@@ -667,10 +667,15 @@ class Engine(QObject):
         try:
             if storage.waiting():
                 self._status(tr("Moving the downloaded files to {}…").format(storage.folder()), "loading")
-                left = [p for p in storage.gather(downloads._check_stop)
-                        if os.path.normcase(p) != os.path.normcase(storage.HOME)]
+                storage.gather(downloads._check_stop)
+            # The places that still hold something stay in the settings; one that is empty is
+            # forgotten, and saved as forgotten, so no later start or uninstall looks there again.
+            left = [p for p in storage.waiting() if os.path.normcase(p) != os.path.normcase(storage.HOME)]
+            if left != list(self.cfg["storage_left"]):
                 self.cfg["storage_left"] = left
                 storage.use(self.cfg["storage_dir"], left)
+                if hasattr(self.cfg, "save"):
+                    self.cfg.save()
         except Exception:  # noqa: BLE001 - whatever stays behind goes on working from where it is
             pass
 

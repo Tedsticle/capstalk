@@ -1178,5 +1178,57 @@ check("beta 4 tells people about the mode for AMD and Intel cards",
       any(tiers.TIER_LABELS.get("card", "(no name)") in line for line in whatsnew.lines("0.4.0-beta.4")),
       f"{whatsnew.lines('0.4.0-beta.4')}")
 
+# ---- the app forgets a place its downloads have left ------------------------------------------
+# (found with the installed app on 2026-12-27: the settings went on naming the old folder)
+class _Settings(dict):
+    saved = 0
+
+    def save(self):
+        self.saved += 1
+
+
+class _Starting:
+    """What Engine._settle needs of an engine."""
+    said = []
+
+    def _status(self, text, kind="idle"):
+        self.said.append(text)
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    real_home = storage.HOME
+    storage.HOME = os.path.join(tmp, "Roaming", APP_ID)
+    emptied = os.path.join(tmp, "D", APP_ID)                    # nothing left in it
+    holding = os.path.join(tmp, "E", APP_ID)                    # a model is still there
+    os.makedirs(os.path.join(holding, "models", "org__model"))
+    open(os.path.join(holding, "models", "org__model", "model.bin"), "wb").write(b"x" * 100)
+    open(os.path.join(holding, "models", "org__model", ".complete"), "w").write("ok")
+    try:
+        starting = _Starting()
+        starting.cfg = _Settings(DEFAULTS, storage_dir="", storage_left=[emptied])
+        storage.use("", [emptied])
+        engine.Engine._settle(starting)
+        check("a place the downloads have left is forgotten, and that is saved",
+              starting.cfg["storage_left"] == [] and starting.cfg.saved == 1 and storage.others() == [],
+              f"{starting.cfg['storage_left']} saved {starting.cfg.saved}")
+        engine.Engine._settle(starting)
+        check("with nothing to forget the settings are not written again", starting.cfg.saved == 1)
+        starting.cfg = _Settings(DEFAULTS, storage_dir="", storage_left=[holding])
+        storage.use("", [holding])
+        engine.Engine._settle(starting)
+        check("after a move the old place is forgotten too, and that is saved",
+              starting.cfg["storage_left"] == [] and starting.cfg.saved == 1
+              and os.path.exists(os.path.join(storage.HOME, "models", "org__model", ".complete"))
+              and not os.path.exists(holding) and len(starting.said) == 1,
+              f"{starting.cfg['storage_left']} saved {starting.cfg.saved} said {starting.said}")
+        plain = dict(DEFAULTS, storage_dir="", storage_left=[emptied])   # the tests' settings: a plain dict
+        starting.cfg = plain
+        storage.use("", [emptied])
+        engine.Engine._settle(starting)
+        check("settings that cannot be saved (the tests' own) are no problem", plain["storage_left"] == [])
+    finally:
+        storage.HOME = real_home
+        storage.use("")
+
 print("\n" + (f"{len(failures)} FAILED: {failures}" if failures else "all checks passed"))
 sys.exit(1 if failures else 0)

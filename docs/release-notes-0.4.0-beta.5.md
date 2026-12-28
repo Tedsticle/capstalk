@@ -8,8 +8,8 @@ Text for the GitHub release (tag `v0.4.0-beta.5`, marked "Pre-release"). Attach
 CapsTalk shows live translated subtitles for voice chat over your game. It runs entirely on your
 PC, and nothing anyone says is sent anywhere.
 
-Beta 5 fixes two things that could stop the app from working at all on some PCs, and makes
-updating a single click from here on. If you have an earlier beta, run this installer over it:
+Beta 5 lets you choose the drive it is installed on, fixes two things that could stop the app
+from working at all on some PCs, and makes updating a single click from here on. If you have an earlier beta, run this installer over it:
 your settings and the downloaded models are kept, and the app tells you once what is new.
 
 This is an early test version. Expect rough edges, and please use **Report a glitch…** or
